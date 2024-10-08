@@ -3,6 +3,7 @@
 - Store only top level comments
 - Use one or two scrapper
 - Place a limit on how big video can be scrapped (if needed)
+![diagram-export-09-10-2024-00_55_51](https://github.com/user-attachments/assets/a6fc14fe-62ff-4b5f-878c-835e23e54b83)
 
 # Phase 2
 - Process all comments
