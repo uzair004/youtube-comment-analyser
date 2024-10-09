@@ -24,44 +24,44 @@ async function scrapeYouTubeComments(videoId) {
     }
 }
 
-// Function to categorize comments using Jina AI Reader API
-async function categorizeComments(comments) {
-    const categorizedComments = {
-        funny: [],
-        informative: [],
-        critique: []
-    };
+// // Function to categorize comments using Jina AI Reader API
+// async function categorizeComments(comments) {
+//     const categorizedComments = {
+//         funny: [],
+//         informative: [],
+//         critique: []
+//     };
 
-    for (let comment of comments) {
-        const { username, content } = comment;
+//     for (let comment of comments) {
+//         const { username, content } = comment;
 
-        try {
-            const response = await axios.post('https://r.jina.ai/', {
-                data: content,
-                params: {
-                    apikey: process.env.JINA_AI_API_KEY  // Use your Jina AI API key from .env
-                }
-            });
+//         try {
+//             const response = await axios.post('https://r.jina.ai/', {
+//                 data: content,
+//                 params: {
+//                     apikey: process.env.JINA_AI_API_KEY  // Use your Jina AI API key from .env
+//                 }
+//             });
 
-            console.log(response)
+//             console.log(response)
 
-            // Example logic: Assume Jina AI returns an emotion in the response
-            const emotion = response.data.emotion;  // Adjust according to Jina AI's response structure
+//             // Example logic: Assume Jina AI returns an emotion in the response
+//             const emotion = response.data.emotion;  // Adjust according to Jina AI's response structure
 
-            if (emotion === 'funny') {
-                categorizedComments.funny.push({ username, comment: content });
-            } else if (emotion === 'informative') {
-                categorizedComments.informative.push({ username, comment: content });
-            } else if (emotion === 'critique') {
-                categorizedComments.critique.push({ username, comment: content });
-            }
-        } catch (error) {
-            console.error('Error with Jina AI API:', error);
-        }
-    }
+//             if (emotion === 'funny') {
+//                 categorizedComments.funny.push({ username, comment: content });
+//             } else if (emotion === 'informative') {
+//                 categorizedComments.informative.push({ username, comment: content });
+//             } else if (emotion === 'critique') {
+//                 categorizedComments.critique.push({ username, comment: content });
+//             }
+//         } catch (error) {
+//             console.error('Error with Jina AI API:', error);
+//         }
+//     }
 
-    return categorizedComments;
-}
+//     return categorizedComments;
+// }
 
 // Main function to execute scraping and categorization
 async function main() {
@@ -72,10 +72,10 @@ async function main() {
     const comments = await scrapeYouTubeComments(videoId);
 
     // Step 2: Categorize the comments using Jina AI
-    const categorizedComments = await categorizeComments(comments);
+    // const categorizedComments = await categorizeComments(comments);
 
     // Step 3: Output the categorized comments in the desired JSON format
-    console.log(JSON.stringify(categorizedComments, null, 2));
+    // console.log(JSON.stringify(categorizedComments, null, 2));
 }
 
 main();
