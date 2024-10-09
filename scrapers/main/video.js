@@ -7,7 +7,13 @@ async function createInstance({ cache = false }) {
   else return Innertube.create({ retrieve_player: false })
 }
 
-async function getVideoInfo(videoId) {
+async function getVideoInfo(videoUrl) {
+  if (!videoUrl) {
+    videoUrl = 'https://www.youtube.com/watch?v=PHPVYH5I3SM'
+  }
+
+  const videoId = videoUrl.split('v=')[1]
+
   const youtube = await createInstance({ cache: true })
   const { basic_info: videoInfo } = await youtube.getBasicInfo(videoId)
 
@@ -72,4 +78,6 @@ async function test() {
   const info = await getVideoInfo(videoId)
 }
 
-test()
+// test()
+
+module.exports = { getVideoInfo }
