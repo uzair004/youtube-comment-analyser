@@ -11,4 +11,3 @@
 - Hugging Face Inference API -> free tier with up to 30,000 tokens per month (around 15,000 words). After that, it's pay-per-use (confirmation required)
 - Cohere API
 - LLaMA Self Hosted
-- Aleph Alpha -> free tier with 100,000 characters per month,
