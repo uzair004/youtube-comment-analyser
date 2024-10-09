@@ -66,10 +66,13 @@ function parseThread(commentThread) {
 
 // }
 
-async function test() {
+async function getComments(videoUrl) {
   const youtube = await createInstance({ cache: true })
 
-  const videoUrl = 'https://www.youtube.com/watch?v=PHPVYH5I3SM'
+  if (!videoUrl) {
+    videoUrl = 'https://www.youtube.com/watch?v=PHPVYH5I3SM'
+  }
+
   const videoId = videoUrl.split('v=')[1]
 
   const comments = await youtube.getComments(videoId, 'TOP_COMMENTS')
@@ -80,7 +83,9 @@ async function test() {
 
   const parsedComments = parseThreadList(contents)
 
-  console.log(`parsedComments: `, parsedComments)
+  return parsedComments
 }
 
-test()
+// test()
+
+module.exports = { getComments }
