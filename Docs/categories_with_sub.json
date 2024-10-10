@@ -1,0 +1,230 @@
+[
+  {
+    "category": "Joy",
+    "reason": "Positive reactions reflecting humor or enjoyment, important for understanding audience engagement.",
+    "subcategories": {
+      "funny": {
+        "name": "Funny",
+        "description": "Comment expressing humor or amusement."
+      },
+      "amused": {
+        "name": "Amused",
+        "description": "Comment indicating light enjoyment or entertainment."
+      },
+      "entertained": {
+        "name": "Entertained",
+        "description": "Comment reflecting a more engaged level of enjoyment."
+      }
+    }
+  },
+  {
+    "category": "Surprise",
+    "reason": "Reactions to unexpected content, ranging from amazement to confusion, indicating content clarity or impact.",
+    "subcategories": {
+      "amazed": {
+        "name": "Amazed",
+        "description": "Comment expressing amazement or astonishment."
+      },
+      "impressed": {
+        "name": "Impressed",
+        "description": "Comment indicating positive surprise due to impressive content."
+      },
+      "confused": {
+        "name": "Confused",
+        "description": "Comment expressing confusion or misunderstanding."
+      }
+    }
+  },
+  {
+    "category": "Anger",
+    "reason": "Negative emotional reactions such as dissatisfaction or offense, important for identifying controversial content.",
+    "subcategories": {
+      "frustrated": {
+        "name": "Frustrated",
+        "description": "Comment expressing irritation or frustration."
+      },
+      "annoyed": {
+        "name": "Annoyed",
+        "description": "Comment indicating annoyance or displeasure."
+      },
+      "offended": {
+        "name": "Offended",
+        "description": "Comment reflecting strong offense or indignation."
+      }
+    }
+  },
+  {
+    "category": "Critique/Discontent",
+    "reason": "Non-emotional evaluative feedback, crucial for understanding where improvements are needed.",
+    "subcategories": {
+      "constructive_criticism": {
+        "name": "Constructive Criticism",
+        "description": "Comment offering helpful feedback or suggestions."
+      },
+      "negative_feedback": {
+        "name": "Negative Feedback",
+        "description": "Comment providing critical but non-constructive feedback."
+      },
+      "disapproval": {
+        "name": "Disapproval",
+        "description": "Comment expressing dislike or discontent."
+      }
+    }
+  },
+  {
+    "category": "Sadness",
+    "reason": "Negative emotions like disappointment, indicating unmet expectations or emotional impact.",
+    "subcategories": {
+      "disappointed": {
+        "name": "Disappointed",
+        "description": "Comment expressing let-down or unmet expectations."
+      },
+      "heartbroken": {
+        "name": "Heartbroken",
+        "description": "Comment expressing deep sadness or sorrow."
+      }
+    }
+  },
+  {
+    "category": "Fear/Anxiety",
+    "reason": "Reactions related to safety, misinformation, or sensitive content, which can signal concerns among viewers.",
+    "subcategories": {
+      "concerned": {
+        "name": "Concerned",
+        "description": "Comment expressing worry or apprehension."
+      },
+      "afraid": {
+        "name": "Afraid",
+        "description": "Comment indicating fear or discomfort."
+      }
+    }
+  },
+  {
+    "category": "Love/Admiration",
+    "reason": "Positive emotional reactions, reflecting admiration for the content or creator, often motivating or inspiring the audience.",
+    "subcategories": {
+      "praising": {
+        "name": "Praising",
+        "description": "Comment expressing high praise or admiration."
+      },
+      "inspired": {
+        "name": "Inspired",
+        "description": "Comment showing motivation or inspiration drawn from the content."
+      }
+    }
+  },
+  {
+    "category": "Informative",
+    "reason": "Comments providing factual information, explanations, or useful insights, particularly relevant for educational or tutorial videos.",
+    "subcategories": {
+      "insightful": {
+        "name": "Insightful",
+        "description": "Comment offering a deep understanding or reflection."
+      },
+      "educational": {
+        "name": "Educational",
+        "description": "Comment providing information or learning points."
+      },
+      "clarifying": {
+        "name": "Clarifying",
+        "description": "Comment that helps to clear up confusion or provide additional context."
+      }
+    }
+  },
+  {
+    "category": "Agreement/Support",
+    "reason": "Comments expressing agreement with the content or other users, useful for understanding audience consensus.",
+    "subcategories": {
+      "agreeing": {
+        "name": "Agreeing",
+        "description": "Comment indicating agreement with content or other users."
+      },
+      "supporting": {
+        "name": "Supporting",
+        "description": "Comment showing support for the content or creator."
+      },
+      "affirming": {
+        "name": "Affirming",
+        "description": "Comment reinforcing or confirming a point or belief."
+      }
+    }
+  },
+  {
+    "category": "Questions",
+    "reason": "Reflects viewers’ need for more information or clarification, highlighting areas where content might be unclear.",
+    "subcategories": {
+      "clarifying_questions": {
+        "name": "Clarifying Questions",
+        "description": "Comment asking for clarification on a specific point."
+      },
+      "curiosity": {
+        "name": "Curiosity",
+        "description": "Comment showing interest or asking about related topics."
+      },
+      "request_for_more_information": {
+        "name": "Request for More Information",
+        "description": "Comment asking for additional content or explanation."
+      }
+    }
+  },
+  {
+    "category": "Suggestions/Requests",
+    "reason": "Audience suggestions for future content or improvements, providing valuable input for content creators.",
+    "subcategories": {
+      "feature_requests": {
+        "name": "Feature Requests",
+        "description": "Comment suggesting new features or ideas for the content."
+      },
+      "video_suggestions": {
+        "name": "Video Suggestions",
+        "description": "Comment suggesting future video topics or improvements."
+      }
+    }
+  },
+  {
+    "category": "Spam/Promotion",
+    "reason": "Comments that don't contribute to meaningful discussion or are purely promotional, helping to filter irrelevant content.",
+    "subcategories": {
+      "promotional_comments": {
+        "name": "Promotional Comments",
+        "description": "Comment promoting external content or services."
+      },
+      "unrelated_content": {
+        "name": "Unrelated Content",
+        "description": "Comment not relevant to the video or discussion."
+      }
+    }
+  },
+  {
+    "category": "Engagement (Likes, Thanks)",
+    "reason": "Reflects simple interactions like thanking the creator or boosting engagement, which don’t add deep insights but show audience involvement.",
+    "subcategories": {
+      "thanks": {
+        "name": "Thanks",
+        "description": "Comment expressing gratitude for the content."
+      },
+      "shoutouts": {
+        "name": "Shoutouts",
+        "description": "Comment giving a personal shoutout or acknowledgement."
+      },
+      "engagement_boost": {
+        "name": "Engagement Boost",
+        "description": "Comment encouraging others to like or share the video."
+      }
+    }
+  },
+  {
+    "category": "Trolling/Provocation",
+    "reason": "Comments aimed at provoking emotional responses without contributing value, essential for maintaining productive discussions.",
+    "subcategories": {
+      "trolling": {
+        "name": "Trolling",
+        "description": "Comment designed to provoke without adding value."
+      },
+      "provocative_remarks": {
+        "name": "Provocative Remarks",
+        "description": "Comment aiming to stir controversy or emotion."
+      }
+    }
+  }
+]
