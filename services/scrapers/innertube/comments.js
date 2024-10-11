@@ -86,6 +86,4 @@ async function getComments(videoUrl) {
   return parsedComments
 }
 
-// test()
-
 module.exports = { getComments }
