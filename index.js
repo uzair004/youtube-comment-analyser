@@ -1,4 +1,4 @@
-const { getComments } = require('./scrapers/main/index')
+const { getComments } = require('./scrapers/innertube/index')
 const { writeFile } = require('fs/promises')
 
 async function main() {
