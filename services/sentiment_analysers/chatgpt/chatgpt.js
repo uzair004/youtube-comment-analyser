@@ -8,7 +8,6 @@ class ChatGPTService {
 
   async analyzeComments(commentsArray) {
     const prompt = this.createPrompt(commentsArray)
-    // console.log(`prompt: `, prompt)
     const response = await this.invokeService(prompt)
     return this.parse(response, commentsArray)
   }
