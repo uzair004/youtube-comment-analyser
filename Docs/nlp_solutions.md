@@ -4,7 +4,7 @@
 - AWS Comprehend (require custom data to handle new emotions)
 - Hugging Face Models
     1. ~~`j-hartmann/emotion-english-distilroberta-base` (pre-trained on specific sentiment categories (usually positive/negative/neutral). They wouldn't be able to classify into our custom emotion categories without fine-tuning.)~~
-    2. https://github.com/pysentimiento/pysentimiento (built for social media tasks, require deployement & may need some training data)
+    2. ~~https://github.com/pysentimiento/pysentimiento (built for social media tasks, doesn't have other emotions then postive, negative, neutral)~~
     3. [facebook/bart-large-mnli](https://huggingface.co/facebook/bart-large-mnli) (zero-shot-classification)
 
 ## Services
