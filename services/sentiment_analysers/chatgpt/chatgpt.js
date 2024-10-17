@@ -17,12 +17,12 @@ class ChatGPTService {
       .map((comment, index) => `${index}. "${comment}"`)
       .join('\n')
 
-    return `Classify following YouTube comments per one of following emotions:${emotionsList}  and provide a JSON array response with the following structure for each comment:
+    return `Analyze the sentiment of the following youtube comments and classify them as:${emotionsList}  and provide a JSON array response with the following structure for each comment:
     [
       {
         "index": <index of the comment in the original array>,
         "emotion": "<one of the predefined emotions>",
-        "certainty": "<number from 0 to 1>"
+        "certainty": "<number between 0 to 1>"
       }
     ] for each comment, corresponding to the original order.
     Comments:
