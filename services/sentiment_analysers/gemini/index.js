@@ -19,7 +19,7 @@ class GeminiService {
       .map((comment, index) => `${index}. "${comment}"`)
       .join('\n')
 
-    return `Classify the following YouTube comments according to one of these emotions: ${emotionsList}. Provide a JSON array response with the following structure for each comment:
+    return `Analyze the sentiment of the following youtube comments and classify them as: ${emotionsList}. Provide a JSON array response with the following structure for each comment:
     [
       {
         "index": <index of the comment in the original array>,
