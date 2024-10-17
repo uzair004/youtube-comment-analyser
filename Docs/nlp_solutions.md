@@ -3,8 +3,9 @@
 ## Models
 - AWS Comprehend (require custom data to handle new emotions)
 - Hugging Face Models
-    1. j-hartmann/emotion-english-distilroberta-base (some emotions already exist, may need more data for custom emotions)
+    1. ~~`j-hartmann/emotion-english-distilroberta-base` (pre-trained on specific sentiment categories (usually positive/negative/neutral). They wouldn't be able to classify into our custom emotion categories without fine-tuning.)~~
     2. https://github.com/pysentimiento/pysentimiento (built for social media tasks, require deployement & may need some training data)
+    3. [facebook/bart-large-mnli](https://huggingface.co/facebook/bart-large-mnli) (zero-shot-classification)
 
 ## Services
 - openAI 3.5 (around $0.002 per 1k tokens (which equates to roughly 500-700 words)
