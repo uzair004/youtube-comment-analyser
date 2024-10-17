@@ -113,20 +113,20 @@ const emotions_chatgpt = {
 
 // cohere list
 const emotions_cohere = {
-  PROMOTION: 'Promotion',
-  SPAM: 'Spam',
-  JOY: 'Joy',
-  SURPRISE: 'Surprise',
-  SADNESS: 'Sad',
-  FEAR: 'Fear',
-  LOVE: 'Love',
-  INFORMATIVE: 'Informative',
-  AGREEMENT: 'Support',
-  QUESTIONS: 'Question',
-  SUGGESTIONS: 'Suggestion',
-  IRRELEVANT: 'Irrevelant',
-  GRATITUDE: 'Gratitude',
-  PROVOCATION: 'Provocation/Troll',
+  PROMOTION: 'PROMOTION',
+  SPAM: 'SPAM',
+  JOY: 'JOY',
+  SURPRISE: 'SURPRISE',
+  SADNESS: 'SADNESS',
+  FEAR: 'FEAR',
+  LOVE: 'LOVE',
+  INFORMATIVE: 'INFORMATIVE',
+  AGREEMENT: 'AGREEMENT',
+  QUESTIONS: 'QUESTIONS',
+  SUGGESTIONS: 'SUGGESTIONS',
+  IRRELEVANT: 'IRRELEVANT',
+  GRATITUDE: 'GRATITUDE',
+  PROVOCATION: 'PROVOCATION',
 }
 
 const emotionsList = Object.keys(emotions_cohere).map((key) => key)
