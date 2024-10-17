@@ -19,14 +19,14 @@ class GeminiService {
       .map((comment, index) => `${index}. "${comment}"`)
       .join('\n')
 
-    return `Analyze the sentiment of the following youtube comments and classify them as: ${emotionsList}. Provide a JSON array response with the following structure for each comment:
+    return `Analyze the sentiment of the following youtube comments and classify them as: ${emotionsList} using this JSON schema:
     [
       {
         "index": <index of the comment in the original array>,
         "emotion": "<one of the predefined emotions>",
         "certainty": "<number from 0 to 1>"
       }
-    ] without extra quotes or text, for each comment, corresponding to the original order.
+    ] without extra text and quotes
     Comments:
     ${formattedComments}`
   }
