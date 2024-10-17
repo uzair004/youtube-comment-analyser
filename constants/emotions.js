@@ -113,27 +113,20 @@ const emotions_chatgpt = {
 
 // cohere list
 const emotions_cohere = {
-  PROMOTION: '',
-  SPAM: '',
-  JOY: 'Positive emotions reflecting humor, enjoyment, and lightheartedness.',
-  SURPRISE:
-    'Reactions to unexpected content, ranging from amazement to confusion.',
-  SADNESS:
-    'Negative emotions indicating disappointment, sorrow, or unmet expectations.',
-  FEAR: 'Emotions related to safety concerns, apprehension, or discomfort.',
-  LOVE: 'Positive emotional reactions, reflecting admiration, appreciation, and inspiration.',
-  INFORMATIVE:
-    'Comments providing valuable information, explanations, or insights.',
-  AGREEMENT: 'Comments expressing agreement, support, or affirmation.',
-  QUESTIONS:
-    'Comments seeking clarification, curiosity, or additional information.',
-  SUGGESTIONS:
-    'Audience suggestions for future content, improvements, or ideas.',
-  IRRELEVANT:
-    'Comments that are off-topic, promotional, or do not contribute to meaningful discussion.',
-  GRATITUDE: 'Comments expressing gratitude, thanks, or acknowledgment.',
-  PROVOCATION:
-    'Comments aimed at provoking emotional responses without adding value.',
+  PROMOTION: 'Promotion',
+  SPAM: 'Spam',
+  JOY: 'Joy',
+  SURPRISE: 'Surprise',
+  SADNESS: 'Sad',
+  FEAR: 'Fear',
+  LOVE: 'Love',
+  INFORMATIVE: 'Informative',
+  AGREEMENT: 'Support',
+  QUESTIONS: 'Question',
+  SUGGESTIONS: 'Suggestion',
+  IRRELEVANT: 'Irrevelant',
+  GRATITUDE: 'Gratitude',
+  PROVOCATION: 'Provocation/Troll',
 }
 
 const emotionsList = Object.keys(emotions_cohere).map((key) => key)
