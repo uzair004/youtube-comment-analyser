@@ -11,6 +11,7 @@
   "author": "Uzair",
   "license": "ISC",
   "dependencies": {
+    "@google/generative-ai": "^0.21.0",
     "axios": "^1.7.7",
     "dotenv": "^16.4.5",
     "youtubei.js": "^10.5.0"
