@@ -13,9 +13,9 @@ class ChatGPTService {
   }
 
   createPrompt(commentsArray) {
-    const formattedComments = commentsArray
-      .map((comment, index) => `${index}. "${comment}"`)
-      .join('\n')
+    // const formattedComments = commentsArray
+    //   .map((comment, index) => `${index}. "${comment}"`)
+    //   .join('\n')
 
     return `Analyze the sentiment of the following youtube comments and classify them as:${emotionsList}  and provide a JSON array response with the following structure for each comment:
     [
@@ -26,7 +26,7 @@ class ChatGPTService {
       }
     ] for each comment, corresponding to the original order.
     Comments:
-    ${formattedComments}`
+    ${commentsArray}`
   }
 
   async invokeService(prompt) {
