@@ -30,6 +30,7 @@ class HuggingFaceService {
   async processBatch(commentsBatch) {
     const payload = {
       inputs: commentsBatch,
+      // TODO: update to top 10 emotions later
       parameters: {
         candidate_labels: [
           'PROMOTION',
