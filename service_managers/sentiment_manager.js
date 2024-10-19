@@ -3,7 +3,6 @@ const {
   HuggingFaceService,
   GeminiService,
 } = require('../services/sentiment_analysers')
-// const { DynamoDBMetricsStore } = require('./dynamoDBMetricsStore')
 
 class SentimentServiceManger {
   constructor(config) {
@@ -12,8 +11,6 @@ class SentimentServiceManger {
       gemini: new GeminiService(config.geminiApiKey),
       chatgpt: new ChatGPTService(config.chatgptApiKey),
     }
-
-    // this.metricsStore = new DynamoDBMetricsStore(config.dynamoDBConfig)
 
     this.limits = {
       huggingFace: { requests: { minute: 60, day: 1000, month: 30000 } },
@@ -25,16 +22,20 @@ class SentimentServiceManger {
     }
   }
 
-  async analyzeComments(comments, options = {}) {
+  async analyzeComments(comments, options = {}, metrics) {
     const batchSize = this.determineBatchSize(options)
-    const results = []
+    const results = { analyzedComments: [], updatedMetrics: {} }
+
+    // we can extract the batch creation code to separate method
+    // so caller can create batches first and invoke analyzeComments for each batch
 
     for (let i = 0; i < comments.length; i += batchSize) {
       const batch = comments.slice(i, i + batchSize)
-      const service = await this.selectServiceForBatch(batch, options)
+      const service = this.selectServiceForBatch(batch, options, metrics)
+      // TODO: can be refactored to promise.all later
       const batchResults = await this.processBatchWithService(service, batch)
-      results.push(...batchResults)
-      // await this.updateMetrics(service, batch)
+      // results.updatedMetrics = this.updateMetrics(service, batch, metrics)
+      results.analyzedComments.push(...batchResults)
     }
 
     return results
@@ -44,17 +45,10 @@ class SentimentServiceManger {
     return options.batchSize || 50
   }
 
-  async selectServiceForBatch(batch, options) {
-    // const metrics = await this.metricsStore.getMetrics()
-    const metrics = {}
-
+  selectServiceForBatch(batch, options, metrics) {
     if (
       options.preferredService &&
-      (await this.isServiceAvailableForBatch(
-        options.preferredService,
-        batch,
-        metrics
-      ))
+      this.isServiceAvailableForBatch(options.preferredService, batch, metrics)
     ) {
       return options.preferredService
     }
@@ -63,26 +57,32 @@ class SentimentServiceManger {
 
     if (
       batchCharacteristics.allTopLevel &&
-      (await this.isServiceAvailableForBatch('chatgpt', batch, metrics))
+      this.isServiceAvailableForBatch(
+        SENTIMENT_SERVICE_ENUMS.CHATGPT,
+        batch,
+        metrics
+      )
     ) {
-      return 'chatgpt'
+      return SENTIMENT_SERVICE_ENUMS.CHATGPT
     }
 
     if (
       batchCharacteristics.averageLength > 500 &&
-      (await this.isServiceAvailableForBatch('gemini', batch, metrics))
+      this.isServiceAvailableForBatch(
+        SENTIMENT_SERVICE_ENUMS.GEMINI,
+        batch,
+        metrics
+      )
     ) {
-      return 'gemini'
+      return SENTIMENT_SERVICE_ENUMS.GEMINI
     }
 
-    return 'huggingFace' // Default to HuggingFace if no other conditions are met
+    return SENTIMENT_SERVICE_ENUMS.HUGGING_FACE // Default to HuggingFace if no other conditions are met
   }
 
   analyzeBatchCharacteristics(batch) {
-    const totalLength = batch.reduce(
-      (sum, comment) => sum + comment.text.length,
-      0
-    )
+    console.log(`batch: `, batch)
+    const totalLength = batch.reduce((sum, comment) => sum + comment.length, 0)
     return {
       averageLength: totalLength / batch.length,
       allTopLevel: batch.every((comment) => comment.isTopLevel),
@@ -90,7 +90,7 @@ class SentimentServiceManger {
     }
   }
 
-  async isServiceAvailableForBatch(service, batch, metrics) {
+  isServiceAvailableForBatch(service, batch, metrics) {
     const serviceMetrics = metrics[service]
     const limits = this.limits[service]
 
@@ -118,7 +118,8 @@ class SentimentServiceManger {
     return this.services[service].analyzeComments(batch)
   }
 
-  async updateMetrics(service, batch) {
+  async updateMetrics(service, batch, metrics) {
+    // updatedMetrics should be metrics+new numbers
     const metricsUpdate = {
       requests: { minute: 1, day: 1, month: 1 },
     }
@@ -132,7 +133,7 @@ class SentimentServiceManger {
       }
     }
 
-    // await this.metricsStore.updateMetrics(service, metricsUpdate)
+    return metricsUpdate
   }
 
   estimateTokensForBatch(batch) {
