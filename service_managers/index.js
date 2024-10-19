@@ -15,18 +15,19 @@ const sentimentServiceManager = new SentimentServiceManger({
 
 const options = {
   batchSize: 50,
-  preferredService: SENTIMENT_SERVICE_ENUMS.GEMINI,
+  preferredService: SENTIMENT_SERVICE_ENUMS.HUGGING_FACE,
 }
 
 const { readFile } = require('fs/promises')
 ;(async () => {
-  const comments = JSON.parse(
-    await readFile('services/sentiment_analysers/model_inputs.json')
+  const scrappedComments = JSON.parse(
+    await readFile('sample_inputs/yt_comments.json')
   )
+
   const firstXComments = []
-  firstXComments.push(comments[0])
-  firstXComments.push(comments[1])
-  firstXComments.push(comments[2])
+  firstXComments.push(scrappedComments[0].text)
+  firstXComments.push(scrappedComments[1].text)
+  firstXComments.push(scrappedComments[2].text)
 
   // const metricsStore = new DynamoDBMetricsStore(config.dynamoDBConfig)
 
@@ -35,7 +36,7 @@ const { readFile } = require('fs/promises')
   const metrics = {
     huggingFace: { requests: { minute: 0, day: 25, month: 50 } },
     gemini: {
-      requests: { minute: 15, day: 25 },
+      requests: { minute: 5, day: 25 },
       tokens: { minute: 10000, input: 10000, output: 100 },
     },
     chatgpt: { tokens: { minute: 9000, day: 30000, month: 90000 } },
@@ -46,12 +47,29 @@ const { readFile } = require('fs/promises')
     options,
     metrics
   )
+  // console.log(`response.updatedMetrics: `, response.updatedMetrics)
 
   // await metricsStore.updateMetrics(updatedMetrics)
 
-  console.log(`response.analyzedComments: `, response.analyzedComments)
-  console.log(`response.updatedMetrics: `, response.updatedMetrics)
+  let counter = 0
+  response.batches.map((batch) => {
+    // compare no. of recieved batches with no. created batches to find missing batch
 
-  // take analysed comments and add its data (emotion, certainity)
-  // into original comments list using index
+    console.log('service: ', batch.service)
+
+    if (batch.originalBatchLength !== batch.processedBatchLength) {
+      console.warn(
+        `===> Unmatched Batch Size ===> originalBatchLength: ${batch.originalBatchLength}, processedBatchLength: ${batch.processedBatchLength}`
+      )
+    }
+
+    batch.comments.map((commentRes) => {
+      scrappedComments[counter]['emotion'] = commentRes.emotion
+      scrappedComments[counter]['certainty'] = commentRes.certainty
+
+      console.log(`scrappedComments[${counter}]`, scrappedComments[counter])
+
+      counter++
+    })
+  })
 })()
