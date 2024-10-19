@@ -19,10 +19,9 @@ class GeminiService {
     //   .map((comment, index) => `${index}. "${comment}"`)
     //   .join('\n')
 
-    return `Analyze the sentiment of the following youtube comments and classify them as: ${emotionsList} using this JSON schema:
+    return `Analyze the sentiment of the following youtube comments and classify them as one of: ${emotionsList}: response structure (JSON only)
     [
       {
-        "index": <index of the comment in the original array>,
         "emotion": "<one of the predefined emotions>",
         "certainty": "<number from 0 to 1>"
       }
@@ -37,16 +36,16 @@ class GeminiService {
     return response.text()
   }
 
-  parse(data, commentsArray) {
+  parse(data /*commentsArray*/) {
     const responseArray = JSON.parse(data)
     return responseArray.map((response) => {
       return {
         ...new AnalysisResult(
-          response.index,
+          // response.index,
           EMOTION_ENUMS[response.emotion.toUpperCase()],
           parseFloat(response.certainty)
         ),
-        comment: commentsArray[response.index],
+        // comment: commentsArray[response.index],
       }
     })
   }

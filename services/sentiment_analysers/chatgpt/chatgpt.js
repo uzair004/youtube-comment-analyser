@@ -20,7 +20,6 @@ class ChatGPTService {
     return `Analyze the sentiment of the following youtube comments and classify them as:${emotionsList}  and provide a JSON array response with the following structure for each comment:
     [
       {
-        "index": <index of the comment in the original array>,
         "emotion": "<one of the predefined emotions>",
         "certainty": "<number between 0 to 1>"
       }
@@ -52,11 +51,11 @@ class ChatGPTService {
     return responseArray.map((response) => {
       return {
         ...new AnalysisResult(
-          response.index,
+          // response.index,
           EMOTION_ENUMS[response.emotion.toUpperCase()],
           parseFloat(response.certainty)
         ),
-        comment: commentsArray[response.index],
+        // comment: commentsArray[response.index],
       }
     })
   }

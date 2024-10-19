@@ -66,17 +66,17 @@ class HuggingFaceService {
     }
   }
 
-  parseBatchResponse(data, commentsBatch) {
+  parseBatchResponse(data /*commentsBatch*/) {
     return data.map((result, index) => {
       const topEmotion = result.labels[0]
       const certainty = +result.scores[0].toFixed(1)
       return {
         ...new AnalysisResult(
-          index,
+          // index,
           EMOTION_ENUMS[topEmotion.toUpperCase()],
           certainty
         ),
-        comment: commentsBatch[index],
+        // comment: commentsBatch[index],
       }
     })
   }
