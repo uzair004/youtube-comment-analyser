@@ -24,10 +24,15 @@ class SentimentServiceManger {
 
   async analyzeComments(comments, options = {}, metrics) {
     const batchSize = this.determineBatchSize(options)
-    const results = { analyzedComments: [], updatedMetrics: {} }
+    const results = {
+      /*analyzedComments: [],*/ updatedMetrics: {},
+      batches: [],
+    }
 
-    // we can extract the batch creation code to separate method
+    // TODO: we can extract the batch creation code to separate method
     // so caller can create batches first and invoke analyzeComments for each batch
+
+    let batchNo = 1
 
     for (let i = 0; i < comments.length; i += batchSize) {
       const batch = comments.slice(i, i + batchSize)
@@ -35,8 +40,19 @@ class SentimentServiceManger {
       // TODO: can be refactored to promise.all later
       const batchResults = await this.processBatchWithService(service, batch)
       // results.updatedMetrics = this.updateMetrics(service, batch, metrics)
-      results.analyzedComments.push(...batchResults)
+      // results.analyzedComments.push(...batchResults)
+      results.batches.push({
+        service,
+        originalBatchLength: batch.length,
+        batchNo,
+        comments: batchResults,
+        processedBatchLength: batchResults.length,
+      })
+      batchNo++
     }
+
+    // TODO: if error happened push a similar object,
+    // with comments empty to let caller handle the failed batch
 
     return results
   }
