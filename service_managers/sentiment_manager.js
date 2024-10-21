@@ -9,7 +9,7 @@ class SentimentServiceManger {
     this.services = {
       huggingFace: new HuggingFaceService(config.huggingFaceApiKey),
       gemini: new GeminiService(config.geminiApiKey),
-      chatgpt: new ChatGPTService(config.chatgptApiKey),
+      // chatgpt: new ChatGPTService(config.chatgptApiKey),
     }
 
     this.limits = {
@@ -74,12 +74,12 @@ class SentimentServiceManger {
     if (
       batchCharacteristics.allTopLevel &&
       this.isServiceAvailableForBatch(
-        SENTIMENT_SERVICE_ENUMS.CHATGPT,
+        SENTIMENT_SERVICE_ENUMS.GEMINI,
         batch,
         metrics
       )
     ) {
-      return SENTIMENT_SERVICE_ENUMS.CHATGPT
+      return SENTIMENT_SERVICE_ENUMS.GEMINI
     }
 
     if (
@@ -107,6 +107,11 @@ class SentimentServiceManger {
   }
 
   isServiceAvailableForBatch(service, batch, metrics) {
+    if (!this.services[service]) {
+      console.log(`Couldn't run ${service}, reason: Unavailable`)
+      return false
+    }
+
     const serviceMetrics = metrics[service]
     const limits = this.limits[service]
 
@@ -114,6 +119,7 @@ class SentimentServiceManger {
       for (const [metricType, metricValues] of Object.entries(serviceMetrics)) {
         for (const [timeFrame, value] of Object.entries(metricValues)) {
           if (value >= limits[metricType][timeFrame]) {
+            console.log(`Couldn't run ${service}, reason: metrics reached`)
             return false
           }
         }
@@ -123,6 +129,7 @@ class SentimentServiceManger {
     if (service === 'gemini' || service === 'chatgpt') {
       const estimatedTokens = this.estimateTokensForBatch(batch)
       if (estimatedTokens > limits.tokens.input) {
+        console.log(`Couldn't run ${service}, reason: input tokens size limit`)
         return false
       }
     }
