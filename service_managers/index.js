@@ -15,7 +15,7 @@ const sentimentServiceManager = new SentimentServiceManger({
 
 const options = {
   batchSize: 50,
-  preferredService: SENTIMENT_SERVICE_ENUMS.HUGGING_FACE,
+  preferredService: SENTIMENT_SERVICE_ENUMS.GEMINI,
 }
 
 const { readFile } = require('fs/promises')
@@ -67,7 +67,7 @@ const { readFile } = require('fs/promises')
       scrappedComments[counter]['emotion'] = commentRes.emotion
       scrappedComments[counter]['certainty'] = commentRes.certainty
 
-      console.log(`scrappedComments[${counter}]`, scrappedComments[counter])
+      // console.log(`scrappedComments[${counter}]`, scrappedComments[counter])
 
       counter++
     })
