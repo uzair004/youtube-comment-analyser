@@ -25,7 +25,7 @@ class GeminiService {
         "emotion": "<one of the predefined emotions>",
         "certainty": "<number from 0 to 1>"
       }
-    ] without extra text and quotes
+    ] without extra text and quotes, No backticks or json word either
     Comments:
     ${commentsArray}`
   }
@@ -33,6 +33,7 @@ class GeminiService {
   async invokeService(prompt) {
     const result = await this.model.generateContent(prompt)
     const response = result.response
+    console.log('response; ', response)
     return response.text()
   }
 
