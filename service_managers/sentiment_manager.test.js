@@ -19,7 +19,7 @@ const options = {
 }
 
 const { readFile } = require('fs/promises')
-;(async () => {
+async function test() {
   const scrappedComments = JSON.parse(
     await readFile('sample_inputs/yt_comments.json')
   )
@@ -72,4 +72,6 @@ const { readFile } = require('fs/promises')
       counter++
     })
   })
-})()
+}
+
+test().catch(console.error)
