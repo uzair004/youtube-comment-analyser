@@ -97,7 +97,6 @@ class SentimentServiceManger {
   }
 
   analyzeBatchCharacteristics(batch) {
-    console.log(`batch: `, batch)
     const totalLength = batch.reduce((sum, comment) => sum + comment.length, 0)
     return {
       averageLength: totalLength / batch.length,
