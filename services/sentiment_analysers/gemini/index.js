@@ -1,11 +1,39 @@
 const { EMOTION_ENUMS, emotionsList } = require('../../../constants/emotions')
 const { AnalysisResult } = require('../../../comment/analysed_comment_result')
-const { GoogleGenerativeAI } = require('@google/generative-ai')
+const { GoogleGenerativeAI, SchemaType } = require('@google/generative-ai')
+
+const schema = {
+  description: 'List of Comment Analysis Result',
+  type: SchemaType.ARRAY,
+  items: {
+    type: SchemaType.OBJECT,
+    properties: {
+      emotion: {
+        type: SchemaType.STRING,
+        description: 'One of emotion from predefined provided emotions',
+        nullable: false,
+      },
+      certainty: {
+        type: SchemaType.NUMBER,
+        description:
+          'Number between 0 & 1 showing confidence of emotion detection',
+        nullable: false,
+      },
+    },
+    required: ['emotion', 'certainty'],
+  },
+}
 
 class GeminiService {
   constructor(apiKey) {
     this.genAI = new GoogleGenerativeAI(apiKey)
-    this.model = this.genAI.getGenerativeModel({ model: 'gemini-1.5-flash' })
+    this.model = this.genAI.getGenerativeModel({
+      model: 'gemini-1.5-flash',
+      generationConfig: {
+        responseMimeType: 'application/json',
+        responseSchema: schema,
+      },
+    })
   }
 
   async analyzeComments(commentsArray) {
@@ -15,19 +43,7 @@ class GeminiService {
   }
 
   createPrompt(commentsArray) {
-    // const formattedComments = commentsArray
-    //   .map((comment, index) => `${index}. "${comment}"`)
-    //   .join('\n')
-
-    return `Analyze the sentiment of the following youtube comments and classify them as one of: ${emotionsList}: response structure (JSON only)
-    [
-      {
-        "emotion": "<one of the predefined emotions>",
-        "certainty": "<number from 0 to 1>"
-      }
-    ] without extra text and quotes, No backticks or json word either
-    Comments:
-    ${commentsArray}`
+    return `Analyze the sentiment of the following youtube comments and classify each one as one of emotions: ${emotionsList}, input: ${commentsArray}`
   }
 
   async invokeService(prompt) {
