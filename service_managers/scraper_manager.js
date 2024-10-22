@@ -13,7 +13,7 @@ class CommentServiceManager {
         MAX_BATCHES_LIMIT,
         MAX_COMMENTS_LIMIT,
       }),
-      scraping: new ScraperCommentService(),
+      scraper: new ScraperCommentService(),
     }
     this.currentService = null
   }
