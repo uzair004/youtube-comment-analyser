@@ -35,7 +35,7 @@ class InnerTubeCommentService extends CommentService {
   }
 
   async getNextComments() {
-    if (await this.hasMoreComments()) {
+    if (this.hasMoreComments()) {
       try {
         this.currentComments = await this.currentComments.getContinuation()
         const cmnts = this.parseThreadList(this.currentComments.contents)

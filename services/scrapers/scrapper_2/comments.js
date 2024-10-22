@@ -14,7 +14,7 @@ class ScraperCommentService extends CommentService {
     return this.allComments
   }
 
-  async hasMoreComments() {
+  hasMoreComments() {
     return false // Always false because we get all comments at once
   }
 

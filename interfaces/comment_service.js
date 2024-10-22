@@ -4,7 +4,7 @@ class CommentService {
     throw new Error("Method 'getComments' must be implemented.")
   }
 
-  async hasMoreComments() {
+  hasMoreComments() {
     return false
   }
 

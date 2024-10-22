@@ -27,11 +27,11 @@ class CommentServiceManager {
     return await this.currentService.getComments(videoUrl, options)
   }
 
-  async hasMoreComments() {
+  hasMoreComments() {
     if (!this.currentService) {
       throw new Error('No active service. Call getComments first.')
     }
-    return await this.currentService.hasMoreComments()
+    return this.currentService.hasMoreComments()
   }
 
   async getNextComments() {
