@@ -44,7 +44,7 @@ class GeminiService {
   }
 
   createPrompt(commentsArray) {
-    return `Analyze the sentiment of the following youtube comments and classify them as one of: ${emotionsList}, Comments: ${commentsArray}, Note: Don't assign random emotion to comment, do proper sentiment analysis`
+    return `Analyze the sentiment of the following youtube comments and classify them as one of: ${emotionsList}, Comments: ${commentsArray.map((text, index) => `"comment no ${index}:${text}"`)}, Note: Don't assign random emotion to comment, do proper sentiment analysis`
   }
 
   async invokeService(prompt) {
