@@ -38,18 +38,19 @@ class GeminiService {
 
   async analyzeComments(commentsArray) {
     const prompt = this.createPrompt(commentsArray)
+    console.log(`prompt: `, prompt)
     const response = await this.invokeService(prompt)
     return this.parse(response, commentsArray)
   }
 
   createPrompt(commentsArray) {
-    return `Analyze the sentiment of the following youtube comments and classify each one as one of emotions: ${emotionsList}, input: ${commentsArray}`
+    return `Analyze the sentiment of the following youtube comments and classify them as one of: ${emotionsList}, Comments: ${commentsArray}, Note: Don't assign random emotion to comment, do proper sentiment analysis`
   }
 
   async invokeService(prompt) {
     const result = await this.model.generateContent(prompt)
     const response = result.response
-    console.log('response; ', response)
+    console.log('response: ', response)
     return response.text()
   }
 
