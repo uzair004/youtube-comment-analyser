@@ -30,7 +30,7 @@ class InnerTubeCommentService extends CommentService {
     return cmnts
   }
 
-  async hasMoreComments() {
+  hasMoreComments() {
     return this.currentComments ? this.currentComments.has_continuation : false
   }
 

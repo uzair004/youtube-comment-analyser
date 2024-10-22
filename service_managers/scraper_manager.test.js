@@ -31,7 +31,7 @@ async function main() {
 
     // Fetch subsequent batches if available
     while (
-      (await commentManager.hasMoreComments()) &&
+      commentManager.hasMoreComments() &&
       commentManager.shouldFetchNext()
     ) {
       comments = await commentManager.getNextComments()
