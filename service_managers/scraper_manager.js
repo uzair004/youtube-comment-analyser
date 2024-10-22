@@ -7,11 +7,12 @@ const {
 } = require('../services/scrapers/scrapper_2/comments')
 
 class CommentServiceManager {
-  constructor({ MAX_BATCHES_LIMIT, MAX_COMMENTS_LIMIT }) {
+  constructor({ MAX_BATCHES_LIMIT, MAX_COMMENTS_LIMIT, MAX_COMMENT_LENGTH }) {
     this.services = {
       innerTube: new InnerTubeCommentService({
         MAX_BATCHES_LIMIT,
         MAX_COMMENTS_LIMIT,
+        MAX_COMMENT_LENGTH,
       }),
       scraper: new ScraperCommentService(),
     }

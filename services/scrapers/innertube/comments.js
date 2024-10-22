@@ -2,7 +2,7 @@ const { Innertube } = require('youtubei.js')
 const { CommentService } = require('../../../interfaces/comment_service')
 
 class InnerTubeCommentService extends CommentService {
-  constructor({ MAX_BATCHES_LIMIT, MAX_COMMENTS_LIMIT }) {
+  constructor({ MAX_BATCHES_LIMIT, MAX_COMMENTS_LIMIT, MAX_COMMENT_LENGTH }) {
     super()
     this.youtube = null
     this.currentComments = null
@@ -10,6 +10,7 @@ class InnerTubeCommentService extends CommentService {
     this.MAX_BATCHES_LIMIT = MAX_BATCHES_LIMIT
     this.totalCommentsFetched = null
     this.totalBatchesFetched = null
+    this.MAX_COMMENT_LENGTH = MAX_COMMENT_LENGTH
   }
 
   async initialize() {
@@ -150,7 +151,9 @@ class InnerTubeCommentService extends CommentService {
   }
 
   filterComments(parsedComments) {
-    return parsedComments // can implement length based filters here
+    return parsedComments.filter(
+      (comment) => comment.text.length < this.MAX_COMMENT_LENGTH
+    )
   }
 
   getTotalBatchesFetched() {

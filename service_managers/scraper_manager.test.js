@@ -5,8 +5,9 @@ const { CommentServiceManager } = require('./scraper_manager')
 async function main() {
   const videoUrl = 'https://www.youtube.com/watch?v=zvbTDUSz8Cc'
   const commentManager = new CommentServiceManager({
-    MAX_COMMENTS_LIMIT: 100,
+    MAX_COMMENTS_LIMIT: 20,
     MAX_BATCHES_LIMIT: 8,
+    MAX_COMMENT_LENGTH: 500,
   })
 
   let allComments = []
@@ -16,7 +17,7 @@ async function main() {
     let comments = await commentManager.getComments('innerTube', videoUrl, {
       sortOrder: 'TOP_COMMENTS',
     })
-    allComments = allComments.concat(comments)
+    allComments = allComments.concat(commentManager.filterComments(comments))
 
     console.log(
       `- Comments in this batch: ${commentManager.getCurrentCommentsCount()}`
@@ -35,7 +36,9 @@ async function main() {
     ) {
       comments = await commentManager.getNextComments()
       if (comments) {
-        allComments = allComments.concat(comments)
+        allComments = allComments.concat(
+          commentManager.filterComments(comments)
+        )
 
         console.log(
           `- Comments in this batch: ${commentManager.getCurrentCommentsCount()}`
