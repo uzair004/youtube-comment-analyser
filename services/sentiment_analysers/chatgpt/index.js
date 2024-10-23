@@ -13,10 +13,6 @@ class ChatGPTService {
   }
 
   createPrompt(commentsArray) {
-    // const formattedComments = commentsArray
-    //   .map((comment, index) => `${index}. "${comment}"`)
-    //   .join('\n')
-
     return `Analyze the sentiment of the following youtube comments and classify them as:${emotionsList}  and provide a JSON array response with the following structure for each comment:
     [
       {
