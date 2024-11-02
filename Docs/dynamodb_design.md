@@ -1,4 +1,6 @@
 # Patterns
-- Get Videos by emotion (i.e get all funny videos)
-- Get video with comments categorized by emotion i.e funny, angry...
+
 - Get User by userId
+- Get top videos by emotion
+- Get video details
+- Get top emotion (specified) videos by any day, week etc (ts)
