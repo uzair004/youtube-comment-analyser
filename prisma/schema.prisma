@@ -11,10 +11,31 @@ model Video {
   id            Int       @id @default(autoincrement())
   youtubeId     String    @unique @map("youtube_id")
   title         String?
+  description   String?   @db.Text
+  thumbnailUrl  String?   @map("thumbnail_url")
+  duration      Int?      // duration in seconds
+  viewCount     Int?      @map("view_count")
+  likeCount     Int?      @map("like_count")
   totalComments Int?      @map("total_comments")
+  category      String?
+  tags          String[]  @default([])
+  channelId     String?   @map("channel_id")
+  channelName   String?   @map("channel_name")
+  channelUrl    String?   @map("channel_url")
+  uploadDate    DateTime? @map("upload_date")
+  hasTranscript Boolean   @default(false) @map("has_transcript")
   analyzedAt    DateTime  @default(now()) @map("analyzed_at")
-  comments      Comment[]
+  requestCount  Int       @default(1) @map("request_count")
 
+  // Aggregated emotion scores (computed after analysis)
+  dominantEmotion String? @map("dominant_emotion")
+  emotionScores   Json?   @map("emotion_scores")
+
+  comments      Comment[]
+  transcript    Transcript?
+
+  @@index([dominantEmotion])
+  @@index([analyzedAt])
   @@map("videos")
 }
 
@@ -38,4 +59,16 @@ model Comment {
   @@index([emotion])
   @@index([videoId])
   @@map("comments")
+}
+
+model Transcript {
+  id        Int     @id @default(autoincrement())
+  videoId   Int     @unique @map("video_id")
+  video     Video   @relation(fields: [videoId], references: [id], onDelete: Cascade)
+  language  String  @default("en")
+  content   String  @db.Text
+  segments  Json?   // [{start: 0, end: 5, text: "..."}, ...]
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("transcripts")
 }

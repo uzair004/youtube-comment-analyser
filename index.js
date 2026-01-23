@@ -5,14 +5,16 @@ const {
   SentimentServiceManger,
   SENTIMENT_SERVICE_ENUMS,
 } = require('./service_managers/sentiment_manager')
+const { getVideoInfo } = require('./services/scrapers/innertube/video')
+const { getTranscript } = require('./services/scrapers/transcript')
 const db = require('./db')
 
 // Configuration
 const CONFIG = {
-  MAX_COMMENTS_LIMIT: 100,
-  MAX_BATCHES_LIMIT: 10,
-  MAX_COMMENT_LENGTH: 1000,
-  SENTIMENT_BATCH_SIZE: 20,
+  MAX_COMMENTS_LIMIT: 200,      // Increased from 100
+  MAX_BATCHES_LIMIT: 20,        // Increased from 10
+  MAX_COMMENT_LENGTH: 1500,     // Increased from 1000
+  SENTIMENT_BATCH_SIZE: 25,     // Adjusted for better throughput
 }
 
 class YouTubeCommentAnalyzer {
@@ -56,6 +58,11 @@ class YouTubeCommentAnalyzer {
       console.log(`Video already analyzed, returning cached results`)
       return this.formatResult(existingVideo)
     }
+
+    // Fetch video metadata
+    console.log(`Fetching video metadata...`)
+    const videoMetadata = await getVideoInfo(videoUrl)
+    console.log(`Video: "${videoMetadata.title}"`)
 
     // Fetch comments
     console.log(`Fetching comments...`)
@@ -115,18 +122,85 @@ class YouTubeCommentAnalyzer {
     )
     console.log(`Analyzed ${analyzedComments.length} comments`)
 
-    // Save to database
+    // Calculate emotion scores
+    const { scores: emotionScores, dominant: dominantEmotion } =
+      this.calculateEmotionScores(analyzedComments)
+    console.log(`Dominant emotion: ${dominantEmotion}`)
+
+    // Save video to database with full metadata
     console.log(`Saving to database...`)
-    const video = await db.createVideo(
-      videoId,
-      `Video ${videoId}`,
-      allComments.length
-    )
+    const video = await db.createVideo({
+      youtubeId: videoId,
+      title: videoMetadata.title,
+      description: videoMetadata.description,
+      thumbnailUrl: videoMetadata.thumbnailUrl,
+      duration: videoMetadata.duration,
+      viewCount: videoMetadata.viewCount,
+      likeCount: videoMetadata.likeCount,
+      totalComments: allComments.length,
+      category: videoMetadata.category,
+      tags: videoMetadata.tags,
+      channelId: videoMetadata.channelId,
+      channelName: videoMetadata.channelName,
+      channelUrl: videoMetadata.channelUrl,
+      uploadDate: videoMetadata.uploadDate,
+    })
+
+    // Save comments
     await db.saveComments(video.id, analyzedComments)
+
+    // Update emotion scores
+    await db.updateEmotionScores(video.id, emotionScores, dominantEmotion)
+
+    // Fetch and save transcript (non-blocking)
+    console.log(`Fetching transcript...`)
+    try {
+      const transcriptData = await getTranscript(videoId)
+      if (transcriptData.available) {
+        await db.saveTranscript(video.id, {
+          language: transcriptData.language,
+          content: transcriptData.content,
+          segments: transcriptData.segments,
+        })
+        console.log(`Transcript saved (${transcriptData.content.length} chars)`)
+      } else {
+        console.log(`Transcript not available: ${transcriptData.error}`)
+      }
+    } catch (error) {
+      console.error(`Transcript fetch failed:`, error.message)
+    }
 
     // Fetch complete result
     const savedVideo = await db.getVideoById(video.id)
     return this.formatResult(savedVideo)
+  }
+
+  /**
+   * Calculate emotion distribution scores from analyzed comments
+   */
+  calculateEmotionScores(comments) {
+    const counts = {}
+    const total = comments.length
+
+    comments.forEach((c) => {
+      if (c.emotion) {
+        counts[c.emotion] = (counts[c.emotion] || 0) + 1
+      }
+    })
+
+    const scores = {}
+    Object.keys(counts).forEach((emotion) => {
+      scores[emotion] = Math.round((counts[emotion] / total) * 100) / 100
+    })
+
+    const dominant =
+      Object.keys(scores).length > 0
+        ? Object.keys(scores).reduce((a, b) =>
+            scores[a] > scores[b] ? a : b
+          )
+        : null
+
+    return { scores, dominant }
   }
 
   mergeResults(comments, sentimentResults) {
@@ -174,8 +248,22 @@ class YouTubeCommentAnalyzer {
         id: video.id,
         youtubeId: video.youtubeId,
         title: video.title,
+        description: video.description,
+        thumbnailUrl: video.thumbnailUrl,
+        duration: video.duration,
+        viewCount: video.viewCount,
+        likeCount: video.likeCount,
         totalComments: video.totalComments,
+        category: video.category,
+        tags: video.tags,
+        channelId: video.channelId,
+        channelName: video.channelName,
+        channelUrl: video.channelUrl,
+        uploadDate: video.uploadDate,
+        hasTranscript: video.hasTranscript,
         analyzedAt: video.analyzedAt,
+        dominantEmotion: video.dominantEmotion,
+        emotionScores: video.emotionScores,
       },
       totalAnalyzed: video.comments.length,
       emotionCounts,

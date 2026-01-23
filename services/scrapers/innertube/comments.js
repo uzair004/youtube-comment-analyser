@@ -8,8 +8,8 @@ class InnerTubeCommentService extends CommentService {
     this.currentComments = null
     this.MAX_COMMENTS_LIMIT = MAX_COMMENTS_LIMIT
     this.MAX_BATCHES_LIMIT = MAX_BATCHES_LIMIT
-    this.totalCommentsFetched = null
-    this.totalBatchesFetched = null
+    this.totalCommentsFetched = 0
+    this.totalBatchesFetched = 0
     this.MAX_COMMENT_LENGTH = MAX_COMMENT_LENGTH
   }
 
