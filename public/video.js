@@ -79,6 +79,15 @@ function renderVideo(data) {
         `
   }
 
+  // Video tags/keywords
+  if (video.tags && video.tags.length > 0) {
+    document.getElementById('tagsSection').classList.remove('hidden')
+    document.getElementById('videoTags').innerHTML = video.tags
+      .slice(0, 15) // Limit to 15 tags for cleaner display
+      .map((tag) => `<span class="video-tag">${escapeHtml(tag)}</span>`)
+      .join('')
+  }
+
   // Emotion distribution bars
   renderEmotionBars(video.emotionScores || emotionCounts)
 

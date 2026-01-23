@@ -59,7 +59,7 @@ async function getVideoInfo(videoUrl) {
     description: videoInfo.short_description || null,
     duration: videoInfo.duration || null, // in seconds
     category: videoInfo.category || null,
-    tags: Array.isArray(videoInfo.tags) ? videoInfo.tags : [],
+    tags: Array.isArray(videoInfo.keywords) ? videoInfo.keywords : [],
 
     // Stats
     viewCount: videoInfo.view_count || null,
@@ -83,7 +83,6 @@ async function getVideoInfo(videoUrl) {
 
     // Raw data for debugging (optional)
     _raw: {
-      keywords: videoInfo.keywords,
       embed: videoInfo.embed,
       allowRatings: videoInfo.allow_ratings,
     },
