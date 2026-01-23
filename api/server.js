@@ -6,6 +6,7 @@ const path = require('path')
 
 const analyzeRoutes = require('./routes/analyze')
 const videosRoutes = require('./routes/videos')
+const leaderboardRoutes = require('./routes/leaderboard')
 
 const app = express()
 const PORT = process.env.PORT || 3000
@@ -20,6 +21,7 @@ app.use(express.static(path.join(__dirname, '..', 'public')))
 // API Routes
 app.use('/api/analyze', analyzeRoutes)
 app.use('/api/videos', videosRoutes)
+app.use('/api/leaderboard', leaderboardRoutes)
 
 // Health check
 app.get('/api/health', (req, res) => {
