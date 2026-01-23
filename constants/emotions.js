@@ -1,136 +1,208 @@
-// Enum for EMOTION_ENUMS
-const allEmotions = Object.freeze({
-  JOY: 'Joy',
-  FUNNY: 'Funny',
-  AMUSED: 'Amused',
-  ENTERTAINED: 'Entertained',
-  SURPRISE: 'Surprise',
-  AMAZED: 'Amazed',
-  IMPRESSED: 'Impressed',
-  CONFUSED: 'Confused',
-  ANGER: 'Anger',
-  FRUSTRATED: 'Frustrated',
-  ANNOYED: 'Annoyed',
-  OFFENDED: 'Offended',
-  CRITIQUE_DISCONTENT: 'Critique/Discontent',
-  CONSTRUCTIVE_CRITICISM: 'Constructive Criticism',
-  NEGATIVE_FEEDBACK: 'Negative Feedback',
-  DISAPPROVAL: 'Disapproval',
-  SADNESS: 'Sadness',
-  DISAPPOINTED: 'Disappointed',
-  HEARTBROKEN: 'Heartbroken',
-  FEAR_ANXIETY: 'Fear/Anxiety',
-  CONCERNED: 'Concerned',
-  AFRAID: 'Afraid',
-  LOVE_ADMIRATION: 'Love/Admiration',
-  PRAISING: 'Praising',
-  INSPIRED: 'Inspired',
-  INFORMATIVE: 'Informative',
-  INSIGHTFUL: 'Insightful',
-  EDUCATIONAL: 'Educational',
-  CLARIFYING: 'Clarifying',
-  AGREEING: 'Agreeing',
-  SUPPORTING: 'Supporting',
-  AFFIRMING: 'Affirming',
-  QUESTIONS: 'Questions',
-  CURIOSITY: 'Curiosity',
-  REQUEST: 'Request for More Information',
-  SUGGESTION: 'Suggestions/Requests',
-  VIDEO_SUGGESTIONS: 'Video Suggestions',
-  PROMOTION: 'Promotional Comments',
-  UNRELATED_CONTENT: 'Unrelated Content',
-  THANKS: 'Thanks',
-  SHOUTOUTS: 'Shoutouts',
-  TROLLING_PROVOCATION: 'Trolling/Provocation',
+/**
+ * YouTube Comment Analyser - Emotion Taxonomy
+ *
+ * Hybrid approach combining:
+ * - Psychological foundations (Ekman's 6 basic emotions, Plutchik's wheel)
+ * - YouTube-specific categories for creator insights
+ *
+ * Total: 12 categories (6 core + 6 YouTube-specific)
+ */
+
+// Main emotion definitions with metadata
+const EMOTIONS = Object.freeze({
+  // Core Emotions (Psychological)
+  JOY: {
+    id: 'JOY',
+    label: 'Joy',
+    emoji: '😊',
+    color: '#4CAF50',
+    description: 'Happiness, delight, amusement',
+    leaderboardLabel: 'Most Joyful',
+  },
+  LOVE: {
+    id: 'LOVE',
+    label: 'Love',
+    emoji: '❤️',
+    color: '#E91E63',
+    description: 'Admiration, appreciation, praise, gratitude',
+    leaderboardLabel: 'Most Loved',
+  },
+  SURPRISE: {
+    id: 'SURPRISE',
+    label: 'Surprise',
+    emoji: '😮',
+    color: '#FF9800',
+    description: 'Amazement, shock, unexpected reactions',
+    leaderboardLabel: 'Most Surprising',
+  },
+  SADNESS: {
+    id: 'SADNESS',
+    label: 'Sadness',
+    emoji: '😢',
+    color: '#2196F3',
+    description: 'Disappointment, grief, heartbreak',
+    leaderboardLabel: 'Most Emotional',
+  },
+  ANGER: {
+    id: 'ANGER',
+    label: 'Anger',
+    emoji: '😠',
+    color: '#F44336',
+    description: 'Frustration, outrage, provocation',
+    leaderboardLabel: 'Most Controversial',
+  },
+  FEAR: {
+    id: 'FEAR',
+    label: 'Fear',
+    emoji: '😨',
+    color: '#9C27B0',
+    description: 'Anxiety, concern, worry',
+    leaderboardLabel: 'Most Concerning',
+  },
+
+  // YouTube-Specific Emotions
+  FUNNY: {
+    id: 'FUNNY',
+    label: 'Funny',
+    emoji: '😂',
+    color: '#FFEB3B',
+    description: 'Humor, comedy, entertainment',
+    leaderboardLabel: 'Funniest',
+  },
+  EDUCATIONAL: {
+    id: 'EDUCATIONAL',
+    label: 'Educational',
+    emoji: '📚',
+    color: '#607D8B',
+    description: 'Informative, insightful, learning',
+    leaderboardLabel: 'Most Educational',
+  },
+  INSPIRING: {
+    id: 'INSPIRING',
+    label: 'Inspiring',
+    emoji: '✨',
+    color: '#00BCD4',
+    description: 'Motivational, uplifting comments',
+    leaderboardLabel: 'Most Inspiring',
+  },
+  QUESTIONS: {
+    id: 'QUESTIONS',
+    label: 'Questions',
+    emoji: '❓',
+    color: '#3F51B5',
+    description: 'Curiosity, seeking information',
+    leaderboardLabel: 'Most Discussed',
+  },
+  SUGGESTIONS: {
+    id: 'SUGGESTIONS',
+    label: 'Suggestions',
+    emoji: '💡',
+    color: '#009688',
+    description: 'Feature requests, ideas, feedback',
+    leaderboardLabel: 'Most Feedback',
+  },
+  SPAM: {
+    id: 'SPAM',
+    label: 'Spam',
+    emoji: '🚫',
+    color: '#9E9E9E',
+    description: 'Promotional, irrelevant content',
+    leaderboardLabel: null, // Excluded from leaderboard
+    hidden: true,
+  },
 })
 
-// gemini list
+// Leaderboard categories (ordered by priority)
+const LEADERBOARD_CATEGORIES = [
+  {
+    emotion: 'FUNNY',
+    title: 'Funniest',
+    description: 'Videos with the most humorous comments',
+  },
+  {
+    emotion: 'LOVE',
+    title: 'Most Loved',
+    description: 'Videos with the most appreciative comments',
+  },
+  {
+    emotion: 'EDUCATIONAL',
+    title: 'Most Educational',
+    description: 'Videos with informative discussions',
+  },
+  {
+    emotion: 'INSPIRING',
+    title: 'Most Inspiring',
+    description: 'Videos that motivate viewers',
+  },
+  {
+    emotion: 'ANGER',
+    title: 'Most Controversial',
+    description: 'Videos sparking heated debates',
+  },
+  {
+    emotion: 'SURPRISE',
+    title: 'Most Surprising',
+    description: 'Videos with unexpected content',
+  },
+  {
+    emotion: 'JOY',
+    title: 'Most Joyful',
+    description: 'Videos spreading happiness',
+  },
+  {
+    emotion: 'QUESTIONS',
+    title: 'Most Discussed',
+    description: 'Videos generating the most questions',
+  },
+]
 
-const emotion_gemini = {
-  JOY: 'Positive reactions reflecting humor or enjoyment, important for understanding audience engagement.',
-  SURPRISE:
-    'Reactions to unexpected content, ranging from amazement to confusion, indicating content clarity or impact.',
-  ANGER:
-    'Negative emotional reactions such as dissatisfaction or offense, important for identifying controversial content.',
-  CRITIQUE:
-    'Non-emotional evaluative feedback, crucial for understanding where improvements are needed.',
-  SADNESS:
-    'Negative emotions like disappointment, indicating unmet expectations or emotional impact.',
-  FEAR: 'Reactions related to safety, misinformation, or sensitive content, which can signal concerns among viewers.',
-  LOVE: 'Positive emotional reactions, reflecting admiration for the content or creator, often motivating or inspiring the audience.',
-  INFORMATIVE:
-    'Comments providing factual information, explanations, or useful insights, particularly relevant for educational or tutorial videos.',
-  AGREEMENT:
-    'Comments expressing agreement with the content or other users, useful for understanding audience consensus.',
-  QUESTIONS:
-    'Reflects viewers’ need for more information or clarification, highlighting areas where content might be unclear.',
-  SUGGESTIONS:
-    'Audience suggestions for future content or improvements, providing valuable input for content creators.',
-  SPAM: "Comments that don't contribute to meaningful discussion or are purely promotional, helping to filter irrelevant content.",
-  ENGAGEMENT:
-    'Reflects simple interactions like thanking the creator or boosting engagement, which don’t add deep insights but show audience involvement.',
-  TROLLING:
-    'Comments aimed at provoking emotional responses without contributing value, essential for maintaining productive discussions.',
-}
+// Simple enum for Gemini/sentiment analysis
+const EMOTION_ENUMS = Object.freeze(
+  Object.keys(EMOTIONS).reduce((acc, key) => {
+    acc[key] = key
+    return acc
+  }, {})
+)
 
-// chatgpt list
+// List of emotion keys for prompts
+const emotionsList = Object.keys(EMOTIONS)
 
-const emotions_chatgpt = {
-  JOY: 'Joy',
-  FUNNY: 'Funny',
-  SURPRISE: 'Surprise',
-  AMAZED: 'Amazed',
-  IMPRESSED: 'Impressed',
-  CONFUSED: 'Confused',
-  ANGER: 'Anger',
-  IRRITATED: 'Irritated',
-  OFFENDED: 'Offended',
-  CRITIQUE: 'Critique',
-  CONSTRUCTIVE_CRITICISM: 'Constructive Criticism',
-  NEGATIVE_FEEDBACK: 'Negative Feedback',
-  DISCONTENT: 'Discontent',
-  SADNESS: 'Sadness',
-  DISAPPOINTED: 'Disappointed',
-  HEARTBROKEN: 'Heartbroken',
-  FEAR: 'Fear',
-  CONCERNED: 'Concerned',
-  LOVE: 'Love',
-  PRAISING: 'Praising',
-  INFORMATIVE: 'Informative',
-  INSIGHTFUL: 'Insightful',
-  AGREEMENT: 'Agreement',
-  SUPPORTING: 'Supporting',
-  QUESTIONS: 'Questions',
-  CLARIFYING_QUESTIONS: 'Clarifying Questions',
-  SUGGESTIONS: 'Suggestions',
-  FEATURE_REQUESTS: 'Feature Requests',
-  SPAM: 'Spam',
-  ENGAGEMENT: 'Engagement',
-  THANKS: 'Thanks',
-  TROLLING: 'Trolling',
-  PROVOCATIVE_REMARKS: 'Provocative Remarks',
-}
+// Get visible emotions (not hidden)
+const visibleEmotions = Object.values(EMOTIONS).filter((e) => !e.hidden)
 
-// cohere list
-const emotions_cohere = {
-  PROMOTION: 'PROMOTION',
-  SPAM: 'SPAM',
+// Mapping from old emotions to new (for migration)
+const EMOTION_MIGRATION_MAP = {
+  PROMOTION: 'SPAM',
+  IRRELEVANT: 'SPAM',
+  AGREEMENT: 'LOVE',
+  GRATITUDE: 'LOVE',
+  INFORMATIVE: 'EDUCATIONAL',
+  PROVOCATION: 'ANGER',
+  // Keep these as-is
   JOY: 'JOY',
   SURPRISE: 'SURPRISE',
   SADNESS: 'SADNESS',
   FEAR: 'FEAR',
   LOVE: 'LOVE',
-  INFORMATIVE: 'INFORMATIVE',
-  AGREEMENT: 'AGREEMENT',
   QUESTIONS: 'QUESTIONS',
   SUGGESTIONS: 'SUGGESTIONS',
-  IRRELEVANT: 'IRRELEVANT',
-  GRATITUDE: 'GRATITUDE',
-  PROVOCATION: 'PROVOCATION',
+  SPAM: 'SPAM',
 }
 
-const emotionsList = Object.keys(emotions_cohere).map((key) => key)
+/**
+ * Migrate old emotion to new taxonomy
+ * @param {string} oldEmotion - Old emotion key
+ * @returns {string} New emotion key
+ */
+function migrateEmotion(oldEmotion) {
+  return EMOTION_MIGRATION_MAP[oldEmotion] || oldEmotion
+}
 
-const EMOTION_ENUMS = emotions_cohere
-
-module.exports = { EMOTION_ENUMS, emotionsList }
+module.exports = {
+  EMOTIONS,
+  EMOTION_ENUMS,
+  emotionsList,
+  LEADERBOARD_CATEGORIES,
+  visibleEmotions,
+  migrateEmotion,
+}
