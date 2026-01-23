@@ -1,0 +1,355 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+    background: #f5f5f5;
+    color: #333;
+    line-height: 1.6;
+}
+
+.container {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+header {
+    text-align: center;
+    padding: 40px 0;
+}
+
+header h1 {
+    font-size: 2.5rem;
+    color: #1a1a1a;
+    margin-bottom: 10px;
+}
+
+.subtitle {
+    color: #666;
+    font-size: 1.1rem;
+}
+
+.input-section {
+    background: white;
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    margin-bottom: 30px;
+}
+
+.input-group {
+    display: flex;
+    gap: 10px;
+}
+
+#urlInput {
+    flex: 1;
+    padding: 15px 20px;
+    font-size: 16px;
+    border: 2px solid #e0e0e0;
+    border-radius: 8px;
+    outline: none;
+    transition: border-color 0.3s;
+}
+
+#urlInput:focus {
+    border-color: #4285f4;
+}
+
+#analyzeBtn {
+    padding: 15px 30px;
+    font-size: 16px;
+    font-weight: 600;
+    color: white;
+    background: #4285f4;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background 0.3s;
+}
+
+#analyzeBtn:hover {
+    background: #3367d6;
+}
+
+#analyzeBtn:disabled {
+    background: #ccc;
+    cursor: not-allowed;
+}
+
+.loading {
+    text-align: center;
+    padding: 50px;
+}
+
+.spinner {
+    width: 50px;
+    height: 50px;
+    border: 4px solid #e0e0e0;
+    border-top-color: #4285f4;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    margin: 0 auto 20px;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+.error {
+    background: #ffebee;
+    color: #c62828;
+    padding: 20px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+}
+
+.hidden {
+    display: none !important;
+}
+
+.results {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    overflow: hidden;
+    margin-bottom: 30px;
+}
+
+.video-info {
+    padding: 25px;
+    border-bottom: 1px solid #e0e0e0;
+}
+
+.video-info h2 {
+    font-size: 1.5rem;
+    margin-bottom: 10px;
+}
+
+.stats {
+    display: flex;
+    gap: 20px;
+    color: #666;
+    font-size: 0.9rem;
+}
+
+.emotion-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 20px;
+    border-bottom: 1px solid #e0e0e0;
+    background: #fafafa;
+}
+
+.emotion-tab {
+    padding: 8px 16px;
+    border: none;
+    border-radius: 20px;
+    background: #e0e0e0;
+    color: #333;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.3s;
+}
+
+.emotion-tab:hover {
+    background: #d0d0d0;
+}
+
+.emotion-tab.active {
+    background: #4285f4;
+    color: white;
+}
+
+.emotion-tab .count {
+    background: rgba(0,0,0,0.1);
+    padding: 2px 8px;
+    border-radius: 10px;
+    margin-left: 5px;
+    font-size: 12px;
+}
+
+.emotion-tab.active .count {
+    background: rgba(255,255,255,0.2);
+}
+
+.comments-container {
+    padding: 20px;
+    max-height: 600px;
+    overflow-y: auto;
+}
+
+.comment-card {
+    background: #fafafa;
+    border-radius: 8px;
+    padding: 15px;
+    margin-bottom: 15px;
+    border-left: 4px solid #4285f4;
+}
+
+.comment-card.pinned {
+    border-left-color: #f4b400;
+    background: #fffde7;
+}
+
+.comment-card.owner {
+    border-left-color: #0f9d58;
+    background: #e8f5e9;
+}
+
+.comment-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.comment-author {
+    font-weight: 600;
+    color: #1a1a1a;
+}
+
+.comment-badges {
+    display: flex;
+    gap: 5px;
+}
+
+.badge {
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.badge.pinned {
+    background: #f4b400;
+    color: white;
+}
+
+.badge.owner {
+    background: #0f9d58;
+    color: white;
+}
+
+.comment-text {
+    color: #333;
+    margin-bottom: 10px;
+    word-break: break-word;
+}
+
+.comment-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: #666;
+    font-size: 13px;
+}
+
+.comment-likes {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.comment-certainty {
+    color: #4285f4;
+    font-weight: 500;
+}
+
+.history {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    padding: 25px;
+}
+
+.history h3 {
+    margin-bottom: 15px;
+    color: #333;
+}
+
+.history-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.history-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 15px;
+    background: #fafafa;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background 0.3s;
+}
+
+.history-item:hover {
+    background: #f0f0f0;
+}
+
+.history-item-info {
+    flex: 1;
+}
+
+.history-item-title {
+    font-weight: 500;
+    color: #333;
+}
+
+.history-item-meta {
+    font-size: 13px;
+    color: #666;
+}
+
+.history-empty {
+    text-align: center;
+    color: #999;
+    padding: 20px;
+}
+
+footer {
+    text-align: center;
+    padding: 30px;
+    color: #666;
+}
+
+/* Emotion-specific colors */
+.emotion-JOY { border-left-color: #4caf50; }
+.emotion-LOVE { border-left-color: #e91e63; }
+.emotion-SURPRISE { border-left-color: #ff9800; }
+.emotion-SADNESS { border-left-color: #2196f3; }
+.emotion-FEAR { border-left-color: #9c27b0; }
+.emotion-GRATITUDE { border-left-color: #00bcd4; }
+.emotion-QUESTIONS { border-left-color: #3f51b5; }
+.emotion-SUGGESTIONS { border-left-color: #009688; }
+.emotion-AGREEMENT { border-left-color: #8bc34a; }
+.emotion-INFORMATIVE { border-left-color: #607d8b; }
+.emotion-SPAM { border-left-color: #f44336; }
+.emotion-PROMOTION { border-left-color: #ff5722; }
+.emotion-PROVOCATION { border-left-color: #795548; }
+.emotion-IRRELEVANT { border-left-color: #9e9e9e; }
+
+@media (max-width: 600px) {
+    .input-group {
+        flex-direction: column;
+    }
+
+    #analyzeBtn {
+        width: 100%;
+    }
+
+    header h1 {
+        font-size: 1.8rem;
+    }
+
+    .emotion-tabs {
+        justify-content: center;
+    }
+}
