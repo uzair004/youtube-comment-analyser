@@ -1,0 +1,41 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Video {
+  id            Int       @id @default(autoincrement())
+  youtubeId     String    @unique @map("youtube_id")
+  title         String?
+  totalComments Int?      @map("total_comments")
+  analyzedAt    DateTime  @default(now()) @map("analyzed_at")
+  comments      Comment[]
+
+  @@map("videos")
+}
+
+model Comment {
+  id                   Int      @id @default(autoincrement())
+  video                Video    @relation(fields: [videoId], references: [id], onDelete: Cascade)
+  videoId              Int      @map("video_id")
+  youtubeCommentId     String   @unique @map("youtube_comment_id")
+  text                 String
+  authorName           String?  @map("author_name")
+  authorId             String?  @map("author_id")
+  likeCount            Int      @default(0) @map("like_count")
+  replyCount           Int      @default(0) @map("reply_count")
+  isPinned             Boolean  @default(false) @map("is_pinned")
+  isMember             Boolean  @default(false) @map("is_member")
+  authorIsChannelOwner Boolean  @default(false) @map("author_is_channel_owner")
+  emotion              String?
+  certainty            Float?
+  createdAt            DateTime @default(now()) @map("created_at")
+
+  @@index([emotion])
+  @@index([videoId])
+  @@map("comments")
+}
