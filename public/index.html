@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YouTube Comment Analyser</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>YouTube Comment Analyser</h1>
+            <p class="subtitle">Analyze sentiment and emotions in YouTube comments</p>
+        </header>
+
+        <main>
+            <section class="input-section">
+                <form id="analyzeForm">
+                    <div class="input-group">
+                        <input
+                            type="text"
+                            id="urlInput"
+                            placeholder="Enter YouTube URL (e.g., https://www.youtube.com/watch?v=...)"
+                            required
+                        >
+                        <button type="submit" id="analyzeBtn">Analyze</button>
+                    </div>
+                </form>
+            </section>
+
+            <section id="loading" class="loading hidden">
+                <div class="spinner"></div>
+                <p>Analyzing comments... This may take a minute.</p>
+            </section>
+
+            <section id="error" class="error hidden">
+                <p id="errorMessage"></p>
+            </section>
+
+            <section id="results" class="results hidden">
+                <div class="video-info">
+                    <h2 id="videoTitle">Video Title</h2>
+                    <div class="stats">
+                        <span id="totalComments">0 comments analyzed</span>
+                        <span id="analyzedAt"></span>
+                    </div>
+                </div>
+
+                <div class="emotion-tabs" id="emotionTabs">
+                    <!-- Emotion tabs will be inserted here -->
+                </div>
+
+                <div class="comments-container" id="commentsContainer">
+                    <!-- Comments will be inserted here -->
+                </div>
+            </section>
+
+            <section id="history" class="history">
+                <h3>Previously Analyzed Videos</h3>
+                <div id="historyList" class="history-list">
+                    <!-- History items will be inserted here -->
+                </div>
+            </section>
+        </main>
+
+        <footer>
+            <p>Powered by Gemini AI</p>
+        </footer>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
