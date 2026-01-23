@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Video Leaderboard - YouTube Comment Analyser</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Video Leaderboard</h1>
+            <p class="subtitle">Discover videos by audience emotion</p>
+            <nav class="nav-links">
+                <a href="/">Analyze Video</a>
+                <a href="/leaderboard.html" class="active">Leaderboard</a>
+            </nav>
+        </header>
+
+        <main>
+            <!-- Category tabs -->
+            <section class="category-tabs" id="categoryTabs">
+                <!-- Category buttons will be inserted here -->
+            </section>
+
+            <!-- Loading state -->
+            <section id="loading" class="loading hidden">
+                <div class="spinner"></div>
+                <p>Loading leaderboard...</p>
+            </section>
+
+            <!-- Error state -->
+            <section id="error" class="error hidden">
+                <p id="errorMessage"></p>
+            </section>
+
+            <!-- Leaderboard content -->
+            <section id="leaderboardContent" class="leaderboard-content hidden">
+                <div class="leaderboard-header">
+                    <span class="category-emoji" id="categoryEmoji"></span>
+                    <div class="category-info">
+                        <h2 id="categoryTitle">Category</h2>
+                        <p id="categoryDescription">Description</p>
+                    </div>
+                </div>
+
+                <div class="video-list" id="videoList">
+                    <!-- Video cards will be inserted here -->
+                </div>
+
+                <div class="empty-state hidden" id="emptyState">
+                    <p>No videos found for this category yet.</p>
+                    <a href="/" class="btn">Analyze a Video</a>
+                </div>
+            </section>
+
+            <!-- Recent videos section -->
+            <section class="recent-section">
+                <h3>Recently Analyzed</h3>
+                <div class="recent-videos" id="recentVideos">
+                    <!-- Recent video cards will be inserted here -->
+                </div>
+            </section>
+        </main>
+
+        <footer>
+            <p>Powered by Gemini AI</p>
+        </footer>
+    </div>
+
+    <script src="leaderboard.js"></script>
+</body>
+</html>
