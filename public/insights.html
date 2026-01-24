@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Transcript Insights - YouTube Comment Analyser</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Transcript Insights</h1>
+            <nav class="nav-links">
+                <a href="/">Analyze Video</a>
+                <a href="/leaderboard.html">Leaderboard</a>
+            </nav>
+        </header>
+
+        <main>
+            <!-- Loading state -->
+            <section id="loading" class="loading">
+                <div class="spinner"></div>
+                <p>Loading video data...</p>
+            </section>
+
+            <!-- Error state -->
+            <section id="error" class="error hidden">
+                <p id="errorMessage"></p>
+                <a href="/" class="btn">Go Back</a>
+            </section>
+
+            <!-- No transcript state -->
+            <section id="noTranscript" class="no-transcript hidden">
+                <div class="empty-state">
+                    <span class="empty-icon">📝</span>
+                    <h2>No Transcript Available</h2>
+                    <p>This video doesn't have a transcript to analyze.</p>
+                    <a id="backToVideoNoTranscript" href="#" class="btn">Back to Video</a>
+                </div>
+            </section>
+
+            <!-- Insights content -->
+            <section id="insightsContent" class="insights-page hidden">
+                <!-- Video header -->
+                <div class="insights-header">
+                    <a id="backToVideo" href="#" class="back-link">&larr; Back to Video Analysis</a>
+                    <div class="insights-video-info">
+                        <img id="videoThumbnail" src="" alt="Video thumbnail" class="insights-thumbnail">
+                        <div class="insights-video-details">
+                            <h2 id="videoTitle">Video Title</h2>
+                            <p id="channelName" class="channel-name">Channel Name</p>
+                        </div>
+                    </div>
+                    <div class="insights-actions">
+                        <button id="analyzeBtn" class="btn btn-primary hidden">Analyze Transcript</button>
+                        <button id="reanalyzeBtn" class="btn btn-secondary hidden">Re-analyze</button>
+                    </div>
+                </div>
+
+                <!-- Analyzing state -->
+                <div id="analyzingState" class="analyzing-state hidden">
+                    <div class="spinner"></div>
+                    <p>Analyzing transcript with AI...</p>
+                    <p class="analyzing-note">This may take a moment</p>
+                </div>
+
+                <!-- Insights sections (hidden until analyzed) -->
+                <div id="insightsSections" class="hidden">
+                    <!-- Overview card -->
+                    <div class="insights-overview">
+                        <div class="overview-tone">
+                            <span class="overview-label">Overall Tone</span>
+                            <span id="overallTone" class="tone-badge">Loading...</span>
+                        </div>
+                        <div class="overview-stats">
+                            <div class="stat-item">
+                                <span id="keyPointsCount" class="stat-value">0</span>
+                                <span class="stat-label">Key Points</span>
+                            </div>
+                            <div class="stat-item">
+                                <span id="referencesCount" class="stat-value">0</span>
+                                <span class="stat-label">References</span>
+                            </div>
+                            <div class="stat-item">
+                                <span id="topicsCount" class="stat-value">0</span>
+                                <span class="stat-label">Topics</span>
+                            </div>
+                        </div>
+                        <p id="analyzedAt" class="analyzed-at"></p>
+                    </div>
+
+                    <!-- Key Points -->
+                    <div class="insights-section">
+                        <h3 class="section-title">
+                            <span class="section-icon">📌</span>
+                            Key Points
+                        </h3>
+                        <div id="keyPointsList" class="key-points-list">
+                            <!-- Key points will be inserted here -->
+                        </div>
+                    </div>
+
+                    <!-- Action Items -->
+                    <div class="insights-section">
+                        <h3 class="section-title">
+                            <span class="section-icon">✅</span>
+                            Action Items
+                        </h3>
+                        <div class="action-items-grid">
+                            <div class="action-items-column">
+                                <h4>Creator CTAs</h4>
+                                <ul id="creatorCTAsList" class="action-list">
+                                    <!-- CTAs will be inserted here -->
+                                </ul>
+                            </div>
+                            <div class="action-items-column">
+                                <h4>Viewer Takeaways</h4>
+                                <ul id="viewerTakeawaysList" class="action-list">
+                                    <!-- Takeaways will be inserted here -->
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- References -->
+                    <div class="insights-section">
+                        <h3 class="section-title">
+                            <span class="section-icon">🔗</span>
+                            References & Mentions
+                        </h3>
+                        <div id="referencesList" class="references-list">
+                            <!-- References will be inserted here -->
+                        </div>
+                    </div>
+
+                    <!-- Tone Analysis -->
+                    <div class="insights-section">
+                        <h3 class="section-title">
+                            <span class="section-icon">🎭</span>
+                            Tone Analysis
+                        </h3>
+                        <div id="toneSegmentsList" class="tone-segments">
+                            <!-- Tone segments will be inserted here -->
+                        </div>
+                    </div>
+
+                    <!-- Topic Flow -->
+                    <div class="insights-section">
+                        <h3 class="section-title">
+                            <span class="section-icon">📊</span>
+                            Topic Flow
+                        </h3>
+                        <div id="topicFlow" class="topic-flow">
+                            <!-- Topic flow visualization will be inserted here -->
+                        </div>
+                        <div id="topicSegmentsList" class="topic-segments-list">
+                            <!-- Topic segments list will be inserted here -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <footer>
+            <p>Powered by Gemini AI</p>
+        </footer>
+    </div>
+
+    <script src="insights.js"></script>
+</body>
+</html>
