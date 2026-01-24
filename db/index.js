@@ -103,6 +103,82 @@ async function saveTranscript(videoId, transcriptData) {
   })
 }
 
+// ============ Transcript Insights Functions ============
+
+/**
+ * Save transcript insights after analysis
+ * @param {number} videoId - The video ID
+ * @param {Object} insights - The analysis results
+ */
+async function saveTranscriptInsights(videoId, insights) {
+  const {
+    keyPoints,
+    creatorCTAs,
+    viewerTakeaways,
+    references,
+    overallTone,
+    toneSegments,
+    topicSegments,
+  } = insights
+
+  return prisma.transcriptInsights.upsert({
+    where: { videoId },
+    update: {
+      keyPoints,
+      creatorCTAs,
+      viewerTakeaways,
+      references,
+      overallTone,
+      toneSegments,
+      topicSegments,
+      analyzedAt: new Date(),
+    },
+    create: {
+      videoId,
+      keyPoints,
+      creatorCTAs,
+      viewerTakeaways,
+      references,
+      overallTone,
+      toneSegments,
+      topicSegments,
+    },
+  })
+}
+
+/**
+ * Get transcript insights for a video
+ * @param {number} videoId - The video ID
+ */
+async function getTranscriptInsights(videoId) {
+  return prisma.transcriptInsights.findUnique({
+    where: { videoId: parseInt(videoId) },
+  })
+}
+
+/**
+ * Check if transcript insights exist for a video
+ * @param {number} videoId - The video ID
+ * @returns {boolean}
+ */
+async function hasTranscriptInsights(videoId) {
+  const insights = await prisma.transcriptInsights.findUnique({
+    where: { videoId: parseInt(videoId) },
+    select: { id: true },
+  })
+  return !!insights
+}
+
+/**
+ * Delete transcript insights (for re-analysis)
+ * @param {number} videoId - The video ID
+ */
+async function deleteTranscriptInsights(videoId) {
+  return prisma.transcriptInsights.delete({
+    where: { videoId: parseInt(videoId) },
+  })
+}
+
 async function saveComments(videoId, comments) {
   const operations = comments.map((comment) =>
     prisma.comment.upsert({
@@ -313,5 +389,10 @@ module.exports = {
   getRecentVideos,
   getPopularVideos,
   getLeaderboard,
+  // Transcript insights
+  saveTranscriptInsights,
+  getTranscriptInsights,
+  hasTranscriptInsights,
+  deleteTranscriptInsights,
   disconnect,
 }
