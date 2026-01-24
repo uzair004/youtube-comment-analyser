@@ -25,9 +25,48 @@ app.use('/api/videos', videosRoutes)
 app.use('/api/videos', transcriptInsightsRoutes) // Transcript insights nested under videos
 app.use('/api/leaderboard', leaderboardRoutes)
 
-// Health check
+// Health check - basic
 app.get('/api/health', (req, res) => {
   res.json({ status: 'ok', timestamp: new Date().toISOString() })
+})
+
+// Health check - detailed (for testing)
+app.get('/api/health/detailed', async (req, res) => {
+  const status = {
+    status: 'ok',
+    timestamp: new Date().toISOString(),
+    services: {},
+  }
+
+  // Check database connectivity
+  try {
+    const db = require('../db')
+    const videoCount = await db.prisma.video.count()
+    status.services.database = {
+      status: 'ok',
+      videoCount,
+    }
+  } catch (error) {
+    status.services.database = {
+      status: 'error',
+      error: error.message,
+    }
+    status.status = 'degraded'
+  }
+
+  // Check Gemini API key presence
+  status.services.gemini = {
+    status: process.env.GEMINI_API_KEY ? 'configured' : 'missing',
+  }
+
+  // Check transcript insights feature
+  status.features = {
+    transcriptInsights: true,
+    leaderboard: true,
+    emotionAnalysis: true,
+  }
+
+  res.json(status)
 })
 
 // Serve index.html for root
