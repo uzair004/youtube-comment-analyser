@@ -2,6 +2,14 @@ const express = require('express')
 const router = express.Router()
 const db = require('../../db')
 
+/**
+ * Validate that ID is a positive integer
+ */
+function isValidId(id) {
+  const parsed = parseInt(id, 10)
+  return !isNaN(parsed) && parsed > 0 && String(parsed) === String(id)
+}
+
 // GET /api/videos - List all analyzed videos
 router.get('/', async (req, res, next) => {
   try {
@@ -27,6 +35,14 @@ router.get('/', async (req, res, next) => {
 router.get('/:id', async (req, res, next) => {
   try {
     const { id } = req.params
+
+    if (!isValidId(id)) {
+      return res.status(400).json({
+        success: false,
+        error: 'Invalid video ID',
+      })
+    }
+
     const video = await db.getVideoById(id)
 
     if (!video) {
@@ -93,6 +109,14 @@ router.get('/:id', async (req, res, next) => {
 router.get('/:id/emotions', async (req, res, next) => {
   try {
     const { id } = req.params
+
+    if (!isValidId(id)) {
+      return res.status(400).json({
+        success: false,
+        error: 'Invalid video ID',
+      })
+    }
+
     const summary = await db.getEmotionSummary(id)
 
     res.json({
