@@ -1,10 +1,12 @@
 const { Innertube } = require('youtubei.js')
 
-let youtube = null
+let youtubeInstance = null
 
 async function createInstance({ cache = false }) {
-  if (cache && youtube) return youtube
-  else return Innertube.create({ retrieve_player: false })
+  if (cache && youtubeInstance) return youtubeInstance
+  const instance = await Innertube.create({ retrieve_player: false })
+  if (cache) youtubeInstance = instance
+  return instance
 }
 
 /**
@@ -88,13 +90,5 @@ async function getVideoInfo(videoUrl) {
     },
   }
 }
-
-async function test() {
-  const videoUrl = 'https://www.youtube.com/watch?v=PHPVYH5I3SM'
-  const info = await getVideoInfo(videoUrl)
-  console.log('Video Info:', JSON.stringify(info, null, 2))
-}
-
-// test()
 
 module.exports = { getVideoInfo }

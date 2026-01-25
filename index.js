@@ -2,7 +2,7 @@ require('dotenv').config()
 
 const { CommentServiceManager } = require('./service_managers/scraper_manager')
 const {
-  SentimentServiceManger,
+  SentimentServiceManager,
   SENTIMENT_SERVICE_ENUMS,
 } = require('./service_managers/sentiment_manager')
 const { getVideoInfo } = require('./services/scrapers/innertube/video')
@@ -25,7 +25,7 @@ class YouTubeCommentAnalyzer {
       MAX_COMMENT_LENGTH: CONFIG.MAX_COMMENT_LENGTH,
     })
 
-    this.sentimentManager = new SentimentServiceManger({
+    this.sentimentManager = new SentimentServiceManager({
       geminiApiKey: process.env.GEMINI_API_KEY,
       huggingFaceApiKey: process.env.HUGGING_FACE_API_KEY,
     })

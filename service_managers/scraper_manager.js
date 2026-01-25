@@ -56,22 +56,6 @@ class CommentServiceManager {
     return this.currentService.shouldFetchNext()
   }
 
-  //   incTotalCommentsFetched(newCount) {
-  //     if (!this.currentService) {
-  //       throw new Error('No active service. Call getComments first.')
-  //     }
-
-  //     return this.currentService.incTotalCommentsFetched(newCount)
-  //   }
-
-  //   incTotalBatchesFetched(newCount) {
-  //     if (!this.currentService) {
-  //       throw new Error('No active service. Call getComments first.')
-  //     }
-
-  //     return this.currentService.incTotalBatchesFetched(newCount)
-  //   }
-
   filterComments(parsedComments) {
     if (!this.currentService) {
       throw new Error('No active service. Call getComments first.')
