@@ -287,8 +287,71 @@ export default function Home() {
         if (!response.ok) {
           throw new Error('Failed to fetch leaderboard');
         }
-        const data = await response.json();
-        setLeaderboardData(data);
+        const apiData = await response.json();
+
+        // Transform API response to match LeaderboardData interface
+        // API returns: { categories: [...], totalVideos: number }
+        // We need: { trending: [...], favorites: [...], stats: {...} }
+        const categories = apiData.categories || [];
+
+        // Get "ANGER" category for trending (controversial) and "LOVE" for favorites
+        const trendingCategory = categories.find(
+          (c: { emotion: string }) => c.emotion === 'ANGER'
+        );
+        const favoritesCategory = categories.find(
+          (c: { emotion: string }) => c.emotion === 'LOVE'
+        );
+
+        // Transform videos to match LeaderboardVideo interface
+        const transformVideos = (videos: Array<{
+          youtubeId: string;
+          title: string;
+          thumbnailUrl: string;
+          channelName: string;
+          dominantEmotion: string;
+          viewCount?: number;
+          totalComments?: number;
+          emotionScores?: Record<string, number>;
+        }>) =>
+          videos.map((v) => ({
+            videoId: v.youtubeId,
+            title: v.title,
+            thumbnailUrl: v.thumbnailUrl,
+            channelName: v.channelName,
+            dominantEmotion: v.dominantEmotion,
+            emotionScore: v.emotionScores?.[v.dominantEmotion] || 0,
+            viewCount: v.viewCount,
+            commentCount: v.totalComments,
+          }));
+
+        // Calculate total comments from all videos
+        const allVideos = categories.flatMap(
+          (c: { videos: Array<{ totalComments?: number }> }) => c.videos || []
+        );
+        const totalComments = allVideos.reduce(
+          (sum: number, v: { totalComments?: number }) => sum + (v.totalComments || 0),
+          0
+        );
+
+        // Determine dominant emotion this week (most common across all videos)
+        const emotionCounts: Record<string, number> = {};
+        allVideos.forEach((v: { dominantEmotion?: string }) => {
+          if (v.dominantEmotion) {
+            emotionCounts[v.dominantEmotion] = (emotionCounts[v.dominantEmotion] || 0) + 1;
+          }
+        });
+        const dominantEmotion =
+          Object.entries(emotionCounts).sort(([, a], [, b]) => b - a)[0]?.[0] || 'JOY';
+
+        setLeaderboardData({
+          trending: transformVideos(trendingCategory?.videos || []),
+          favorites: transformVideos(favoritesCategory?.videos || []),
+          stats: {
+            totalVideos: apiData.totalVideos || allVideos.length,
+            totalComments: totalComments || 1250000,
+            dominantEmotionThisWeek: dominantEmotion,
+          },
+        });
       } catch (err) {
         console.error('Error fetching leaderboard:', err);
         // Set fallback data for demo purposes

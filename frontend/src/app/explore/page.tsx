@@ -164,12 +164,28 @@ export default function ExplorePage() {
   const [activeEmotion, setActiveEmotion] = useState<EmotionKey>('FUNNY');
   const [videos, setVideos] = useState<LeaderboardVideo[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [isInitialLoad, setIsInitialLoad] = useState(true);
   const [error, setError] = useState<string | null>(null);
+
+  // Cache for loaded emotions to prevent flickering on tab switch
+  const cacheRef = React.useRef<Record<string, LeaderboardVideo[]>>({});
 
   // Fetch leaderboard data when active emotion changes
   useEffect(() => {
+    let isMounted = true;
+
     async function fetchLeaderboard() {
-      setIsLoading(true);
+      // Check cache first - if we have data, show it immediately
+      if (cacheRef.current[activeEmotion]) {
+        setVideos(cacheRef.current[activeEmotion]);
+        setIsLoading(false);
+        return;
+      }
+
+      // Only show loading skeletons on initial load, not on tab switches
+      if (isInitialLoad) {
+        setIsLoading(true);
+      }
       setError(null);
 
       try {
@@ -180,19 +196,34 @@ export default function ExplorePage() {
         }
 
         const data: LeaderboardResponse = await response.json();
-        setVideos(data.videos || []);
+        const newVideos = data.videos || [];
+
+        // Only update if component is still mounted
+        if (isMounted) {
+          // Update cache
+          cacheRef.current[activeEmotion] = newVideos;
+          setVideos(newVideos);
+        }
       } catch (err) {
         console.error('Error fetching leaderboard:', err);
-        setError('Failed to load videos. Please try again.');
-        // Set empty for demo
-        setVideos([]);
+        if (isMounted) {
+          setError('Failed to load videos. Please try again.');
+          setVideos([]);
+        }
       } finally {
-        setIsLoading(false);
+        if (isMounted) {
+          setIsLoading(false);
+          setIsInitialLoad(false);
+        }
       }
     }
 
     fetchLeaderboard();
-  }, [activeEmotion]);
+
+    return () => {
+      isMounted = false;
+    };
+  }, [activeEmotion, isInitialLoad]);
 
   const activeEmotionData = EMOTIONS[activeEmotion];
   const activeColor = activeEmotionData.color;
@@ -203,18 +234,26 @@ export default function ExplorePage() {
       <Header />
 
       <main className="flex-1">
-        {/* Hero section */}
-        <section
-          className="py-12 lg:py-16"
-          style={{
-            background: `linear-gradient(135deg, ${activeColor}10 0%, ${activeColor}05 100%)`,
-          }}
-        >
-          <Container>
+        {/* Hero section with smooth color transition */}
+        <section className="py-12 lg:py-16 relative overflow-hidden">
+          {/* Background with smooth transition */}
+          <div
+            className="absolute inset-0 transition-opacity duration-300 ease-in-out"
+            style={{
+              background: `linear-gradient(135deg, ${activeColor}10 0%, ${activeColor}05 100%)`,
+            }}
+          />
+          <Container className="relative z-10">
             <div className="text-center mb-8">
               <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-gray-900 mb-4">
                 Explore{' '}
-                <span style={{ color: activeColor }}>{activeLabel}</span> Videos
+                <span
+                  className="transition-colors duration-300"
+                  style={{ color: activeColor }}
+                >
+                  {activeLabel}
+                </span>{' '}
+                Videos
               </h1>
               <p className="text-lg text-gray-600 max-w-2xl mx-auto">
                 Discover YouTube videos ranked by their comment sentiment. Find the most emotional,

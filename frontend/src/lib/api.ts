@@ -83,14 +83,23 @@ export interface ApiError {
 }
 
 // API Configuration
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || '/api';
+// During SSR, we need absolute URLs since there's no browser context
+// On client-side, relative URLs work fine and go through Next.js rewrites
+function getApiBaseUrl(): string {
+  // Server-side: use the backend URL directly
+  if (typeof window === 'undefined') {
+    return process.env.BACKEND_URL || 'http://localhost:3456/api';
+  }
+  // Client-side: use relative URL (goes through Next.js proxy)
+  return process.env.NEXT_PUBLIC_API_URL || '/api';
+}
 
 // Helper function for API requests
 async function apiRequest<T>(
   endpoint: string,
   options: RequestInit = {}
 ): Promise<T> {
-  const url = `${API_BASE_URL}${endpoint}`;
+  const url = `${getApiBaseUrl()}${endpoint}`;
 
   const defaultHeaders: HeadersInit = {
     'Content-Type': 'application/json',
@@ -118,12 +127,125 @@ async function apiRequest<T>(
 }
 
 /**
+ * API response wrapper type
+ */
+interface ApiResponse<T> {
+  success: boolean;
+  data: T;
+  error?: string;
+}
+
+/**
+ * Video API response data type
+ */
+interface VideoApiData {
+  video: {
+    id: number;
+    youtubeId: string;
+    title: string;
+    description: string;
+    thumbnailUrl: string;
+    duration: number;
+    viewCount: number;
+    likeCount: number | null;
+    totalComments: number;
+    category: string;
+    tags: string[];
+    channelId: string;
+    channelName: string;
+    channelUrl: string;
+    uploadDate: string | null;
+    hasTranscript: boolean;
+    analyzedAt: string;
+    dominantEmotion: EmotionKey;
+    emotionScores: Record<string, number>;
+  };
+  totalAnalyzed: number;
+  commentsByEmotion: Record<string, Array<{
+    id: number;
+    text: string;
+    authorName: string;
+    likeCount: number;
+    emotion: string;
+    certainty: number;
+    isPinned: boolean;
+    authorIsChannelOwner: boolean;
+  }>>;
+}
+
+/**
  * Fetch video data by ID
  * @param id - The YouTube video ID
  * @returns Promise resolving to Video data
  */
 export async function fetchVideo(id: string): Promise<Video> {
-  return apiRequest<Video>(`/videos/${id}`);
+  const response = await apiRequest<ApiResponse<VideoApiData>>(`/videos/${id}`);
+
+  if (!response.success || !response.data) {
+    throw new Error(response.error || 'Failed to fetch video');
+  }
+
+  const { video, commentsByEmotion } = response.data;
+
+  // Flatten comments from grouped structure
+  const comments: Comment[] = [];
+  const highlightComments: Record<string, Comment> = {};
+
+  Object.entries(commentsByEmotion).forEach(([emotion, emotionComments]) => {
+    emotionComments.forEach((c) => {
+      // Use the grouped emotion key as fallback if comment emotion is null
+      const commentEmotion = (c.emotion || emotion || 'UNKNOWN') as EmotionKey;
+      const comment: Comment = {
+        id: String(c.id),
+        author: c.authorName,
+        text: c.text,
+        likeCount: c.likeCount,
+        publishedAt: '', // Not provided by API
+        emotion: commentEmotion,
+        certainty: c.certainty,
+      };
+      comments.push(comment);
+
+      // Track highest-liked comment per emotion as highlight
+      if (!highlightComments[emotion] || c.likeCount > highlightComments[emotion].likeCount) {
+        highlightComments[emotion] = comment;
+      }
+    });
+  });
+
+  // Calculate emotion breakdown
+  const emotionBreakdown: EmotionScore[] = Object.entries(video.emotionScores).map(
+    ([emotion, percentage]) => ({
+      emotion: emotion as EmotionKey,
+      count: Math.round(percentage * response.data.totalAnalyzed),
+      percentage: percentage * 100,
+    })
+  );
+
+  return {
+    id: video.youtubeId,
+    title: video.title,
+    description: video.description,
+    channelTitle: video.channelName,
+    channelId: video.channelId,
+    publishedAt: video.uploadDate || video.analyzedAt,
+    thumbnailUrl: video.thumbnailUrl,
+    thumbnailUrlHigh: video.thumbnailUrl.replace('default', 'maxresdefault'),
+    stats: {
+      viewCount: video.viewCount,
+      likeCount: video.likeCount || 0,
+      commentCount: video.totalComments,
+    },
+    emotionScores: Object.fromEntries(
+      Object.entries(video.emotionScores).map(([k, v]) => [k, Math.round(v * response.data.totalAnalyzed)])
+    ),
+    emotionBreakdown,
+    dominantEmotion: video.dominantEmotion,
+    comments,
+    highlightComments,
+    hasTranscript: video.hasTranscript,
+    analyzedAt: video.analyzedAt,
+  };
 }
 
 /**
