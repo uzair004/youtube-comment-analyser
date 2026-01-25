@@ -293,19 +293,9 @@ function formatTimestamp(seconds) {
   return `${mins}:${secs.toString().padStart(2, '0')}`
 }
 
-// Escape HTML
-function escapeHtml(text) {
-  if (!text) return ''
-  const div = document.createElement('div')
-  div.textContent = text
-  return div.innerHTML
-}
+// escapeHtml is now in constants.js
 
 // UI State functions
-function showLoading() {
-  document.getElementById('loading').classList.remove('hidden')
-}
-
 function hideLoading() {
   document.getElementById('loading').classList.add('hidden')
 }
@@ -351,3 +341,6 @@ function showAnalyzingState() {
 function hideAnalyzingState() {
   document.getElementById('analyzingState').classList.add('hidden')
 }
+
+// Export functions for inline onclick handlers
+window.openYouTubeAt = openYouTubeAt

@@ -15,7 +15,6 @@ const historyList = document.getElementById('historyList')
 
 // State
 let currentData = null
-let selectedEmotion = null
 
 // Initialize
 document.addEventListener('DOMContentLoaded', () => {
@@ -97,8 +96,6 @@ function renderEmotionTabs(commentsByEmotion) {
 }
 
 function selectEmotion(emotion) {
-  selectedEmotion = emotion
-
   // Update tab states
   document.querySelectorAll('.emotion-tab').forEach((tab) => {
     tab.classList.toggle('active', tab.dataset.emotion === emotion)
@@ -220,11 +217,7 @@ function formatEmotionName(emotion) {
     .replace(/\b\w/g, (c) => c.toUpperCase())
 }
 
-function escapeHtml(text) {
-  const div = document.createElement('div')
-  div.textContent = text
-  return div.innerHTML
-}
+// escapeHtml is now in constants.js
 
 function showLoading() {
   loadingSection.classList.remove('hidden')
