@@ -1,23 +1,24 @@
+const js = require('@eslint/js')
+const globals = require('globals')
+
 module.exports = [
+  js.configs.recommended,
+  // Node.js files (default)
   {
-    env: {
-      node: true,
-      commonjs: true,
-      es6: true,
-      jest: true,
-    },
-    extends: ['eslint:recommended'],
-    globals: {
-      Atomics: 'readonly',
-      SharedArrayBuffer: 'readonly',
-    },
-    parserOptions: {
+    languageOptions: {
       ecmaVersion: 2020,
+      sourceType: 'commonjs',
+      globals: {
+        ...globals.node,
+        ...globals.commonjs,
+        ...globals.jest,
+        Atomics: 'readonly',
+        SharedArrayBuffer: 'readonly',
+      },
     },
-    plugins: ['import'],
     rules: {
       'no-unused-vars': [
-        'error', // or "warn"
+        'error',
         {
           argsIgnorePattern: '^_',
           varsIgnorePattern: '^_',
@@ -25,16 +26,35 @@ module.exports = [
         },
       ],
       'no-undef': 'error',
-      // 'no-console': [
-      //   'error',
-      //   {
-      //     allow: ['warn', 'error'],
-      //   },
-      // ],
       'prefer-const': 'error',
       'no-var': 'error',
-      'import/no-cycle': 'error',
     },
-    ignorePatterns: [''],
+  },
+  // Browser files in public/
+  {
+    files: ['public/**/*.js'],
+    languageOptions: {
+      ecmaVersion: 2020,
+      sourceType: 'script',
+      globals: {
+        ...globals.browser,
+      },
+    },
+    rules: {
+      'no-unused-vars': [
+        'warn',
+        {
+          argsIgnorePattern: '^_',
+          varsIgnorePattern: '^_',
+          caughtErrorsIgnorePattern: '^_',
+        },
+      ],
+      'no-undef': 'error',
+      'prefer-const': 'error',
+      'no-var': 'error',
+    },
+  },
+  {
+    ignores: ['node_modules/**', 'prisma/**', 'eslint_rules_test.js', '**/*.test.js'],
   },
 ]
