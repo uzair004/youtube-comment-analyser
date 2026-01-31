@@ -10,6 +10,18 @@ const { getTranscript } = require('./services/scrapers/transcript')
 const db = require('./db')
 const { ScrapingError, GeminiError } = require('./constants/errors')
 
+/**
+ * Extract timestamp mentions from comment text (e.g., "2:34", "12:05", "1:23:45")
+ * @param {string} text - Comment text
+ * @returns {string|null} First timestamp found, or null
+ */
+function extractTimestamp(text) {
+  // Match common timestamp formats: 1:23, 12:34, 1:23:45
+  const timestampRegex = /\b(\d{1,2}):(\d{2})(?::(\d{2}))?\b/g
+  const match = text.match(timestampRegex)
+  return match ? match[0] : null
+}
+
 // Configuration
 const CONFIG = {
   MAX_COMMENTS_LIMIT: 200,      // Increased from 100
@@ -245,7 +257,7 @@ class YouTubeCommentAnalyzer {
     // Group comments by emotion
     const commentsByEmotion = {}
 
-    for (const comment of video.comments) {
+    for (const [index, comment] of video.comments.entries()) {
       const emotion = comment.emotion || 'UNKNOWN'
       if (!commentsByEmotion[emotion]) {
         commentsByEmotion[emotion] = []
@@ -259,6 +271,14 @@ class YouTubeCommentAnalyzer {
         certainty: comment.certainty,
         isPinned: comment.isPinned,
         authorIsChannelOwner: comment.authorIsChannelOwner,
+        // Context preservation (BUG-02 fix)
+        context: {
+          originalIndex: index,  // Position in original comment order
+          hasReplies: comment.hasReplies || false,
+          replyCount: comment.replyCount || 0,
+          // Extract mentioned timestamp if present (e.g., "2:34" or "12:05")
+          mentionedTimestamp: extractTimestamp(comment.text),
+        },
       })
     }
 
