@@ -1,5 +1,6 @@
 const { Innertube } = require('youtubei.js')
 const { CommentService } = require('../../../interfaces/comment_service')
+const { ScrapingError, ERROR_CODES } = require('../../../constants/errors')
 
 class InnerTubeCommentService extends CommentService {
   constructor({ MAX_BATCHES_LIMIT, MAX_COMMENTS_LIMIT, MAX_COMMENT_LENGTH }) {
@@ -41,13 +42,45 @@ class InnerTubeCommentService extends CommentService {
         const cmnts = this.parseThreadList(this.currentComments.contents)
         this.incTotalCommentsFetched(cmnts.length)
         this.incTotalBatchesFetched(1)
-        return cmnts
+        return { success: true, comments: cmnts }
       } catch (error) {
-        console.error('Error fetching next comments:', error)
-        return null
+        // Classify the error
+        const errorMessage = error.message?.toLowerCase() || ''
+
+        if (errorMessage.includes('rate limit') || errorMessage.includes('429')) {
+          throw new ScrapingError(
+            'YouTube rate limit reached. Please try again in a few minutes.',
+            ERROR_CODES.RATE_LIMITED,
+            true,
+            { originalError: error.message }
+          )
+        }
+        if (errorMessage.includes('unavailable') || errorMessage.includes('private') || errorMessage.includes('not found')) {
+          throw new ScrapingError(
+            'Video is unavailable or private.',
+            ERROR_CODES.VIDEO_UNAVAILABLE,
+            false,
+            { originalError: error.message }
+          )
+        }
+        if (errorMessage.includes('disabled') || errorMessage.includes('comments are turned off')) {
+          throw new ScrapingError(
+            'Comments are disabled for this video.',
+            ERROR_CODES.COMMENTS_DISABLED,
+            false,
+            { originalError: error.message }
+          )
+        }
+        // Generic network error
+        throw new ScrapingError(
+          'Failed to fetch comments. Please try again.',
+          ERROR_CODES.NETWORK_ERROR,
+          true,
+          { originalError: error.message }
+        )
       }
     }
-    return null
+    return { success: true, comments: null, reason: 'NO_MORE_COMMENTS' }
   }
 
   getTotalAvailCommentsCount() {
