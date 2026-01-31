@@ -5,6 +5,7 @@ const {
 } = require('../../../constants/emotions')
 const { AnalysisResult } = require('../../../comment/analysed_comment_result')
 const { GoogleGenerativeAI, SchemaType } = require('@google/generative-ai')
+const { GeminiError, ERROR_CODES } = require('../../../constants/errors')
 
 const schema = {
   description: 'List of Comment Analysis Result',
@@ -82,9 +83,45 @@ Return one result per comment in the same order. Be accurate - don't guess rando
   }
 
   async invokeService(prompt) {
-    const result = await this.model.generateContent(prompt)
-    const response = result.response
-    return response.text()
+    try {
+      const result = await this.model.generateContent(prompt)
+      const response = result.response
+      const text = response.text()
+
+      if (!text || text.trim() === '') {
+        throw new GeminiError(
+          'Empty response from Gemini',
+          ERROR_CODES.GEMINI_API_ERROR,
+          true
+        )
+      }
+
+      return text
+    } catch (error) {
+      // Classify and rethrow with context
+      if (error instanceof GeminiError) {
+        throw error
+      }
+      if (error.message?.includes('RATE_LIMIT') || error.message?.includes('quota')) {
+        throw new GeminiError(
+          'Gemini rate limit exceeded. Please try again in a minute.',
+          ERROR_CODES.GEMINI_RATE_LIMIT,
+          true
+        )
+      }
+      if (error.message?.includes('SAFETY') || error.message?.includes('blocked')) {
+        throw new GeminiError(
+          'Content could not be analyzed due to safety filters.',
+          ERROR_CODES.GEMINI_SAFETY_BLOCK,
+          false
+        )
+      }
+      throw new GeminiError(
+        `Gemini analysis failed: ${error.message}`,
+        ERROR_CODES.GEMINI_API_ERROR,
+        true
+      )
+    }
   }
 
   parse(data, _commentsArray) {
@@ -111,9 +148,10 @@ Return one result per comment in the same order. Be accurate - don't guess rando
 
       const emotion = EMOTION_ENUMS[response.emotion.toUpperCase()]
       if (!emotion) {
-        // Fall back to a default emotion if unknown
+        // Return explicit unknown state with zero certainty - do NOT fake data
         return {
-          ...new AnalysisResult('QUESTIONS', 0.5),
+          ...new AnalysisResult('UNKNOWN', 0),
+          parseError: `Unknown emotion "${response.emotion}" returned by Gemini. Valid: ${emotionsList.join(', ')}`,
         }
       }
 
