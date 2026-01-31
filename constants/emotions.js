@@ -170,6 +170,77 @@ const emotionsList = Object.keys(EMOTIONS)
 // Get visible emotions (not hidden)
 const visibleEmotions = Object.values(EMOTIONS).filter((e) => !e.hidden)
 
+/**
+ * Emotion Groups for Simplified Display
+ * Groups 12 emotions into 4 user-friendly categories
+ * Based on UX research: users process 5-7 items at a glance
+ */
+const EMOTION_GROUPS = Object.freeze({
+  POSITIVE: {
+    emotions: ['JOY', 'LOVE', 'FUNNY', 'INSPIRING'],
+    label: 'Positive',
+    emoji: '😊',
+    color: '#4CAF50',
+    description: 'Happy, appreciative, and uplifting reactions',
+  },
+  INFORMATIVE: {
+    emotions: ['EDUCATIONAL', 'QUESTIONS', 'SUGGESTIONS'],
+    label: 'Informative',
+    emoji: '📚',
+    color: '#607D8B',
+    description: 'Questions, answers, and helpful feedback',
+  },
+  NEGATIVE: {
+    emotions: ['ANGER', 'SADNESS', 'FEAR'],
+    label: 'Critical',
+    emoji: '😔',
+    color: '#F44336',
+    description: 'Concerns, frustrations, and criticism',
+  },
+  SURPRISING: {
+    emotions: ['SURPRISE'],
+    label: 'Surprising',
+    emoji: '😮',
+    color: '#FF9800',
+    description: 'Unexpected or shocking reactions',
+  },
+  // SPAM is hidden from grouped view
+})
+
+/**
+ * Calculate grouped emotion scores from detailed scores
+ * @param {Object} scores - Object with emotion keys and percentage values
+ * @returns {Object} Grouped scores by category
+ */
+function groupEmotionScores(scores) {
+  const grouped = {}
+
+  for (const [groupKey, groupConfig] of Object.entries(EMOTION_GROUPS)) {
+    grouped[groupKey] = {
+      ...groupConfig,
+      score: groupConfig.emotions.reduce((sum, emotion) => {
+        return sum + (scores[emotion] || 0)
+      }, 0),
+      breakdown: groupConfig.emotions.map(emotion => ({
+        emotion,
+        score: scores[emotion] || 0,
+        ...EMOTIONS[emotion],
+      })).filter(e => e.score > 0),
+    }
+  }
+
+  return grouped
+}
+
+/**
+ * Get emotions by group
+ * @param {string} groupKey - Group key (POSITIVE, NEGATIVE, etc.)
+ * @returns {string[]} Array of emotion keys in that group
+ */
+function getEmotionsByGroup(groupKey) {
+  return EMOTION_GROUPS[groupKey]?.emotions || []
+}
+
 // Mapping from old emotions to new (for migration)
 const EMOTION_MIGRATION_MAP = {
   PROMOTION: 'SPAM',
@@ -205,4 +276,8 @@ module.exports = {
   LEADERBOARD_CATEGORIES,
   visibleEmotions,
   migrateEmotion,
+  // Emotion grouping for simplified display
+  EMOTION_GROUPS,
+  groupEmotionScores,
+  getEmotionsByGroup,
 }
