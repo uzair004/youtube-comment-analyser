@@ -75,25 +75,32 @@ export default function EmailCapture({ variant = 'default' }: EmailCaptureProps)
         </p>
 
         <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row gap-3 justify-center">
-          <input
-            type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            placeholder="Enter your email"
-            className={`flex-1 max-w-md px-4 py-3 rounded-lg border focus:outline-none focus:ring-2 focus:ring-purple-500 ${
-              isGradient
-                ? 'bg-white/10 border-white/20 text-white placeholder-white/60'
-                : 'bg-white border-gray-300 text-gray-900 placeholder-gray-500'
-            }`}
-            disabled={status === 'loading'}
-          />
+          <div className="flex-1 max-w-md">
+            <label htmlFor="email-subscribe" className="sr-only">
+              Email address
+            </label>
+            <input
+              id="email-subscribe"
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="Enter your email"
+              aria-describedby={status !== 'idle' && status !== 'loading' ? 'email-status' : undefined}
+              className={`w-full px-4 py-3 rounded-lg border focus:outline-none focus:ring-2 focus:ring-purple-500 focus:ring-offset-2 ${
+                isGradient
+                  ? 'bg-white/10 border-white/20 text-white placeholder-white/60 focus:ring-offset-purple-700'
+                  : 'bg-white border-gray-300 text-gray-900 placeholder-gray-500 focus:ring-offset-white'
+              }`}
+              disabled={status === 'loading'}
+            />
+          </div>
           <button
             type="submit"
             disabled={status === 'loading'}
-            className={`px-6 py-3 rounded-lg font-semibold transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed ${
+            className={`px-6 py-3 rounded-lg font-semibold transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-purple-500 focus:ring-offset-2 ${
               isGradient
-                ? 'bg-white text-purple-700 hover:bg-gray-100'
-                : 'bg-purple-600 text-white hover:bg-purple-700'
+                ? 'bg-white text-purple-700 hover:bg-gray-100 focus:ring-offset-purple-700'
+                : 'bg-purple-600 text-white hover:bg-purple-700 focus:ring-offset-white'
             }`}
           >
             {status === 'loading' ? (
@@ -126,22 +133,29 @@ export default function EmailCapture({ variant = 'default' }: EmailCaptureProps)
           </button>
         </form>
 
-        {/* Status Message */}
-        {status !== 'idle' && status !== 'loading' && (
-          <p
-            className={`mt-4 text-sm ${
-              status === 'success'
-                ? isGradient
-                  ? 'text-green-300'
-                  : 'text-green-600'
-                : isGradient
-                ? 'text-red-300'
-                : 'text-red-600'
-            }`}
-          >
-            {message}
-          </p>
-        )}
+        {/* Status Message - aria-live for screen readers */}
+        <div
+          id="email-status"
+          role="status"
+          aria-live="polite"
+          className="min-h-[1.5rem] mt-4"
+        >
+          {status !== 'idle' && status !== 'loading' && (
+            <p
+              className={`text-sm ${
+                status === 'success'
+                  ? isGradient
+                    ? 'text-green-300'
+                    : 'text-green-600'
+                  : isGradient
+                  ? 'text-red-300'
+                  : 'text-red-600'
+              }`}
+            >
+              {message}
+            </p>
+          )}
+        </div>
 
         <p
           className={`mt-4 text-xs ${
