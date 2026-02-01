@@ -14,9 +14,10 @@ WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 
-# Set build-time environment variables
+# Build-time environment variables
+# NEXT_PUBLIC_* vars are embedded at build time
 ENV NEXT_TELEMETRY_DISABLED=1
-ENV BACKEND_URL=http://app:3456/api
+ENV NEXT_PUBLIC_API_URL=http://localhost:3456/api
 
 # Build the application
 RUN npm run build
@@ -42,5 +43,7 @@ EXPOSE 3001
 
 ENV PORT=3001
 ENV HOSTNAME="0.0.0.0"
+# Runtime env for SSR - will reach backend via Docker network
+ENV BACKEND_URL=http://app:3456/api
 
 CMD ["node", "server.js"]

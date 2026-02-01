@@ -6,7 +6,8 @@ services:
     depends_on:
       - app
     environment:
-      - BACKEND_URL=http://app:3456
+      - BACKEND_URL=http://app:3456/api
+      - NEXT_PUBLIC_API_URL=http://localhost:3456/api
     restart: unless-stopped
 
   app:
