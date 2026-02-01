@@ -15,16 +15,8 @@ const nextConfig = {
       },
     ],
   },
-  // Proxy API requests to Express backend
-  // Default to port 3456 which matches the backend's default
-  async rewrites() {
-    return [
-      {
-        source: '/api/:path*',
-        destination: `${process.env.BACKEND_URL || 'http://localhost:3456'}/api/:path*`,
-      },
-    ]
-  },
+  // Note: API calls go directly to backend (no proxy/rewrites)
+  // Client uses NEXT_PUBLIC_API_URL, server uses BACKEND_URL
 }
 
 module.exports = nextConfig
