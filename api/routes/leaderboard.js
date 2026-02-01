@@ -2,6 +2,7 @@ const express = require('express')
 const router = express.Router()
 const db = require('../../db')
 const { LEADERBOARD_CATEGORIES, EMOTIONS } = require('../../constants/emotions')
+const response = require('../utils/response')
 
 // Pagination limits
 const MAX_LIMIT = 100
@@ -37,19 +38,18 @@ router.get('/', async (req, res) => {
     const leaderboard = await db.getLeaderboard(limit)
 
     // Add category metadata to response
-    const result = LEADERBOARD_CATEGORIES.map((category) => ({
+    const categories = LEADERBOARD_CATEGORIES.map((category) => ({
       ...category,
       emoji: EMOTIONS[category.emotion]?.emoji,
       color: EMOTIONS[category.emotion]?.color,
       videos: leaderboard[category.emotion] || [],
     }))
 
-    res.json({
-      categories: result,
+    response.success(res, { categories }, {
       totalVideos: Object.values(leaderboard).flat().length,
     })
   } catch (_error) {
-    res.status(500).json({ error: 'Failed to fetch leaderboard' })
+    response.error(res, 'FETCH_ERROR', 'Failed to fetch leaderboard', 500)
   }
 })
 
@@ -63,13 +63,9 @@ router.get('/recent', async (req, res) => {
 
     const videos = await db.getRecentVideos(limit, offset)
 
-    res.json({
-      videos,
-      limit,
-      offset,
-    })
+    response.success(res, { videos }, { pagination: { limit, offset } })
   } catch (_error) {
-    res.status(500).json({ error: 'Failed to fetch recent videos' })
+    response.error(res, 'FETCH_ERROR', 'Failed to fetch recent videos', 500)
   }
 })
 
@@ -83,13 +79,9 @@ router.get('/popular', async (req, res) => {
 
     const videos = await db.getPopularVideos(limit, offset)
 
-    res.json({
-      videos,
-      limit,
-      offset,
-    })
+    response.success(res, { videos }, { pagination: { limit, offset } })
   } catch (_error) {
-    res.status(500).json({ error: 'Failed to fetch popular videos' })
+    response.error(res, 'FETCH_ERROR', 'Failed to fetch popular videos', 500)
   }
 })
 
@@ -104,8 +96,7 @@ router.get('/:emotion', async (req, res) => {
 
     // Validate emotion against allowed list (prevents injection)
     if (!EMOTIONS[emotion]) {
-      return res.status(400).json({
-        error: `Invalid emotion: ${emotion}`,
+      return response.badRequest(res, `Invalid emotion: ${emotion}`, {
         validEmotions: Object.keys(EMOTIONS),
       })
     }
@@ -114,19 +105,16 @@ router.get('/:emotion', async (req, res) => {
 
     const category = LEADERBOARD_CATEGORIES.find((c) => c.emotion === emotion)
 
-    res.json({
+    response.success(res, {
       emotion,
       title: category?.title || EMOTIONS[emotion].leaderboardLabel,
-      description:
-        category?.description || EMOTIONS[emotion].description,
+      description: category?.description || EMOTIONS[emotion].description,
       emoji: EMOTIONS[emotion].emoji,
       color: EMOTIONS[emotion].color,
       videos,
-      limit,
-      offset,
-    })
+    }, { pagination: { limit, offset } })
   } catch (_error) {
-    res.status(500).json({ error: 'Failed to fetch emotion leaderboard' })
+    response.error(res, 'FETCH_ERROR', 'Failed to fetch emotion leaderboard', 500)
   }
 })
 
@@ -142,9 +130,9 @@ router.get('/categories/list', async (req, res) => {
       color: EMOTIONS[category.emotion]?.color,
     }))
 
-    res.json({ categories })
+    response.success(res, { categories })
   } catch (_error) {
-    res.status(500).json({ error: 'Failed to fetch categories' })
+    response.error(res, 'FETCH_ERROR', 'Failed to fetch categories', 500)
   }
 })
 
