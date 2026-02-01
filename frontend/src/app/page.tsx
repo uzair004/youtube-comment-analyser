@@ -281,9 +281,10 @@ export default function Home() {
 
   // Fetch leaderboard data on mount
   useEffect(() => {
-    async function fetchLeaderboard() {
+    async function fetchLeaderboardData() {
       try {
-        const response = await fetch('/api/leaderboard');
+        const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3456/api';
+        const response = await fetch(`${apiUrl}/leaderboard`);
         if (!response.ok) {
           throw new Error('Failed to fetch leaderboard');
         }
@@ -368,7 +369,7 @@ export default function Home() {
         setIsLoadingLeaderboard(false);
       }
     }
-    fetchLeaderboard();
+    fetchLeaderboardData();
   }, []);
 
   // Counter animations for stats
@@ -389,7 +390,8 @@ export default function Home() {
 
     try {
       // Call the analyze API to initiate analysis
-      const response = await fetch(`/api/analyze/${videoId}`, {
+      const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3456/api';
+      const response = await fetch(`${apiUrl}/analyze/${videoId}`, {
         method: 'POST',
       });
 
