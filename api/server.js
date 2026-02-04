@@ -2,10 +2,12 @@ require('dotenv').config()
 
 const express = require('express')
 const cors = require('cors')
+const cookieParser = require('cookie-parser')
 const path = require('path')
 const rateLimit = require('express-rate-limit')
 
 const analyzeRoutes = require('./routes/analyze')
+const authRoutes = require('./routes/auth')
 const videosRoutes = require('./routes/videos')
 const leaderboardRoutes = require('./routes/leaderboard')
 const transcriptInsightsRoutes = require('./routes/transcriptInsights')
@@ -72,6 +74,7 @@ const PORT = process.env.PORT || 3000
 // Middleware
 app.use(cors())
 app.use(express.json())
+app.use(cookieParser())
 
 // Apply rate limiters
 // Order matters: more specific routes first
@@ -91,6 +94,9 @@ app.use('/api/videos', transcriptInsightsRoutes) // Transcript insights nested u
 app.use('/api/leaderboard', leaderboardRoutes)
 app.use('/api/blog', blogRoutes)
 app.use('/api/newsletter', newsletterRoutes)
+
+// v1 API Routes (authenticated)
+app.use('/api/v1/auth', authRoutes)
 
 // Health check - basic
 app.get('/api/health', (req, res) => {
