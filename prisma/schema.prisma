@@ -149,6 +149,8 @@ model User {
 
   // Relations
   apiKeys       ApiKey[]
+  creditBalance CreditBalance?
+  transactions  CreditTransaction[]
 
   @@index([email])
   @@map("users")
@@ -176,4 +178,47 @@ model ApiKey {
   @@index([keyHash])
   @@index([userId])
   @@map("api_keys")
+}
+
+// ============================================
+// Credits & Billing Models
+// ============================================
+
+model CreditBalance {
+  id            Int      @id @default(autoincrement())
+  userId        Int      @unique @map("user_id")
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  balance       Int      @default(0) // Current credit balance
+  lifetimeUsed  Int      @default(0) @map("lifetime_used")
+
+  // Free tier allocation
+  freeCredits   Int      @default(100) @map("free_credits")
+  freeUsed      Int      @default(0) @map("free_used")
+  freeResetAt   DateTime @default(now()) @map("free_reset_at") // Monthly reset
+
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  @@map("credit_balances")
+}
+
+model CreditTransaction {
+  id           Int      @id @default(autoincrement())
+  userId       Int      @map("user_id")
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  type         String   // credit, debit, adjustment, purchase, refund, free_allocation
+  amount       Int      // Positive for credit, negative for debit
+  balanceAfter Int      @map("balance_after")
+
+  description  String?
+  reference    String?  // External reference (e.g., Stripe payment ID)
+  metadata     Json?    // Additional context
+
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  @@index([userId])
+  @@index([createdAt])
+  @@index([type])
+  @@map("credit_transactions")
 }
