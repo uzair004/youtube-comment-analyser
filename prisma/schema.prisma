@@ -130,3 +130,50 @@ model NewsletterSubscriber {
   @@index([email])
   @@map("newsletter_subscribers")
 }
+
+// ============================================
+// Authentication & Authorization Models
+// ============================================
+
+model User {
+  id            Int       @id @default(autoincrement())
+  email         String    @unique
+  passwordHash  String    @map("password_hash")
+  name          String?
+  role          String    @default("user") // user, admin
+  isActive      Boolean   @default(true) @map("is_active")
+  emailVerified Boolean   @default(false) @map("email_verified")
+  createdAt     DateTime  @default(now()) @map("created_at")
+  updatedAt     DateTime  @updatedAt @map("updated_at")
+  lastLoginAt   DateTime? @map("last_login_at")
+
+  // Relations
+  apiKeys       ApiKey[]
+
+  @@index([email])
+  @@map("users")
+}
+
+model ApiKey {
+  id          Int       @id @default(autoincrement())
+  userId      Int       @map("user_id")
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  name        String    // User-defined name for the key
+  keyPrefix   String    @map("key_prefix")  // First 8 chars for identification (e.g., "yt_live_")
+  keyHash     String    @unique @map("key_hash") // SHA-256 hash of full key
+
+  permissions String[]  @default(["analyze", "read"]) // analyze, read, admin
+
+  isActive    Boolean   @default(true) @map("is_active")
+  expiresAt   DateTime? @map("expires_at")
+  lastUsedAt  DateTime? @map("last_used_at")
+  createdAt   DateTime  @default(now()) @map("created_at")
+
+  // Rate limiting per key
+  rateLimit   Int       @default(60) @map("rate_limit") // requests per minute
+
+  @@index([keyHash])
+  @@index([userId])
+  @@map("api_keys")
+}
