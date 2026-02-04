@@ -151,6 +151,7 @@ model User {
   apiKeys       ApiKey[]
   creditBalance CreditBalance?
   transactions  CreditTransaction[]
+  usageLogs     UsageLog[]
 
   @@index([email])
   @@map("users")
@@ -174,6 +175,9 @@ model ApiKey {
 
   // Rate limiting per key
   rateLimit   Int       @default(60) @map("rate_limit") // requests per minute
+
+  // Usage tracking
+  usageLogs   UsageLog[]
 
   @@index([keyHash])
   @@index([userId])
@@ -221,4 +225,46 @@ model CreditTransaction {
   @@index([createdAt])
   @@index([type])
   @@map("credit_transactions")
+}
+
+// ============================================
+// Usage Tracking Models
+// ============================================
+
+model UsageLog {
+  id             Int      @id @default(autoincrement())
+  userId         Int?     @map("user_id")
+  user           User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  apiKeyId       Int?     @map("api_key_id")
+  apiKey         ApiKey?  @relation(fields: [apiKeyId], references: [id], onDelete: SetNull)
+
+  endpoint       String   // /api/analyze, /api/videos/:id/transcript-insights/analyze
+  method         String   // POST, GET
+
+  // Request details
+  requestId      String   @map("request_id")
+  ipAddress      String?  @map("ip_address")
+  userAgent      String?  @map("user_agent")
+
+  // Resource details
+  resourceType   String?  @map("resource_type") // video, transcript
+  resourceId     String?  @map("resource_id")   // YouTube video ID
+
+  // Credit consumption
+  creditsUsed    Int      @default(0) @map("credits_used")
+
+  // Response details
+  statusCode     Int      @map("status_code")
+  responseTimeMs Int      @map("response_time_ms")
+
+  // Caching
+  wasCached      Boolean  @default(false) @map("was_cached")
+
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  @@index([userId])
+  @@index([apiKeyId])
+  @@index([createdAt])
+  @@index([endpoint])
+  @@map("usage_logs")
 }
