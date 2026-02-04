@@ -1,0 +1,265 @@
+/**
+ * Authentication Service
+ *
+ * Handles user registration, login, password management, and token operations.
+ */
+
+const bcrypt = require('bcryptjs')
+const { prisma } = require('../../db')
+const {
+  generateAccessToken,
+  generateRefreshToken,
+  verifyToken,
+} = require('../../api/middleware/auth')
+
+const BCRYPT_ROUNDS = 12
+
+// ============ User Registration ============
+
+/**
+ * Register a new user
+ * @param {Object} data - { email, password, name }
+ * @returns {Object} { user, accessToken, refreshToken }
+ */
+async function register({ email, password, name }) {
+  // Check if email already exists
+  const existing = await prisma.user.findUnique({
+    where: { email: email.toLowerCase() },
+  })
+
+  if (existing) {
+    throw new AuthError('EMAIL_EXISTS', 'Email already registered')
+  }
+
+  // Validate password strength
+  validatePassword(password)
+
+  // Hash password
+  const passwordHash = await bcrypt.hash(password, BCRYPT_ROUNDS)
+
+  // Create user
+  const user = await prisma.user.create({
+    data: {
+      email: email.toLowerCase(),
+      passwordHash,
+      name,
+    },
+  })
+
+  // Generate tokens
+  const accessToken = generateAccessToken(user)
+  const refreshToken = generateRefreshToken(user)
+
+  return {
+    user: sanitizeUser(user),
+    accessToken,
+    refreshToken,
+  }
+}
+
+// ============ User Login ============
+
+/**
+ * Authenticate user with email and password
+ * @param {Object} data - { email, password }
+ * @returns {Object} { user, accessToken, refreshToken }
+ */
+async function login({ email, password }) {
+  const user = await prisma.user.findUnique({
+    where: { email: email.toLowerCase() },
+  })
+
+  if (!user) {
+    throw new AuthError('INVALID_CREDENTIALS', 'Invalid email or password')
+  }
+
+  if (!user.isActive) {
+    throw new AuthError('ACCOUNT_DISABLED', 'Account has been disabled')
+  }
+
+  const validPassword = await bcrypt.compare(password, user.passwordHash)
+  if (!validPassword) {
+    throw new AuthError('INVALID_CREDENTIALS', 'Invalid email or password')
+  }
+
+  // Update last login
+  await prisma.user.update({
+    where: { id: user.id },
+    data: { lastLoginAt: new Date() },
+  })
+
+  // Generate tokens
+  const accessToken = generateAccessToken(user)
+  const refreshToken = generateRefreshToken(user)
+
+  return {
+    user: sanitizeUser(user),
+    accessToken,
+    refreshToken,
+  }
+}
+
+// ============ Token Refresh ============
+
+/**
+ * Refresh access token using refresh token
+ * @param {string} refreshToken
+ * @returns {Object} { accessToken, refreshToken }
+ */
+async function refreshTokens(refreshToken) {
+  const payload = verifyToken(refreshToken)
+
+  if (!payload) {
+    throw new AuthError('INVALID_TOKEN', 'Invalid or expired refresh token')
+  }
+
+  if (payload.type !== 'refresh') {
+    throw new AuthError('INVALID_TOKEN', 'Invalid token type')
+  }
+
+  const user = await prisma.user.findUnique({
+    where: { id: payload.userId },
+  })
+
+  if (!user) {
+    throw new AuthError('USER_NOT_FOUND', 'User not found')
+  }
+
+  if (!user.isActive) {
+    throw new AuthError('ACCOUNT_DISABLED', 'Account has been disabled')
+  }
+
+  // Generate new tokens
+  const newAccessToken = generateAccessToken(user)
+  const newRefreshToken = generateRefreshToken(user)
+
+  return {
+    accessToken: newAccessToken,
+    refreshToken: newRefreshToken,
+  }
+}
+
+// ============ Password Management ============
+
+/**
+ * Change user password
+ * @param {number} userId
+ * @param {string} currentPassword
+ * @param {string} newPassword
+ */
+async function changePassword(userId, currentPassword, newPassword) {
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+  })
+
+  if (!user) {
+    throw new AuthError('USER_NOT_FOUND', 'User not found')
+  }
+
+  const validPassword = await bcrypt.compare(currentPassword, user.passwordHash)
+  if (!validPassword) {
+    throw new AuthError('INVALID_PASSWORD', 'Current password is incorrect')
+  }
+
+  validatePassword(newPassword)
+
+  const passwordHash = await bcrypt.hash(newPassword, BCRYPT_ROUNDS)
+
+  await prisma.user.update({
+    where: { id: userId },
+    data: { passwordHash },
+  })
+}
+
+/**
+ * Validate password meets requirements
+ * @param {string} password
+ * @throws {AuthError} if password doesn't meet requirements
+ */
+function validatePassword(password) {
+  if (!password || password.length < 8) {
+    throw new AuthError(
+      'WEAK_PASSWORD',
+      'Password must be at least 8 characters'
+    )
+  }
+
+  // Check for at least one letter and one number
+  if (!/[a-zA-Z]/.test(password) || !/\d/.test(password)) {
+    throw new AuthError(
+      'WEAK_PASSWORD',
+      'Password must contain at least one letter and one number'
+    )
+  }
+}
+
+// ============ User Profile ============
+
+/**
+ * Get user profile by ID
+ * @param {number} userId
+ * @returns {Object} Sanitized user object
+ */
+async function getProfile(userId) {
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+  })
+
+  if (!user) {
+    throw new AuthError('USER_NOT_FOUND', 'User not found')
+  }
+
+  return sanitizeUser(user)
+}
+
+/**
+ * Update user profile
+ * @param {number} userId
+ * @param {Object} data - { name }
+ * @returns {Object} Updated user
+ */
+async function updateProfile(userId, data) {
+  const { name } = data
+
+  const user = await prisma.user.update({
+    where: { id: userId },
+    data: { name },
+  })
+
+  return sanitizeUser(user)
+}
+
+// ============ Helpers ============
+
+/**
+ * Remove sensitive fields from user object
+ * @param {Object} user
+ * @returns {Object} Sanitized user
+ */
+function sanitizeUser(user) {
+  const { passwordHash, ...sanitized } = user
+  return sanitized
+}
+
+/**
+ * Custom error class for auth errors
+ */
+class AuthError extends Error {
+  constructor(code, message) {
+    super(message)
+    this.code = code
+    this.name = 'AuthError'
+  }
+}
+
+module.exports = {
+  register,
+  login,
+  refreshTokens,
+  changePassword,
+  getProfile,
+  updateProfile,
+  validatePassword,
+  sanitizeUser,
+  AuthError,
+}
