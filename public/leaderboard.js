@@ -38,17 +38,35 @@ async function loadCategories() {
 function renderCategoryTabs(categories) {
   const tabsContainer = document.getElementById('categoryTabs')
 
-  tabsContainer.innerHTML = categories
-    .map(
-      (cat) => `
-        <button class="category-tab" data-emotion="${cat.emotion}" onclick="selectCategory('${cat.emotion}')">
-            <span class="tab-emoji">${cat.emoji || ''}</span>
-            <span class="tab-title">${cat.title}</span>
-            <span class="tab-count">${cat.videos?.length || 0}</span>
-        </button>
-    `
-    )
-    .join('')
+  // Clear existing content
+  tabsContainer.innerHTML = ''
+
+  categories.forEach((cat) => {
+    const button = document.createElement('button')
+    button.className = 'category-tab'
+    button.dataset.emotion = cat.emotion
+
+    const emoji = document.createElement('span')
+    emoji.className = 'tab-emoji'
+    emoji.textContent = cat.emoji || ''
+
+    const title = document.createElement('span')
+    title.className = 'tab-title'
+    title.textContent = cat.title
+
+    const count = document.createElement('span')
+    count.className = 'tab-count'
+    count.textContent = cat.videos?.length || 0
+
+    button.appendChild(emoji)
+    button.appendChild(title)
+    button.appendChild(count)
+
+    // Safe event handler - no inline onclick
+    button.addEventListener('click', () => selectCategory(cat.emotion))
+
+    tabsContainer.appendChild(button)
+  })
 }
 
 // Select a category
@@ -85,6 +103,16 @@ function renderCategoryContent(category) {
     videoList.innerHTML = category.videos
       .map((video, index) => renderVideoCard(video, index + 1))
       .join('')
+
+    // Add click handlers using event delegation
+    videoList.querySelectorAll('.video-card').forEach((card) => {
+      card.addEventListener('click', () => {
+        const videoId = card.dataset.videoId
+        if (videoId) viewVideo(parseInt(videoId, 10))
+      })
+      card.style.cursor = 'pointer'
+    })
+
     videoList.classList.remove('hidden')
     emptyState.classList.add('hidden')
   } else {
@@ -99,27 +127,30 @@ function renderCategoryContent(category) {
 function renderVideoCard(video, rank) {
   const emotionScore = video.emotionScores?.[currentCategory]
   const scorePercent = emotionScore ? Math.round(emotionScore * 100) : 0
+  const safeTitle = escapeHtml(video.title || `Video ${video.youtubeId}`)
+  const safeChannel = escapeHtml(video.channelName || 'Unknown channel')
+  const safeThumbnailAlt = escapeHtml(video.title || 'Video thumbnail')
 
   return `
-        <div class="video-card" onclick="viewVideo(${video.id})">
+        <div class="video-card" data-video-id="${video.id}">
             <div class="video-rank">#${rank}</div>
             <div class="video-thumbnail">
                 ${
                   video.thumbnailUrl
-                    ? `<img src="${video.thumbnailUrl}" alt="${video.title || 'Video thumbnail'}" loading="lazy">`
+                    ? `<img src="${escapeHtml(video.thumbnailUrl)}" alt="${safeThumbnailAlt}" loading="lazy">`
                     : '<div class="thumbnail-placeholder">No thumbnail</div>'
                 }
             </div>
             <div class="video-details">
-                <h3 class="video-title">${video.title || `Video ${video.youtubeId}`}</h3>
-                <p class="video-channel">${video.channelName || 'Unknown channel'}</p>
+                <h3 class="video-title">${safeTitle}</h3>
+                <p class="video-channel">${safeChannel}</p>
                 <div class="video-stats">
                     <span class="stat">${formatNumber(video.viewCount)} views</span>
                     <span class="stat">${video.totalComments || 0} comments</span>
                 </div>
                 <div class="video-emotion">
                     <span class="emotion-badge" style="background: ${getEmotionColor(currentCategory)}">
-                        ${currentCategory}: ${scorePercent}%
+                        ${escapeHtml(currentCategory)}: ${scorePercent}%
                     </span>
                 </div>
             </div>
@@ -149,28 +180,54 @@ function renderRecentVideos(videos) {
     return
   }
 
-  container.innerHTML = videos
-    .map(
-      (video) => `
-        <div class="recent-video-card" onclick="viewVideo(${video.id})">
-            <div class="recent-thumbnail">
-                ${
-                  video.thumbnailUrl
-                    ? `<img src="${video.thumbnailUrl}" alt="${video.title || 'Video'}" loading="lazy">`
-                    : '<div class="thumbnail-placeholder small">No thumbnail</div>'
-                }
-            </div>
-            <div class="recent-info">
-                <p class="recent-title">${truncate(video.title || video.youtubeId, 50)}</p>
-                <p class="recent-meta">
-                    ${video.dominantEmotion ? `${getEmotionEmoji(video.dominantEmotion)} ${video.dominantEmotion}` : ''}
-                    &bull; ${formatDate(video.analyzedAt)}
-                </p>
-            </div>
-        </div>
-    `
-    )
-    .join('')
+  // Clear and rebuild with safe DOM manipulation
+  container.innerHTML = ''
+
+  videos.forEach((video) => {
+    const card = document.createElement('div')
+    card.className = 'recent-video-card'
+    card.style.cursor = 'pointer'
+
+    const thumbnail = document.createElement('div')
+    thumbnail.className = 'recent-thumbnail'
+    if (video.thumbnailUrl) {
+      const img = document.createElement('img')
+      img.src = video.thumbnailUrl
+      img.alt = video.title || 'Video'
+      img.loading = 'lazy'
+      thumbnail.appendChild(img)
+    } else {
+      const placeholder = document.createElement('div')
+      placeholder.className = 'thumbnail-placeholder small'
+      placeholder.textContent = 'No thumbnail'
+      thumbnail.appendChild(placeholder)
+    }
+
+    const info = document.createElement('div')
+    info.className = 'recent-info'
+
+    const title = document.createElement('p')
+    title.className = 'recent-title'
+    title.textContent = truncate(video.title || video.youtubeId, 50)
+
+    const meta = document.createElement('p')
+    meta.className = 'recent-meta'
+    const emotionText = video.dominantEmotion
+      ? `${getEmotionEmoji(video.dominantEmotion)} ${video.dominantEmotion} \u2022 `
+      : ''
+    meta.textContent = emotionText + formatDate(video.analyzedAt)
+
+    info.appendChild(title)
+    info.appendChild(meta)
+
+    card.appendChild(thumbnail)
+    card.appendChild(info)
+
+    // Safe click handler
+    card.addEventListener('click', () => viewVideo(video.id))
+
+    container.appendChild(card)
+  })
 }
 
 // Navigate to video detail page
@@ -178,60 +235,9 @@ function viewVideo(videoId) {
   window.location.href = `/video.html?id=${videoId}`
 }
 
-// Helper functions
-function formatNumber(num) {
-  if (!num) return '0'
-  if (num >= 1000000) return (num / 1000000).toFixed(1) + 'M'
-  if (num >= 1000) return (num / 1000).toFixed(1) + 'K'
-  return num.toString()
-}
-
-function formatDate(dateStr) {
-  if (!dateStr) return ''
-  const date = new Date(dateStr)
-  return date.toLocaleDateString()
-}
-
-function truncate(str, length) {
-  if (!str) return ''
-  return str.length > length ? str.substring(0, length) + '...' : str
-}
-
-function getEmotionColor(emotion) {
-  const colors = {
-    JOY: '#4CAF50',
-    LOVE: '#E91E63',
-    SURPRISE: '#FF9800',
-    SADNESS: '#2196F3',
-    ANGER: '#F44336',
-    FEAR: '#9C27B0',
-    FUNNY: '#FFEB3B',
-    EDUCATIONAL: '#607D8B',
-    INSPIRING: '#00BCD4',
-    QUESTIONS: '#3F51B5',
-    SUGGESTIONS: '#009688',
-    SPAM: '#9E9E9E',
-  }
-  return colors[emotion] || '#666'
-}
-
-function getEmotionEmoji(emotion) {
-  const emojis = {
-    JOY: '😊',
-    LOVE: '❤️',
-    SURPRISE: '😮',
-    SADNESS: '😢',
-    ANGER: '😠',
-    FEAR: '😨',
-    FUNNY: '😂',
-    EDUCATIONAL: '📚',
-    INSPIRING: '✨',
-    QUESTIONS: '❓',
-    SUGGESTIONS: '💡',
-    SPAM: '🚫',
-  }
-  return emojis[emotion] || ''
-}
+// Helper functions are now in constants.js:
+// - formatNumber, formatDate, truncate
+// - getEmotionColor, getEmotionEmoji, escapeHtml
 
 // UI state helpers
 function showLoading(show) {

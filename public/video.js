@@ -2,7 +2,6 @@
 
 const API_BASE = '/api'
 let videoData = null
-let currentEmotion = null
 
 // Initialize
 document.addEventListener('DOMContentLoaded', () => {
@@ -157,23 +156,33 @@ function renderEmotionBars(scores) {
 function renderEmotionTabs(emotionCounts) {
   const container = document.getElementById('emotionTabs')
 
-  container.innerHTML = Object.entries(emotionCounts)
+  // Clear and rebuild with safe DOM manipulation
+  container.innerHTML = ''
+
+  Object.entries(emotionCounts)
     .sort((a, b) => b[1] - a[1])
-    .map(
-      ([emotion, count]) => `
-            <button class="emotion-tab" data-emotion="${emotion}" onclick="selectEmotionTab('${emotion}')">
-                ${getEmotionEmoji(emotion)} ${emotion}
-                <span class="count">${count}</span>
-            </button>
-        `
-    )
-    .join('')
+    .forEach(([emotion, count]) => {
+      const button = document.createElement('button')
+      button.className = 'emotion-tab'
+      button.dataset.emotion = emotion
+
+      const emoji = document.createTextNode(getEmotionEmoji(emotion) + ' ' + emotion + ' ')
+      const countSpan = document.createElement('span')
+      countSpan.className = 'count'
+      countSpan.textContent = count
+
+      button.appendChild(emoji)
+      button.appendChild(countSpan)
+
+      // Safe event handler
+      button.addEventListener('click', () => selectEmotionTab(emotion))
+
+      container.appendChild(button)
+    })
 }
 
 // Select emotion tab
 function selectEmotionTab(emotion) {
-  currentEmotion = emotion
-
   // Update active tab
   document.querySelectorAll('.emotion-tab').forEach((tab) => {
     tab.classList.toggle('active', tab.dataset.emotion === emotion)
@@ -181,11 +190,11 @@ function selectEmotionTab(emotion) {
 
   // Render comments for this emotion
   const comments = videoData?.commentsByEmotion?.[emotion] || []
-  renderComments(comments, emotion)
+  renderComments(comments)
 }
 
 // Render comments
-function renderComments(comments, emotion) {
+function renderComments(comments) {
   const container = document.getElementById('commentsContainer')
 
   if (comments.length === 0) {
@@ -222,70 +231,17 @@ function renderComments(comments, emotion) {
 
 // Helper: Select emotion (for initial load)
 function selectEmotion(emotion, comments) {
-  currentEmotion = emotion
-
   // Update active tab
   document.querySelectorAll('.emotion-tab').forEach((tab) => {
     tab.classList.toggle('active', tab.dataset.emotion === emotion)
   })
 
-  renderComments(comments[emotion] || [], emotion)
+  renderComments(comments[emotion] || [])
 }
 
-// Helper functions
-function formatNumber(num) {
-  if (!num) return '0'
-  if (num >= 1000000) return (num / 1000000).toFixed(1) + 'M'
-  if (num >= 1000) return (num / 1000).toFixed(1) + 'K'
-  return num.toString()
-}
-
-function truncate(str, length) {
-  if (!str) return ''
-  return str.length > length ? str.substring(0, length) : str
-}
-
-function escapeHtml(text) {
-  const div = document.createElement('div')
-  div.textContent = text
-  return div.innerHTML
-}
-
-function getEmotionColor(emotion) {
-  const colors = {
-    JOY: '#4CAF50',
-    LOVE: '#E91E63',
-    SURPRISE: '#FF9800',
-    SADNESS: '#2196F3',
-    ANGER: '#F44336',
-    FEAR: '#9C27B0',
-    FUNNY: '#FFEB3B',
-    EDUCATIONAL: '#607D8B',
-    INSPIRING: '#00BCD4',
-    QUESTIONS: '#3F51B5',
-    SUGGESTIONS: '#009688',
-    SPAM: '#9E9E9E',
-  }
-  return colors[emotion] || '#666'
-}
-
-function getEmotionEmoji(emotion) {
-  const emojis = {
-    JOY: '😊',
-    LOVE: '❤️',
-    SURPRISE: '😮',
-    SADNESS: '😢',
-    ANGER: '😠',
-    FEAR: '😨',
-    FUNNY: '😂',
-    EDUCATIONAL: '📚',
-    INSPIRING: '✨',
-    QUESTIONS: '❓',
-    SUGGESTIONS: '💡',
-    SPAM: '🚫',
-  }
-  return emojis[emotion] || ''
-}
+// Helper functions are now in constants.js:
+// - formatNumber, truncate, escapeHtml
+// - getEmotionColor, getEmotionEmoji
 
 // UI state helpers
 function showError(message) {
