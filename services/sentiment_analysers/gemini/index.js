@@ -1,4 +1,8 @@
-const { EMOTION_ENUMS, emotionsList } = require('../../../constants/emotions')
+const {
+  EMOTION_ENUMS,
+  emotionsList,
+  EMOTIONS,
+} = require('../../../constants/emotions')
 const { AnalysisResult } = require('../../../comment/analysed_comment_result')
 const { GoogleGenerativeAI, SchemaType } = require('@google/generative-ai')
 
@@ -12,6 +16,7 @@ const schema = {
         type: SchemaType.STRING,
         description: 'One of emotion from predefined provided emotions',
         nullable: false,
+        enum: emotionsList,
       },
       certainty: {
         type: SchemaType.NUMBER,
@@ -23,6 +28,11 @@ const schema = {
     required: ['emotion', 'certainty'],
   },
 }
+
+// Build emotion descriptions for the prompt
+const emotionDescriptions = Object.values(EMOTIONS)
+  .map((e) => `- ${e.id}: ${e.description}`)
+  .join('\n')
 
 class GeminiService {
   constructor(apiKey) {
@@ -44,7 +54,32 @@ class GeminiService {
   }
 
   createPrompt(commentsArray) {
-    return `Analyze the sentiment of the following youtube comments and classify them as one of: ${emotionsList}, Comments: ${commentsArray.map((text, index) => `"comment no ${index}:${text}"`)}, Note: Don't assign random emotion to comment, do proper sentiment analysis`
+    const commentsText = commentsArray
+      .map((text, index) => `[${index}] "${text}"`)
+      .join('\n')
+
+    return `You are analyzing YouTube comments to classify their emotional tone.
+
+EMOTION CATEGORIES:
+${emotionDescriptions}
+
+TASK: Analyze each comment and assign the most appropriate emotion category.
+
+GUIDELINES:
+- Choose the DOMINANT emotion if multiple are present
+- FUNNY: Use for jokes, memes, humor, "lol", "lmao", comedic responses
+- LOVE: Use for praise, appreciation, "great video", "love this", thanks
+- EDUCATIONAL: Use for informative additions, explanations, facts shared
+- INSPIRING: Use for motivational, uplifting, "this changed my life"
+- QUESTIONS: Use for any comment asking for info, clarification
+- SUGGESTIONS: Use for feature requests, video ideas, improvements
+- SPAM: Use for promotions, self-promo links, unrelated content
+- Use core emotions (JOY, ANGER, SADNESS, FEAR, SURPRISE) for strong emotional reactions
+
+COMMENTS TO ANALYZE:
+${commentsText}
+
+Return one result per comment in the same order. Be accurate - don't guess randomly.`
   }
 
   async invokeService(prompt) {
