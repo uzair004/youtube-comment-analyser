@@ -2,11 +2,104 @@ const { PrismaClient } = require('@prisma/client')
 
 const prisma = new PrismaClient()
 
-async function createVideo(youtubeId, title, totalComments) {
+/**
+ * Create or update a video with full metadata
+ * @param {Object} videoData - Video metadata from scraper
+ */
+async function createVideo(videoData) {
+  const {
+    youtubeId,
+    title,
+    description,
+    thumbnailUrl,
+    duration,
+    viewCount,
+    likeCount,
+    totalComments,
+    category,
+    tags,
+    channelId,
+    channelName,
+    channelUrl,
+    uploadDate,
+  } = videoData
+
   return prisma.video.upsert({
     where: { youtubeId },
-    update: { title, totalComments, analyzedAt: new Date() },
-    create: { youtubeId, title, totalComments },
+    update: {
+      title,
+      description,
+      thumbnailUrl,
+      duration,
+      viewCount,
+      likeCount,
+      totalComments,
+      category,
+      tags: tags || [],
+      channelId,
+      channelName,
+      channelUrl,
+      uploadDate,
+      analyzedAt: new Date(),
+      requestCount: { increment: 1 },
+    },
+    create: {
+      youtubeId,
+      title,
+      description,
+      thumbnailUrl,
+      duration,
+      viewCount,
+      likeCount,
+      totalComments,
+      category,
+      tags: tags || [],
+      channelId,
+      channelName,
+      channelUrl,
+      uploadDate,
+    },
+  })
+}
+
+/**
+ * Update video with computed emotion scores
+ */
+async function updateEmotionScores(videoId, emotionScores, dominantEmotion) {
+  return prisma.video.update({
+    where: { id: videoId },
+    data: {
+      emotionScores,
+      dominantEmotion,
+    },
+  })
+}
+
+/**
+ * Save or update transcript for a video
+ */
+async function saveTranscript(videoId, transcriptData) {
+  const { language, content, segments } = transcriptData
+
+  // Update video to mark as having transcript
+  await prisma.video.update({
+    where: { id: videoId },
+    data: { hasTranscript: true },
+  })
+
+  return prisma.transcript.upsert({
+    where: { videoId },
+    update: {
+      language,
+      content,
+      segments,
+    },
+    create: {
+      videoId,
+      language,
+      content,
+      segments,
+    },
   })
 }
 
@@ -53,6 +146,7 @@ async function getVideoByYoutubeId(youtubeId) {
       comments: {
         orderBy: { likeCount: 'desc' },
       },
+      transcript: true,
     },
   })
 }
@@ -64,6 +158,7 @@ async function getVideoById(id) {
       comments: {
         orderBy: { likeCount: 'desc' },
       },
+      transcript: true,
     },
   })
 }
@@ -77,6 +172,111 @@ async function getAllVideos() {
       },
     },
   })
+}
+
+// ============ Leaderboard Queries ============
+
+/**
+ * Get top videos by a specific emotion
+ * @param {string} emotion - The emotion to filter by
+ * @param {number} limit - Number of videos to return
+ * @param {number} offset - Offset for pagination
+ */
+async function getTopVideosByEmotion(emotion, limit = 10, offset = 0) {
+  // Using raw query for JSON field sorting
+  const emotionKey = emotion.toUpperCase()
+
+  return prisma.$queryRaw`
+    SELECT
+      v.*,
+      (v.emotion_scores->${emotionKey})::float as emotion_score
+    FROM videos v
+    WHERE v.emotion_scores IS NOT NULL
+      AND v.emotion_scores->${emotionKey} IS NOT NULL
+    ORDER BY emotion_score DESC
+    LIMIT ${limit}
+    OFFSET ${offset}
+  `
+}
+
+/**
+ * Get recently analyzed videos
+ */
+async function getRecentVideos(limit = 10, offset = 0) {
+  return prisma.video.findMany({
+    orderBy: { analyzedAt: 'desc' },
+    take: limit,
+    skip: offset,
+    include: {
+      _count: {
+        select: { comments: true },
+      },
+    },
+  })
+}
+
+/**
+ * Get most popular (most requested) videos
+ */
+async function getPopularVideos(limit = 10, offset = 0) {
+  return prisma.video.findMany({
+    orderBy: { requestCount: 'desc' },
+    take: limit,
+    skip: offset,
+    include: {
+      _count: {
+        select: { comments: true },
+      },
+    },
+  })
+}
+
+/**
+ * Get leaderboard data for all emotion categories
+ */
+async function getLeaderboard(limit = 10) {
+  const emotions = [
+    'FUNNY',
+    'LOVE',
+    'EDUCATIONAL',
+    'INSPIRING',
+    'ANGER',
+    'SURPRISE',
+    'JOY',
+    'SADNESS',
+    'FEAR',
+    'QUESTIONS',
+  ]
+
+  const leaderboard = {}
+
+  for (const emotion of emotions) {
+    // Using Prisma's native query instead of raw for safety
+    const videos = await prisma.video.findMany({
+      where: {
+        emotionScores: {
+          not: null,
+        },
+        dominantEmotion: {
+          not: null,
+        },
+      },
+      orderBy: { analyzedAt: 'desc' },
+      take: limit,
+    })
+
+    // Filter and sort by emotion score in JS (Prisma doesn't support JSON field sorting directly)
+    const sorted = videos
+      .filter((v) => v.emotionScores && v.emotionScores[emotion])
+      .sort((a, b) => (b.emotionScores[emotion] || 0) - (a.emotionScores[emotion] || 0))
+      .slice(0, limit)
+
+    if (sorted.length > 0) {
+      leaderboard[emotion] = sorted
+    }
+  }
+
+  return leaderboard
 }
 
 async function getEmotionSummary(videoId) {
@@ -101,10 +301,17 @@ async function disconnect() {
 module.exports = {
   prisma,
   createVideo,
+  updateEmotionScores,
+  saveTranscript,
   saveComments,
   getVideoByYoutubeId,
   getVideoById,
   getAllVideos,
   getEmotionSummary,
+  // Leaderboard queries
+  getTopVideosByEmotion,
+  getRecentVideos,
+  getPopularVideos,
+  getLeaderboard,
   disconnect,
 }
