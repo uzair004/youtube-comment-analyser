@@ -70,6 +70,13 @@ function renderVideo(data) {
     'youtubeLink'
   ).href = `https://www.youtube.com/watch?v=${video.youtubeId}`
 
+  // Transcript insights link (show if video has transcript)
+  if (video.hasTranscript) {
+    const insightsLink = document.getElementById('insightsLink')
+    insightsLink.href = `/insights.html?id=${video.id}`
+    insightsLink.classList.remove('hidden')
+  }
+
   // Dominant emotion
   if (video.dominantEmotion) {
     document.getElementById('dominantEmotion').innerHTML = `
