@@ -31,8 +31,9 @@ model Video {
   dominantEmotion String? @map("dominant_emotion")
   emotionScores   Json?   @map("emotion_scores")
 
-  comments      Comment[]
-  transcript    Transcript?
+  comments            Comment[]
+  transcript          Transcript?
+  transcriptInsights  TranscriptInsights?
 
   @@index([dominantEmotion])
   @@index([analyzedAt])
@@ -71,4 +72,32 @@ model Transcript {
   createdAt DateTime @default(now()) @map("created_at")
 
   @@map("transcripts")
+}
+
+model TranscriptInsights {
+  id              Int      @id @default(autoincrement())
+  videoId         Int      @unique @map("video_id")
+  video           Video    @relation(fields: [videoId], references: [id], onDelete: Cascade)
+
+  // Key Points - important moments from the video
+  keyPoints       Json?    @map("key_points") // [{text: "...", timestamp: 123}, ...]
+
+  // Action Items
+  creatorCTAs     Json?    @map("creator_ctas")     // ["Subscribe", "Check link", ...]
+  viewerTakeaways Json?    @map("viewer_takeaways") // ["Try this technique", ...]
+
+  // References & Mentions
+  references      Json?    // ["Product X", "John Smith", "Tool Y", ...]
+
+  // Tone Analysis
+  overallTone     String?  @map("overall_tone")  // "Educational & Enthusiastic"
+  toneSegments    Json?    @map("tone_segments") // [{start: 0, end: 120, tone: "Informative"}, ...]
+
+  // Topic Flow
+  topicSegments   Json?    @map("topic_segments") // [{start: 0, end: 180, topic: "Introduction"}, ...]
+
+  analyzedAt      DateTime @default(now()) @map("analyzed_at")
+
+  @@index([videoId])
+  @@map("transcript_insights")
 }
