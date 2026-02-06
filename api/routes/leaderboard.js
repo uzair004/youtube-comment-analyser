@@ -3,13 +3,36 @@ const router = express.Router()
 const db = require('../../db')
 const { LEADERBOARD_CATEGORIES, EMOTIONS } = require('../../constants/emotions')
 
+// Pagination limits
+const MAX_LIMIT = 100
+const DEFAULT_LIMIT = 10
+const MAX_OFFSET = 10000
+
+/**
+ * Safely parse and validate pagination parameters
+ */
+function parsePaginationParams(query) {
+  let limit = parseInt(query.limit, 10)
+  let offset = parseInt(query.offset, 10)
+
+  // Handle NaN and invalid values
+  if (isNaN(limit) || limit < 1) limit = DEFAULT_LIMIT
+  if (isNaN(offset) || offset < 0) offset = 0
+
+  // Enforce bounds
+  limit = Math.min(limit, MAX_LIMIT)
+  offset = Math.min(offset, MAX_OFFSET)
+
+  return { limit, offset }
+}
+
 /**
  * GET /api/leaderboard
  * Returns all leaderboard categories with top videos for each
  */
 router.get('/', async (req, res) => {
   try {
-    const limit = parseInt(req.query.limit) || 10
+    const { limit } = parsePaginationParams(req.query)
 
     const leaderboard = await db.getLeaderboard(limit)
 
@@ -25,9 +48,8 @@ router.get('/', async (req, res) => {
       categories: result,
       totalVideos: Object.values(leaderboard).flat().length,
     })
-  } catch (error) {
-    console.error('Leaderboard fetch error:', error)
-    res.status(500).json({ error: error.message })
+  } catch (_error) {
+    res.status(500).json({ error: 'Failed to fetch leaderboard' })
   }
 })
 
@@ -37,8 +59,7 @@ router.get('/', async (req, res) => {
  */
 router.get('/recent', async (req, res) => {
   try {
-    const limit = parseInt(req.query.limit) || 10
-    const offset = parseInt(req.query.offset) || 0
+    const { limit, offset } = parsePaginationParams(req.query)
 
     const videos = await db.getRecentVideos(limit, offset)
 
@@ -47,9 +68,8 @@ router.get('/recent', async (req, res) => {
       limit,
       offset,
     })
-  } catch (error) {
-    console.error('Recent videos fetch error:', error)
-    res.status(500).json({ error: error.message })
+  } catch (_error) {
+    res.status(500).json({ error: 'Failed to fetch recent videos' })
   }
 })
 
@@ -59,8 +79,7 @@ router.get('/recent', async (req, res) => {
  */
 router.get('/popular', async (req, res) => {
   try {
-    const limit = parseInt(req.query.limit) || 10
-    const offset = parseInt(req.query.offset) || 0
+    const { limit, offset } = parsePaginationParams(req.query)
 
     const videos = await db.getPopularVideos(limit, offset)
 
@@ -69,9 +88,8 @@ router.get('/popular', async (req, res) => {
       limit,
       offset,
     })
-  } catch (error) {
-    console.error('Popular videos fetch error:', error)
-    res.status(500).json({ error: error.message })
+  } catch (_error) {
+    res.status(500).json({ error: 'Failed to fetch popular videos' })
   }
 })
 
@@ -82,10 +100,9 @@ router.get('/popular', async (req, res) => {
 router.get('/:emotion', async (req, res) => {
   try {
     const emotion = req.params.emotion.toUpperCase()
-    const limit = parseInt(req.query.limit) || 10
-    const offset = parseInt(req.query.offset) || 0
+    const { limit, offset } = parsePaginationParams(req.query)
 
-    // Validate emotion
+    // Validate emotion against allowed list (prevents injection)
     if (!EMOTIONS[emotion]) {
       return res.status(400).json({
         error: `Invalid emotion: ${emotion}`,
@@ -108,9 +125,8 @@ router.get('/:emotion', async (req, res) => {
       limit,
       offset,
     })
-  } catch (error) {
-    console.error(`Leaderboard ${req.params.emotion} fetch error:`, error)
-    res.status(500).json({ error: error.message })
+  } catch (_error) {
+    res.status(500).json({ error: 'Failed to fetch emotion leaderboard' })
   }
 })
 
@@ -127,9 +143,8 @@ router.get('/categories/list', async (req, res) => {
     }))
 
     res.json({ categories })
-  } catch (error) {
-    console.error('Categories list error:', error)
-    res.status(500).json({ error: error.message })
+  } catch (_error) {
+    res.status(500).json({ error: 'Failed to fetch categories' })
   }
 })
 

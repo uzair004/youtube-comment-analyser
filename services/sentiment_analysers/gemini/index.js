@@ -48,7 +48,6 @@ class GeminiService {
 
   async analyzeComments(commentsArray) {
     const prompt = this.createPrompt(commentsArray)
-    console.log(`prompt: `, prompt)
     const response = await this.invokeService(prompt)
     return this.parse(response, commentsArray)
   }
@@ -85,20 +84,41 @@ Return one result per comment in the same order. Be accurate - don't guess rando
   async invokeService(prompt) {
     const result = await this.model.generateContent(prompt)
     const response = result.response
-    console.log('response: ', response)
     return response.text()
   }
 
-  parse(data /*commentsArray*/) {
-    const responseArray = JSON.parse(data)
-    return responseArray.map((response) => {
+  parse(data, _commentsArray) {
+    let responseArray
+    try {
+      responseArray = JSON.parse(data)
+    } catch (parseError) {
+      throw new Error(
+        `Failed to parse Gemini response as JSON: ${parseError.message}`
+      )
+    }
+
+    if (!Array.isArray(responseArray)) {
+      throw new Error('Gemini response is not an array')
+    }
+
+    return responseArray.map((response, index) => {
+      // Validate response structure
+      if (!response.emotion || response.certainty === undefined) {
+        throw new Error(
+          `Invalid response structure at index ${index}: missing emotion or certainty`
+        )
+      }
+
+      const emotion = EMOTION_ENUMS[response.emotion.toUpperCase()]
+      if (!emotion) {
+        // Fall back to a default emotion if unknown
+        return {
+          ...new AnalysisResult('QUESTIONS', 0.5),
+        }
+      }
+
       return {
-        ...new AnalysisResult(
-          // response.index,
-          EMOTION_ENUMS[response.emotion.toUpperCase()],
-          parseFloat(response.certainty)
-        ),
-        // comment: commentsArray[response.index],
+        ...new AnalysisResult(emotion, parseFloat(response.certainty) || 0),
       }
     })
   }
