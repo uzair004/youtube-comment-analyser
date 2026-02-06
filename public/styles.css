@@ -1431,6 +1431,51 @@ footer {
     filter: brightness(1.1);
 }
 
+.topic-flow-segment:hover::after {
+    content: attr(data-tooltip);
+    position: absolute;
+    bottom: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(0, 0, 0, 0.85);
+    color: white;
+    padding: 6px 10px;
+    border-radius: 4px;
+    font-size: 0.75rem;
+    white-space: nowrap;
+    z-index: 10;
+    margin-bottom: 5px;
+    pointer-events: none;
+}
+
+.topic-flow-segment {
+    position: relative;
+}
+
+/* Topic flow legend */
+.topic-flow-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 10px 0 15px;
+    padding: 10px 0;
+    border-bottom: 1px solid #eee;
+}
+
+.topic-legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.8rem;
+    color: #666;
+}
+
+.topic-legend-color {
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+}
+
 /* Topic colors */
 .topic-color-0 { background: #4285f4; }
 .topic-color-1 { background: #34a853; }

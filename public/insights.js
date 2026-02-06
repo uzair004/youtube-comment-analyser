@@ -217,10 +217,12 @@ function renderToneSegments(segments) {
 // Render topic flow (visualization + list)
 function renderTopicFlow(segments) {
   const flowContainer = document.getElementById('topicFlow')
+  const legendContainer = document.getElementById('topicFlowLegend')
   const listContainer = document.getElementById('topicSegmentsList')
 
   if (segments.length === 0) {
     flowContainer.innerHTML = ''
+    legendContainer.innerHTML = ''
     listContainer.innerHTML = '<p class="empty-list">No topic segments available</p>'
     return
   }
@@ -228,17 +230,34 @@ function renderTopicFlow(segments) {
   // Calculate total duration
   const totalDuration = Math.max(...segments.map((s) => s.end || 0), 1)
 
-  // Render visual flow
+  // Render visual flow timeline
   flowContainer.innerHTML = segments
     .map((segment, index) => {
       const width = ((segment.end - segment.start) / totalDuration) * 100
       const colorClass = `topic-color-${index % 8}`
+      const duration = segment.end - segment.start
+      const durationStr = duration >= 60 ? `${Math.floor(duration / 60)}m ${Math.floor(duration % 60)}s` : `${Math.floor(duration)}s`
+      const tooltip = `${segment.topic} (${formatTimestamp(segment.start)} - ${formatTimestamp(segment.end)}, ${durationStr})`
       return `
         <div class="topic-flow-segment ${colorClass}"
              style="width: ${width}%"
-             title="${segment.topic}: ${formatTimestamp(segment.start)} - ${formatTimestamp(segment.end)}"
+             data-tooltip="${escapeHtml(tooltip)}"
+             title="${escapeHtml(tooltip)}"
              onclick="openYouTubeAt(${segment.start})">
           ${width > 10 ? escapeHtml(segment.topic) : ''}
+        </div>
+      `
+    })
+    .join('')
+
+  // Render legend below timeline
+  legendContainer.innerHTML = segments
+    .map((segment, index) => {
+      const colorClass = `topic-color-${index % 8}`
+      return `
+        <div class="topic-legend-item">
+          <span class="topic-legend-color ${colorClass}"></span>
+          <span>${escapeHtml(segment.topic)}</span>
         </div>
       `
     })
