@@ -20,6 +20,7 @@ let selectedEmotion = null
 // Initialize
 document.addEventListener('DOMContentLoaded', () => {
   loadHistory()
+  loadLeaderboardPreview()
 })
 
 // Event Listeners
@@ -250,4 +251,58 @@ function showResults() {
 
 function hideResults() {
   resultsSection.classList.add('hidden')
+}
+
+// Leaderboard Preview
+async function loadLeaderboardPreview() {
+  try {
+    const response = await fetch('/api/leaderboard')
+    const data = await response.json()
+
+    if (data.categories && data.categories.length > 0) {
+      renderLeaderboardPreview(data.categories.slice(0, 3))
+    }
+  } catch (error) {
+    console.error('Failed to load leaderboard preview:', error)
+  }
+}
+
+function renderLeaderboardPreview(categories) {
+  const container = document.getElementById('previewCategories')
+  const section = document.getElementById('leaderboardPreview')
+
+  // Filter categories that have videos
+  const categoriesWithVideos = categories.filter(
+    (cat) => cat.videos && cat.videos.length > 0
+  )
+
+  if (categoriesWithVideos.length === 0) {
+    return // Don't show preview if no videos
+  }
+
+  container.innerHTML = categoriesWithVideos
+    .map(
+      (category) => `
+        <div class="preview-category">
+            <div class="preview-category-header">
+                <span class="preview-category-emoji">${category.emoji || ''}</span>
+                <span class="preview-category-title">${category.title}</span>
+            </div>
+            ${category.videos
+              .slice(0, 3)
+              .map(
+                (video, index) => `
+                <div class="preview-video-item" onclick="window.location.href='/video.html?id=${video.id}'">
+                    <span class="preview-video-rank">#${index + 1}</span>
+                    <span class="preview-video-title">${escapeHtml(video.title || video.youtubeId)}</span>
+                </div>
+            `
+              )
+              .join('')}
+        </div>
+    `
+    )
+    .join('')
+
+  section.classList.remove('hidden')
 }

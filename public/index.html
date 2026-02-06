@@ -11,6 +11,10 @@
         <header>
             <h1>YouTube Comment Analyser</h1>
             <p class="subtitle">Analyze sentiment and emotions in YouTube comments</p>
+            <nav class="nav-links">
+                <a href="/" class="active">Analyze Video</a>
+                <a href="/leaderboard.html">Leaderboard</a>
+            </nav>
         </header>
 
         <main>
@@ -53,6 +57,15 @@
                 <div class="comments-container" id="commentsContainer">
                     <!-- Comments will be inserted here -->
                 </div>
+            </section>
+
+            <!-- Leaderboard Preview -->
+            <section id="leaderboardPreview" class="leaderboard-preview hidden">
+                <h3>Top Videos by Emotion</h3>
+                <div class="preview-categories" id="previewCategories">
+                    <!-- Preview categories will be inserted here -->
+                </div>
+                <a href="/leaderboard.html" class="view-all-link">View Full Leaderboard</a>
             </section>
 
             <section id="history" class="history">

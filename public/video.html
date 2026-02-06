@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Video Analysis - YouTube Comment Analyser</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Video Analysis</h1>
+            <nav class="nav-links">
+                <a href="/">Analyze Video</a>
+                <a href="/leaderboard.html">Leaderboard</a>
+            </nav>
+        </header>
+
+        <main>
+            <!-- Loading state -->
+            <section id="loading" class="loading">
+                <div class="spinner"></div>
+                <p>Loading video analysis...</p>
+            </section>
+
+            <!-- Error state -->
+            <section id="error" class="error hidden">
+                <p id="errorMessage"></p>
+                <a href="/" class="btn">Go Back</a>
+            </section>
+
+            <!-- Video details -->
+            <section id="videoDetails" class="video-details-page hidden">
+                <!-- Video header with thumbnail -->
+                <div class="video-header-card">
+                    <div class="video-header-thumbnail">
+                        <img id="videoThumbnail" src="" alt="Video thumbnail">
+                    </div>
+                    <div class="video-header-info">
+                        <h2 id="videoTitle">Video Title</h2>
+                        <p class="channel-name" id="channelName">Channel Name</p>
+                        <div class="video-meta-stats">
+                            <span id="viewCount">0 views</span>
+                            <span id="likeCount">0 likes</span>
+                            <span id="commentCount">0 comments analyzed</span>
+                        </div>
+                        <div class="dominant-emotion" id="dominantEmotion">
+                            <!-- Dominant emotion badge -->
+                        </div>
+                        <a id="youtubeLink" href="#" target="_blank" class="youtube-link">
+                            Watch on YouTube
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Emotion distribution -->
+                <div class="emotion-distribution">
+                    <h3>Emotion Distribution</h3>
+                    <div class="emotion-bars" id="emotionBars">
+                        <!-- Emotion bars will be inserted here -->
+                    </div>
+                </div>
+
+                <!-- Transcript section (if available) -->
+                <div class="transcript-section hidden" id="transcriptSection">
+                    <h3>Video Transcript</h3>
+                    <div class="transcript-content" id="transcriptContent">
+                        <!-- Transcript will be inserted here -->
+                    </div>
+                </div>
+
+                <!-- Comments by emotion -->
+                <div class="comments-section">
+                    <h3>Comments by Emotion</h3>
+                    <div class="emotion-tabs" id="emotionTabs">
+                        <!-- Emotion tabs will be inserted here -->
+                    </div>
+                    <div class="comments-container" id="commentsContainer">
+                        <!-- Comments will be inserted here -->
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <footer>
+            <p>Powered by Gemini AI</p>
+        </footer>
+    </div>
+
+    <script src="video.js"></script>
+</body>
+</html>
