@@ -33,9 +33,101 @@ export type Emotion = {
 export type EmotionKey = keyof typeof EMOTIONS;
 
 /**
+ * Emotion group configuration
+ */
+export type EmotionGroupKey = 'POSITIVE' | 'INFORMATIVE' | 'NEGATIVE' | 'SURPRISING';
+
+export interface EmotionGroup {
+  emotions: EmotionKey[];
+  label: string;
+  emoji: string;
+  color: string;
+  description: string;
+}
+
+export interface GroupedScore extends EmotionGroup {
+  score: number;
+  breakdown: Array<{
+    emotion: EmotionKey;
+    score: number;
+    color: string;
+    emoji: string;
+    label: string;
+  }>;
+}
+
+/**
  * Array of all emotion keys
  */
 export const EMOTION_KEYS = Object.keys(EMOTIONS) as EmotionKey[];
+
+/**
+ * Emotion Groups for Simplified Display
+ */
+export const EMOTION_GROUPS: Record<EmotionGroupKey, EmotionGroup> = {
+  POSITIVE: {
+    emotions: ['JOY', 'LOVE', 'FUNNY', 'INSPIRING'],
+    label: 'Positive',
+    emoji: '😊',
+    color: '#4CAF50',
+    description: 'Happy, appreciative, and uplifting reactions',
+  },
+  INFORMATIVE: {
+    emotions: ['EDUCATIONAL', 'QUESTIONS', 'SUGGESTIONS'],
+    label: 'Informative',
+    emoji: '📚',
+    color: '#607D8B',
+    description: 'Questions, answers, and helpful feedback',
+  },
+  NEGATIVE: {
+    emotions: ['ANGER', 'SADNESS', 'FEAR'],
+    label: 'Critical',
+    emoji: '😔',
+    color: '#F44336',
+    description: 'Concerns, frustrations, and criticism',
+  },
+  SURPRISING: {
+    emotions: ['SURPRISE'],
+    label: 'Surprising',
+    emoji: '😮',
+    color: '#FF9800',
+    description: 'Unexpected or shocking reactions',
+  },
+};
+
+export const EMOTION_GROUP_KEYS = Object.keys(EMOTION_GROUPS) as EmotionGroupKey[];
+
+/**
+ * Calculate grouped emotion scores from detailed scores
+ * @param scores - Object with emotion keys and percentage values
+ * @returns Grouped scores by category
+ */
+export function groupEmotionScores(
+  scores: Record<string, number>
+): Record<EmotionGroupKey, GroupedScore> {
+  const grouped = {} as Record<EmotionGroupKey, GroupedScore>;
+
+  for (const [groupKey, groupConfig] of Object.entries(EMOTION_GROUPS)) {
+    const typedKey = groupKey as EmotionGroupKey;
+    grouped[typedKey] = {
+      ...groupConfig,
+      score: groupConfig.emotions.reduce((sum, emotion) => {
+        return sum + (scores[emotion] || 0);
+      }, 0),
+      breakdown: groupConfig.emotions
+        .map((emotion) => ({
+          emotion,
+          score: scores[emotion] || 0,
+          color: EMOTIONS[emotion].color,
+          emoji: EMOTIONS[emotion].emoji,
+          label: EMOTIONS[emotion].label,
+        }))
+        .filter((e) => e.score > 0),
+    };
+  }
+
+  return grouped;
+}
 
 /**
  * Emotions to display in leaderboards (excludes SPAM)

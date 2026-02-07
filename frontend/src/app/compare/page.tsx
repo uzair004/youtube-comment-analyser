@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, Suspense } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import Image from 'next/image';
 import { Header, Footer, Container } from '@/components/layout';
@@ -282,7 +282,7 @@ function StrengthCard({ strength }: { strength: Strength }) {
   );
 }
 
-export default function ComparePage() {
+function ComparePageContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
 
@@ -660,5 +660,33 @@ export default function ComparePage() {
 
       <Footer />
     </div>
+  );
+}
+
+// Loading fallback for Suspense
+function ComparePageLoading() {
+  return (
+    <div className="min-h-screen flex flex-col bg-gray-50 dark:bg-gray-900">
+      <Header />
+      <main className="flex-1 py-8">
+        <Container>
+          <div className="text-center mb-8">
+            <h1 className="text-3xl sm:text-4xl font-bold text-gray-900 dark:text-white mb-3">
+              Compare Videos
+            </h1>
+            <p className="text-gray-600 dark:text-gray-400">Loading...</p>
+          </div>
+        </Container>
+      </main>
+      <Footer />
+    </div>
+  );
+}
+
+export default function ComparePage() {
+  return (
+    <Suspense fallback={<ComparePageLoading />}>
+      <ComparePageContent />
+    </Suspense>
   );
 }

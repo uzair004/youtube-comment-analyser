@@ -1,7 +1,17 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { getEmotionColor, getEmotionEmoji, getEmotionLabel, EMOTION_KEYS } from '@/lib/emotions';
+import {
+  getEmotionColor,
+  getEmotionEmoji,
+  getEmotionLabel,
+  EMOTION_KEYS,
+  EMOTION_GROUPS,
+  EMOTION_GROUP_KEYS,
+  groupEmotionScores,
+  type EmotionGroupKey,
+  type GroupedScore,
+} from '@/lib/emotions';
 
 export interface EmotionChartProps {
   emotionScores: Record<string, number>;
@@ -9,6 +19,7 @@ export interface EmotionChartProps {
   animated?: boolean;
   showLabels?: boolean;
   maxBars?: number;
+  simplified?: boolean;
 }
 
 interface EmotionBar {
@@ -19,19 +30,41 @@ interface EmotionBar {
   label: string;
 }
 
+interface GroupedBar extends GroupedScore {
+  key: EmotionGroupKey;
+  percentage: number;
+}
+
 const EmotionChart: React.FC<EmotionChartProps> = ({
   emotionScores,
   className = '',
   animated = true,
   showLabels = true,
   maxBars = 8,
+  simplified = true,
 }) => {
   const [animationProgress, setAnimationProgress] = useState(animated ? 0 : 1);
+  const [expanded, setExpanded] = useState(false);
 
-  // Calculate total and sort emotions by percentage
+  // Calculate total
   const total = Object.values(emotionScores).reduce((sum, count) => sum + count, 0);
 
-  const bars: EmotionBar[] = EMOTION_KEYS
+  // Determine if we show grouped or detailed view
+  const showGrouped = simplified && !expanded;
+
+  // Calculate grouped scores
+  const groupedScores = groupEmotionScores(emotionScores);
+  const groupedBars: GroupedBar[] = EMOTION_GROUP_KEYS
+    .map((groupKey) => ({
+      key: groupKey,
+      ...groupedScores[groupKey],
+      percentage: total > 0 ? (groupedScores[groupKey].score / total) * 100 : 0,
+    }))
+    .filter((g) => g.percentage > 0)
+    .sort((a, b) => b.percentage - a.percentage);
+
+  // Detailed bars (existing logic)
+  const detailedBars: EmotionBar[] = EMOTION_KEYS
     .filter((emotion) => emotionScores[emotion] !== undefined && emotionScores[emotion] > 0)
     .map((emotion) => ({
       emotion,
@@ -42,6 +75,8 @@ const EmotionChart: React.FC<EmotionChartProps> = ({
     }))
     .sort((a, b) => b.percentage - a.percentage)
     .slice(0, maxBars);
+
+  const bars = showGrouped ? groupedBars : detailedBars;
 
   // Animation effect
   useEffect(() => {
@@ -77,11 +112,37 @@ const EmotionChart: React.FC<EmotionChartProps> = ({
   }
 
   const maxPercentage = Math.max(...bars.map((b) => b.percentage));
+  const emotionCount = EMOTION_KEYS.filter(e => emotionScores[e] > 0).length;
 
   return (
     <div className={`space-y-3 ${className}`}>
+      {/* Toggle button for simplified mode */}
+      {simplified && (
+        <button
+          onClick={() => setExpanded(!expanded)}
+          className="text-sm text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300 flex items-center gap-1"
+        >
+          {expanded ? (
+            <>
+              <span>Show simplified view</span>
+              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 15l7-7 7 7" />
+              </svg>
+            </>
+          ) : (
+            <>
+              <span>Show all {emotionCount} emotions</span>
+              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+              </svg>
+            </>
+          )}
+        </button>
+      )}
+
+      {/* Render bars */}
       {bars.map((bar) => (
-        <div key={bar.emotion} className="group">
+        <div key={'key' in bar ? bar.key : bar.emotion} className="group">
           <div className="flex items-center justify-between mb-1">
             <div className="flex items-center gap-2">
               <span className="text-lg" role="img" aria-label={bar.label}>
@@ -115,6 +176,16 @@ const EmotionChart: React.FC<EmotionChartProps> = ({
               }}
             />
           </div>
+          {/* Show breakdown on hover for grouped bars */}
+          {'breakdown' in bar && bar.breakdown.length > 1 && (
+            <div className="mt-1 pl-8 text-xs text-gray-500 dark:text-gray-400 opacity-0 group-hover:opacity-100 transition-opacity">
+              {bar.breakdown.map((b) => (
+                <span key={b.emotion} className="mr-2">
+                  {b.emoji} {b.label}: {((b.score / total) * 100).toFixed(1)}%
+                </span>
+              ))}
+            </div>
+          )}
         </div>
       ))}
     </div>

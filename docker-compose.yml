@@ -1,4 +1,15 @@
 services:
+  frontend:
+    build: ./frontend
+    ports:
+      - "3001:3001"
+    depends_on:
+      - app
+    environment:
+      - BACKEND_URL=http://app:3456/api
+      - NEXT_PUBLIC_API_URL=http://localhost:3456/api
+    restart: unless-stopped
+
   app:
     build: .
     ports:
@@ -9,6 +20,7 @@ services:
     environment:
       - DATABASE_URL=postgresql://postgres:postgres@db:5432/youtube_comments
       - GEMINI_API_KEY=${GEMINI_API_KEY}
+      - YOUTUBE_API_KEY=${YOUTUBE_API_KEY}
       - PORT=3456
     volumes:
       - ./public:/app/public

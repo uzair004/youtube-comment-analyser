@@ -189,7 +189,8 @@ export default function ExplorePage() {
       setError(null);
 
       try {
-        const response = await fetch(`/api/leaderboard?emotion=${activeEmotion.toLowerCase()}`);
+        const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3456/api';
+        const response = await fetch(`${apiUrl}/leaderboard?emotion=${activeEmotion.toLowerCase()}`);
 
         if (!response.ok) {
           throw new Error('Failed to fetch leaderboard');

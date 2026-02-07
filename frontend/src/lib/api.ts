@@ -83,15 +83,16 @@ export interface ApiError {
 }
 
 // API Configuration
-// During SSR, we need absolute URLs since there's no browser context
-// On client-side, relative URLs work fine and go through Next.js rewrites
+// Both SSR and client-side use absolute URLs to the backend
+// NEXT_PUBLIC_API_URL is set at build time for client-side
+// BACKEND_URL is set at runtime for server-side (Docker)
 function getApiBaseUrl(): string {
-  // Server-side: use the backend URL directly
+  // Server-side: use BACKEND_URL (for Docker: http://app:3456/api)
   if (typeof window === 'undefined') {
     return process.env.BACKEND_URL || 'http://localhost:3456/api';
   }
-  // Client-side: use relative URL (goes through Next.js proxy)
-  return process.env.NEXT_PUBLIC_API_URL || '/api';
+  // Client-side: use NEXT_PUBLIC_API_URL (for browser: http://localhost:3456/api)
+  return process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3456/api';
 }
 
 // Helper function for API requests

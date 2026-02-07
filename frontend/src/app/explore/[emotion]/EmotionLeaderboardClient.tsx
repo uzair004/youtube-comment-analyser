@@ -240,7 +240,8 @@ export default function EmotionLeaderboardClient({
           params.append('cursor', cursor);
         }
 
-        const response = await fetch(`/api/leaderboard?${params}`);
+        const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3456/api';
+        const response = await fetch(`${apiUrl}/leaderboard?${params}`);
 
         if (!response.ok) {
           throw new Error('Failed to fetch leaderboard');
