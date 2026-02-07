@@ -10,6 +10,14 @@ function isValidId(id) {
   return !isNaN(parsed) && parsed > 0 && String(parsed) === String(id)
 }
 
+/**
+ * Validate that ID looks like a YouTube video ID
+ * YouTube IDs are 11 characters, alphanumeric with dashes and underscores
+ */
+function isYouTubeId(id) {
+  return /^[a-zA-Z0-9_-]{11}$/.test(id)
+}
+
 // GET /api/videos - List all analyzed videos
 router.get('/', async (req, res, next) => {
   try {
@@ -32,18 +40,29 @@ router.get('/', async (req, res, next) => {
 })
 
 // GET /api/videos/:id - Get video with all comments
+// Supports both database ID (integer) and YouTube video ID (11-char string)
 router.get('/:id', async (req, res, next) => {
   try {
     const { id } = req.params
 
-    if (!isValidId(id)) {
-      return res.status(400).json({
-        success: false,
-        error: 'Invalid video ID',
+    let video = null
+
+    // Try YouTube ID first (11-character alphanumeric)
+    if (isYouTubeId(id)) {
+      video = await db.prisma.video.findUnique({
+        where: { youtubeId: id },
+        include: { comments: true },
       })
     }
-
-    const video = await db.getVideoById(id)
+    // Then try database ID (integer)
+    else if (isValidId(id)) {
+      video = await db.getVideoById(id)
+    } else {
+      return res.status(400).json({
+        success: false,
+        error: 'Invalid video ID format',
+      })
+    }
 
     if (!video) {
       return res.status(404).json({

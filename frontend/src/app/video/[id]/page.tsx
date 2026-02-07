@@ -357,7 +357,7 @@ export default async function VideoPage({ params }: VideoPageProps) {
   const emotionCounts: Record<string, number> = {};
   EMOTION_KEYS.forEach((emotion) => {
     emotionCounts[emotion] = video.comments.filter(
-      (c) => c.emotion.toUpperCase() === emotion
+      (c) => c.emotion && c.emotion.toUpperCase() === emotion
     ).length;
   });
 
