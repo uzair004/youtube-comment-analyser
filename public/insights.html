@@ -7,24 +7,26 @@
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+
     <div class="container">
         <header>
             <h1>Transcript Insights</h1>
-            <nav class="nav-links">
+            <nav class="nav-links" aria-label="Main navigation">
                 <a href="/">Analyze Video</a>
                 <a href="/leaderboard.html">Leaderboard</a>
             </nav>
         </header>
 
-        <main>
+        <main id="main-content">
             <!-- Loading state -->
-            <section id="loading" class="loading">
-                <div class="spinner"></div>
+            <section id="loading" class="loading" aria-live="polite" aria-busy="true">
+                <div class="spinner" aria-hidden="true"></div>
                 <p>Loading video data...</p>
             </section>
 
             <!-- Error state -->
-            <section id="error" class="error hidden">
+            <section id="error" class="error hidden" role="alert" aria-live="assertive">
                 <p id="errorMessage"></p>
                 <a href="/" class="btn">Go Back</a>
             </section>

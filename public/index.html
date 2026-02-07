@@ -7,70 +7,79 @@
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+    <!-- Skip to main content link for keyboard users -->
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+
     <div class="container">
         <header>
             <h1>YouTube Comment Analyser</h1>
             <p class="subtitle">Analyze sentiment and emotions in YouTube comments</p>
-            <nav class="nav-links">
-                <a href="/" class="active">Analyze Video</a>
+            <nav class="nav-links" aria-label="Main navigation">
+                <a href="/" class="active" aria-current="page">Analyze Video</a>
                 <a href="/leaderboard.html">Leaderboard</a>
             </nav>
         </header>
 
-        <main>
-            <section class="input-section">
+        <main id="main-content">
+            <section class="input-section" aria-labelledby="analyze-heading">
+                <h2 id="analyze-heading" class="visually-hidden">Analyze a YouTube Video</h2>
                 <form id="analyzeForm">
                     <div class="input-group">
+                        <label for="urlInput" class="visually-hidden">YouTube Video URL</label>
                         <input
-                            type="text"
+                            type="url"
                             id="urlInput"
                             placeholder="Enter YouTube URL (e.g., https://www.youtube.com/watch?v=...)"
                             required
+                            aria-describedby="url-hint"
                         >
+                        <span id="url-hint" class="visually-hidden">Paste a YouTube video URL to analyze its comments</span>
                         <button type="submit" id="analyzeBtn">Analyze</button>
                     </div>
                 </form>
             </section>
 
-            <section id="loading" class="loading hidden">
-                <div class="spinner"></div>
+            <section id="loading" class="loading hidden" aria-live="polite" aria-busy="true">
+                <div class="spinner" aria-hidden="true"></div>
                 <p>Analyzing comments... This may take a minute.</p>
             </section>
 
-            <section id="error" class="error hidden">
+            <section id="error" class="error hidden" role="alert" aria-live="assertive">
                 <p id="errorMessage"></p>
             </section>
 
-            <section id="results" class="results hidden">
+            <section id="results" class="results hidden" aria-labelledby="results-heading">
                 <div class="video-info">
-                    <h2 id="videoTitle">Video Title</h2>
+                    <h2 id="results-heading">
+                        <span id="videoTitle">Video Title</span>
+                    </h2>
                     <div class="stats">
                         <span id="totalComments">0 comments analyzed</span>
                         <span id="analyzedAt"></span>
                     </div>
                 </div>
 
-                <div class="emotion-tabs" id="emotionTabs">
+                <div class="emotion-tabs" id="emotionTabs" role="tablist" aria-label="Emotion categories">
                     <!-- Emotion tabs will be inserted here -->
                 </div>
 
-                <div class="comments-container" id="commentsContainer">
+                <div class="comments-container" id="commentsContainer" role="tabpanel" aria-live="polite">
                     <!-- Comments will be inserted here -->
                 </div>
             </section>
 
             <!-- Leaderboard Preview -->
-            <section id="leaderboardPreview" class="leaderboard-preview hidden">
-                <h3>Top Videos by Emotion</h3>
+            <section id="leaderboardPreview" class="leaderboard-preview hidden" aria-labelledby="preview-heading">
+                <h3 id="preview-heading">Top Videos by Emotion</h3>
                 <div class="preview-categories" id="previewCategories">
                     <!-- Preview categories will be inserted here -->
                 </div>
                 <a href="/leaderboard.html" class="view-all-link">View Full Leaderboard</a>
             </section>
 
-            <section id="history" class="history">
-                <h3>Previously Analyzed Videos</h3>
-                <div id="historyList" class="history-list">
+            <section id="history" class="history" aria-labelledby="history-heading">
+                <h3 id="history-heading">Previously Analyzed Videos</h3>
+                <div id="historyList" class="history-list" role="list">
                     <!-- History items will be inserted here -->
                 </div>
             </section>
