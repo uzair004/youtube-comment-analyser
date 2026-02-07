@@ -8,6 +8,8 @@ const analyzeRoutes = require('./routes/analyze')
 const videosRoutes = require('./routes/videos')
 const leaderboardRoutes = require('./routes/leaderboard')
 const transcriptInsightsRoutes = require('./routes/transcriptInsights')
+const blogRoutes = require('./routes/blog')
+const newsletterRoutes = require('./routes/newsletter')
 
 const app = express()
 const PORT = process.env.PORT || 3000
@@ -24,6 +26,8 @@ app.use('/api/analyze', analyzeRoutes)
 app.use('/api/videos', videosRoutes)
 app.use('/api/videos', transcriptInsightsRoutes) // Transcript insights nested under videos
 app.use('/api/leaderboard', leaderboardRoutes)
+app.use('/api/blog', blogRoutes)
+app.use('/api/newsletter', newsletterRoutes)
 
 // Health check - basic
 app.get('/api/health', (req, res) => {

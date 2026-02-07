@@ -101,3 +101,32 @@ model TranscriptInsights {
   @@index([videoId])
   @@map("transcript_insights")
 }
+
+model BlogPost {
+  id               Int      @id @default(autoincrement())
+  slug             String   @unique
+  title            String
+  content          String   @db.Text
+  excerpt          String?
+  type             String   // weekly_roundup, emotion_spotlight, creator_profile, trend_piece
+  emotion          String?
+  featuredVideoIds Int[]    @map("featured_video_ids")
+  featuredImage    String?  @map("featured_image")
+  publishedAt      DateTime @map("published_at")
+  createdAt        DateTime @default(now()) @map("created_at")
+
+  @@index([type])
+  @@index([publishedAt])
+  @@map("blog_posts")
+}
+
+model NewsletterSubscriber {
+  id           Int      @id @default(autoincrement())
+  email        String   @unique
+  subscribedAt DateTime @default(now()) @map("subscribed_at")
+  source       String?
+  isActive     Boolean  @default(true) @map("is_active")
+
+  @@index([email])
+  @@map("newsletter_subscribers")
+}
