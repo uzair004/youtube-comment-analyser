@@ -309,6 +309,7 @@ async function getPopularVideos(limit = 10, offset = 0) {
 
 /**
  * Get leaderboard data for all emotion categories
+ * Optimized: Single query fetches all videos, then groups by emotion in memory
  */
 async function getLeaderboard(limit = 10) {
   const emotions = [
@@ -324,26 +325,25 @@ async function getLeaderboard(limit = 10) {
     'QUESTIONS',
   ]
 
+  // Single query to fetch all videos with emotion scores
+  const allVideos = await prisma.video.findMany({
+    where: {
+      emotionScores: {
+        not: null,
+      },
+      dominantEmotion: {
+        not: null,
+      },
+    },
+    orderBy: { analyzedAt: 'desc' },
+  })
+
+  // Group and sort by each emotion in memory (much faster than N queries)
   const leaderboard = {}
 
   for (const emotion of emotions) {
-    // Using Prisma's native query instead of raw for safety
-    const videos = await prisma.video.findMany({
-      where: {
-        emotionScores: {
-          not: null,
-        },
-        dominantEmotion: {
-          not: null,
-        },
-      },
-      orderBy: { analyzedAt: 'desc' },
-      take: limit,
-    })
-
-    // Filter and sort by emotion score in JS (Prisma doesn't support JSON field sorting directly)
-    const sorted = videos
-      .filter((v) => v.emotionScores && v.emotionScores[emotion])
+    const sorted = allVideos
+      .filter((v) => v.emotionScores && v.emotionScores[emotion] > 0)
       .sort((a, b) => (b.emotionScores[emotion] || 0) - (a.emotionScores[emotion] || 0))
       .slice(0, limit)
 
