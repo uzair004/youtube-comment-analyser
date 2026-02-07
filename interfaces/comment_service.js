@@ -9,7 +9,8 @@ class CommentService {
   }
 
   async getNextComments() {
-    return null
+    // Base implementation - override in subclasses
+    return { success: true, comments: null, reason: 'BASE_IMPLEMENTATION' }
   }
 
   getTotalAvailCommentsCount() {

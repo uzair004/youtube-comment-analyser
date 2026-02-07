@@ -8,6 +8,7 @@ const {
 const { getVideoInfo } = require('./services/scrapers/innertube/video')
 const { getTranscript } = require('./services/scrapers/transcript')
 const db = require('./db')
+const { ScrapingError, GeminiError } = require('./constants/errors')
 
 // Configuration
 const CONFIG = {
@@ -79,9 +80,23 @@ class YouTubeCommentAnalyzer {
       this.commentManager.hasMoreComments() &&
       this.commentManager.shouldFetchNext()
     ) {
-      const nextComments = await this.commentManager.getNextComments()
-      if (nextComments) {
-        allComments = [...allComments, ...nextComments]
+      try {
+        const result = await this.commentManager.getNextComments()
+        if (result.success && result.comments) {
+          allComments = [...allComments, ...result.comments]
+        }
+      } catch (error) {
+        if (error instanceof ScrapingError) {
+          // Log but continue with what we have if retryable and we have some comments
+          console.warn(`Scraping warning: ${error.message} (${error.code})`)
+          if (!error.retryable || allComments.length === 0) {
+            throw error // Re-throw if not retryable or no comments yet
+          }
+          // Continue with partial results
+          console.log(`Continuing with ${allComments.length} comments collected so far`)
+          break
+        }
+        throw error
       }
     }
 
@@ -106,14 +121,24 @@ class YouTubeCommentAnalyzer {
       },
     }
 
-    const sentimentResults = await this.sentimentManager.analyzeComments(
-      commentTexts,
-      {
-        batchSize: CONFIG.SENTIMENT_BATCH_SIZE,
-        preferredService: SENTIMENT_SERVICE_ENUMS.GEMINI,
-      },
-      metrics
-    )
+    let sentimentResults
+    try {
+      sentimentResults = await this.sentimentManager.analyzeComments(
+        commentTexts,
+        {
+          batchSize: CONFIG.SENTIMENT_BATCH_SIZE,
+          preferredService: SENTIMENT_SERVICE_ENUMS.GEMINI,
+        },
+        metrics
+      )
+    } catch (error) {
+      if (error instanceof GeminiError) {
+        console.error(`Gemini error: ${error.message} (${error.code})`)
+        // Re-throw with user-friendly context
+        throw new Error(`Sentiment analysis failed: ${error.message}`)
+      }
+      throw error
+    }
 
     // Merge comments with sentiment results
     const analyzedComments = this.mergeResults(

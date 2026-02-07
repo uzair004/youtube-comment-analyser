@@ -19,7 +19,8 @@ class ScraperCommentService extends CommentService {
   }
 
   async getNextComments() {
-    return null // Always null because we don't have pagination
+    // This scraper doesn't support pagination - always returns no more comments
+    return { success: true, comments: null, reason: 'NO_PAGINATION_SUPPORT' }
   }
 
   getTotalAvailCommentsCount() {
