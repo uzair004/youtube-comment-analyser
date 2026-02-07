@@ -3,6 +3,7 @@ require('dotenv').config()
 const express = require('express')
 const cors = require('cors')
 const path = require('path')
+const rateLimit = require('express-rate-limit')
 
 const analyzeRoutes = require('./routes/analyze')
 const videosRoutes = require('./routes/videos')
@@ -11,12 +12,74 @@ const transcriptInsightsRoutes = require('./routes/transcriptInsights')
 const blogRoutes = require('./routes/blog')
 const newsletterRoutes = require('./routes/newsletter')
 
+// Rate Limiting Configuration
+// General API limiter - generous for normal browsing
+const apiLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  limit: 100,               // 100 requests per window
+  standardHeaders: 'draft-8', // RateLimit-* headers (RFC compliant)
+  legacyHeaders: false,      // Disable X-RateLimit-* headers
+  message: {
+    success: false,
+    error: 'Too many requests. Please try again later.',
+    errorCode: 'RATE_LIMITED',
+    retryAfter: '15 minutes',
+  },
+  // Use default keyGenerator (req.ip) - express handles IPv6 properly
+})
+
+// Strict limiter for expensive analyze endpoint
+// Gemini has 15 RPM, 1500/day - be conservative
+const analyzeLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000, // 1 hour
+  limit: 10,                // 10 analyses per hour per IP
+  standardHeaders: 'draft-8',
+  legacyHeaders: false,
+  handler: (_req, res) => {
+    res.status(429).json({
+      success: false,
+      error: 'Analysis limit reached. You can analyze up to 10 videos per hour.',
+      errorCode: 'RATE_LIMITED',
+      retryAfter: '1 hour',
+      hint: 'Previously analyzed videos are cached and don\'t count against your limit.',
+    })
+  },
+  skip: (req) => {
+    // Skip rate limiting for health checks
+    return req.path === '/api/health'
+  },
+  // Use default keyGenerator (req.ip)
+})
+
+// Read-only endpoints can be more generous
+const readLimiter = rateLimit({
+  windowMs: 1 * 60 * 1000, // 1 minute
+  limit: 60,               // 60 requests per minute
+  standardHeaders: 'draft-8',
+  legacyHeaders: false,
+  message: {
+    success: false,
+    error: 'Too many requests. Please slow down.',
+    errorCode: 'RATE_LIMITED',
+    retryAfter: '1 minute',
+  },
+  // Use default keyGenerator (req.ip)
+})
+
 const app = express()
 const PORT = process.env.PORT || 3000
 
 // Middleware
 app.use(cors())
 app.use(express.json())
+
+// Apply rate limiters
+// Order matters: more specific routes first
+app.use('/api/analyze', analyzeLimiter)
+app.use('/api/videos', readLimiter)
+app.use('/api/leaderboard', readLimiter)
+app.use('/api/blog', readLimiter)
+app.use('/api', apiLimiter) // General fallback for other /api routes
 
 // Serve static files from public directory
 app.use(express.static(path.join(__dirname, '..', 'public')))
