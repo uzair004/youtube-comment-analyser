@@ -75,8 +75,8 @@ app.get('/', (req, res) => {
 })
 
 // Error handling middleware
-app.use((err, req, res, next) => {
-  console.error('Error:', err.message)
+// Note: Express error middleware requires 4 params (err, req, res, next)
+app.use((err, _req, res, _next) => {
   res.status(500).json({
     error: err.message || 'Internal server error',
   })

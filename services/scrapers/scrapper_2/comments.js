@@ -7,7 +7,7 @@ class ScraperCommentService extends CommentService {
     this.totalCount = 0
   }
 
-  async getComments(videoUrl, options = {}) {
+  async getComments(videoUrl, _options = {}) {
     // Simulate scraping all comments at once
     this.allComments = await this.scrapeAllComments(videoUrl)
     this.totalCount = this.allComments.length
@@ -26,7 +26,7 @@ class ScraperCommentService extends CommentService {
     return this.totalCount.toString()
   }
 
-  async scrapeAllComments(videoUrl) {
+  async scrapeAllComments(_videoUrl) {
     // Implement actual scraping logic here
     return [
       /* All scraped comments */

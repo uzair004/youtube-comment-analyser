@@ -1,15 +1,10 @@
-const {
-  ChatGPTService,
-  HuggingFaceService,
-  GeminiService,
-} = require('../services/sentiment_analysers')
+const { HuggingFaceService, GeminiService } = require('../services/sentiment_analysers')
 
-class SentimentServiceManger {
+class SentimentServiceManager {
   constructor(config) {
     this.services = {
       huggingFace: new HuggingFaceService(config.huggingFaceApiKey),
       gemini: new GeminiService(config.geminiApiKey),
-      // chatgpt: new ChatGPTService(config.chatgptApiKey),
     }
 
     this.limits = {
@@ -22,25 +17,19 @@ class SentimentServiceManger {
     }
   }
 
-  async analyzeComments(comments, options = {}, metrics) {
+  async analyzeComments(comments, options = {}, metrics = {}) {
     const batchSize = this.determineBatchSize(options)
     const results = {
-      /*analyzedComments: [],*/ updatedMetrics: {},
+      updatedMetrics: {},
       batches: [],
     }
-
-    // TODO: we can extract the batch creation code to separate method
-    // so caller can create batches first and invoke analyzeComments for each batch
 
     let batchNo = 1
 
     for (let i = 0; i < comments.length; i += batchSize) {
       const batch = comments.slice(i, i + batchSize)
       const service = this.selectServiceForBatch(batch, options, metrics)
-      // TODO: can be refactored to promise.all later
       const batchResults = await this.processBatchWithService(service, batch)
-      // results.updatedMetrics = this.updateMetrics(service, batch, metrics)
-      // results.analyzedComments.push(...batchResults)
       results.batches.push({
         service,
         originalBatchLength: batch.length,
@@ -50,9 +39,6 @@ class SentimentServiceManger {
       })
       batchNo++
     }
-
-    // TODO: if error happened push a similar object,
-    // with comments empty to let caller handle the failed batch
 
     return results
   }
@@ -107,7 +93,6 @@ class SentimentServiceManger {
 
   isServiceAvailableForBatch(service, batch, metrics) {
     if (!this.services[service]) {
-      console.log(`Couldn't run ${service}, reason: Unavailable`)
       return false
     }
 
@@ -118,7 +103,6 @@ class SentimentServiceManger {
       for (const [metricType, metricValues] of Object.entries(serviceMetrics)) {
         for (const [timeFrame, value] of Object.entries(metricValues)) {
           if (value >= limits[metricType][timeFrame]) {
-            console.log(`Couldn't run ${service}, reason: metrics reached`)
             return false
           }
         }
@@ -128,7 +112,6 @@ class SentimentServiceManger {
     if (service === 'gemini' || service === 'chatgpt') {
       const estimatedTokens = this.estimateTokensForBatch(batch)
       if (estimatedTokens > limits.tokens.input) {
-        console.log(`Couldn't run ${service}, reason: input tokens size limit`)
         return false
       }
     }
@@ -140,7 +123,7 @@ class SentimentServiceManger {
     return this.services[service].analyzeComments(batch)
   }
 
-  async updateMetrics(service, batch, metrics) {
+  async updateMetrics(service, batch, _metrics) {
     // updatedMetrics should be metrics+new numbers
     const metricsUpdate = {
       requests: { minute: 1, day: 1, month: 1 },
@@ -171,4 +154,4 @@ const SENTIMENT_SERVICE_ENUMS = {
   HUGGING_FACE: 'huggingFace',
 }
 
-module.exports = { SentimentServiceManger, SENTIMENT_SERVICE_ENUMS }
+module.exports = { SentimentServiceManager, SENTIMENT_SERVICE_ENUMS }

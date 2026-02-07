@@ -1,11 +1,11 @@
 const {
-  SentimentServiceManger,
+  SentimentServiceManager,
   SENTIMENT_SERVICE_ENUMS,
 } = require('./sentiment_manager')
 
 // const { DynamoDBMetricsStore } = require('./dynamoDBMetricsStore')
 
-const sentimentServiceManager = new SentimentServiceManger({
+const sentimentServiceManager = new SentimentServiceManager({
   huggingFaceApiKey: process.env.HUGGING_FACE_API_KEY,
   geminiApiKey: process.env.GEMINI_API_KEY,
   chatgptApiKey: process.env.OPEN_AI_API_KEY,

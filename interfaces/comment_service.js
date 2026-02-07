@@ -1,6 +1,6 @@
 // commentService.js
 class CommentService {
-  async getComments(videoUrl, options) {
+  async getComments(_videoUrl, _options) {
     throw new Error("Method 'getComments' must be implemented.")
   }
 

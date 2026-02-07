@@ -1,4 +1,4 @@
-const { EMOTION_ENUMS, emotionsList } = require('../../../constants/emotions')
+const { EMOTION_ENUMS } = require('../../../constants/emotions')
 const { AnalysisResult } = require('../../../comment/analysed_comment_result')
 
 class HuggingFaceService {
@@ -30,7 +30,6 @@ class HuggingFaceService {
   async processBatch(commentsBatch) {
     const payload = {
       inputs: commentsBatch,
-      // TODO: update to top 10 emotions later
       parameters: {
         candidate_labels: [
           'PROMOTION',
@@ -43,40 +42,29 @@ class HuggingFaceService {
       },
     }
 
-    try {
-      const response = await fetch(this.apiUrl, {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${this.apiKey}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(payload),
-      })
+    const response = await fetch(this.apiUrl, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${this.apiKey}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(payload),
+    })
 
-      if (!response.ok) {
-        console.log('response: ', response)
-        throw new Error(`HTTP error! status: ${response.status}`)
-      }
-
-      const data = await response.json()
-      return this.parseBatchResponse(data, commentsBatch)
-    } catch (error) {
-      console.error('Error processing batch:', error)
-      throw error
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`)
     }
+
+    const data = await response.json()
+    return this.parseBatchResponse(data, commentsBatch)
   }
 
-  parseBatchResponse(data /*commentsBatch*/) {
-    return data.map((result, index) => {
+  parseBatchResponse(data) {
+    return data.map((result) => {
       const topEmotion = result.labels[0]
       const certainty = +result.scores[0].toFixed(1)
       return {
-        ...new AnalysisResult(
-          // index,
-          EMOTION_ENUMS[topEmotion.toUpperCase()],
-          certainty
-        ),
-        // comment: commentsBatch[index],
+        ...new AnalysisResult(EMOTION_ENUMS[topEmotion.toUpperCase()], certainty),
       }
     })
   }

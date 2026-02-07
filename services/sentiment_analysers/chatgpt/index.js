@@ -42,7 +42,7 @@ class ChatGPTService {
     return response.json()
   }
 
-  parse(data, commentsArray) {
+  parse(data, _commentsArray) {
     const responseArray = JSON.parse(data.choices[0].message.content)
     return responseArray.map((response) => {
       return {
