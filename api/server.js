@@ -14,6 +14,7 @@ const rateLimit = require('express-rate-limit')
 const analyzeRoutes = require('./routes/analyze')
 const authRoutes = require('./routes/auth')
 const keysRoutes = require('./routes/keys')
+const creditsRoutes = require('./routes/credits')
 const videosRoutes = require('./routes/videos')
 const leaderboardRoutes = require('./routes/leaderboard')
 const transcriptInsightsRoutes = require('./routes/transcriptInsights')
@@ -165,6 +166,7 @@ app.use('/api/newsletter', newsletterRoutes)
 // v1 API Routes (authenticated)
 app.use('/api/v1/auth', authRoutes)
 app.use('/api/v1/keys', keysRoutes)
+app.use('/api/v1/credits', creditsRoutes)
 
 // Health check - basic
 app.get('/api/health', (req, res) => {
