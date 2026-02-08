@@ -1,8 +1,13 @@
 require('dotenv').config()
 
+// Validate environment variables before anything else
+const { validateEnv } = require('./config/validateEnv')
+validateEnv()
+
 const express = require('express')
 const cors = require('cors')
 const cookieParser = require('cookie-parser')
+const helmet = require('helmet')
 const path = require('path')
 const rateLimit = require('express-rate-limit')
 
@@ -17,6 +22,7 @@ const leaderboardRoutes = require('./routes/leaderboard')
 const transcriptInsightsRoutes = require('./routes/transcriptInsights')
 const blogRoutes = require('./routes/blog')
 const newsletterRoutes = require('./routes/newsletter')
+const { requestIdMiddleware, notFoundHandler, errorHandler } = require('./middleware/errorHandler')
 
 // Rate Limiting Configuration
 // General API limiter - generous for normal browsing
@@ -73,16 +79,67 @@ const readLimiter = rateLimit({
 })
 
 const app = express()
-const PORT = process.env.PORT || 3000
+const PORT = process.env.PORT || 3456
 
-// Middleware
-app.use(cors())
-app.use(express.json())
-app.use(cookieParser())
-app.use(usageLogger()) // Log all API requests
+// Trust proxy for accurate IP detection behind reverse proxy/load balancer
+// Required for rate limiting to work correctly in Docker/production
+app.set('trust proxy', 1)
 
-// Apply rate limiters
+// Security headers (Helmet)
+app.use(helmet({
+  contentSecurityPolicy: {
+    directives: {
+      defaultSrc: ["'self'"],
+      styleSrc: ["'self'", "'unsafe-inline'"],
+      scriptSrc: ["'self'"],
+      imgSrc: ["'self'", "data:", "https:"],
+    },
+  },
+  crossOriginEmbedderPolicy: false, // Allow embedding for share images
+}))
+
+// CORS configuration with whitelist
+const allowedOrigins = process.env.ALLOWED_ORIGINS
+  ? process.env.ALLOWED_ORIGINS.split(',').map(o => o.trim())
+  : ['http://localhost:3001', 'http://localhost:3456']
+
+app.use(cors({
+  origin: (origin, callback) => {
+    // Allow requests with no origin (like mobile apps or curl)
+    if (!origin) return callback(null, true)
+
+    if (allowedOrigins.includes(origin)) {
+      callback(null, true)
+    } else {
+      callback(new Error(`Origin ${origin} not allowed by CORS`))
+    }
+  },
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization'],
+  credentials: true,
+  maxAge: 86400, // Cache preflight for 24 hours
+}))
+
+// Body parsing with size limits
+app.use(express.json({ limit: '1mb' }))
+app.use(express.urlencoded({ extended: true, limit: '1mb' }))
+
+// Request ID for error tracking
+app.use(requestIdMiddleware)
+
+// API Version header
+const API_VERSION = '1.0.0'
+app.use('/api', (req, res, next) => {
+  res.setHeader('X-API-Version', API_VERSION)
+  next()
+})
+
+// Apply rate limiters (covers both /api and /api/v1)
 // Order matters: more specific routes first
+app.use('/api/v1/analyze', analyzeLimiter)
+app.use('/api/v1/videos', readLimiter)
+app.use('/api/v1/leaderboard', readLimiter)
+app.use('/api/v1/blog', readLimiter)
 app.use('/api/analyze', analyzeLimiter)
 app.use('/api/videos', readLimiter)
 app.use('/api/leaderboard', readLimiter)
@@ -92,10 +149,18 @@ app.use('/api', apiLimiter) // General fallback for other /api routes
 // Serve static files from public directory
 app.use(express.static(path.join(__dirname, '..', 'public')))
 
-// API Routes
+// API Routes - v1 (explicit version)
+app.use('/api/v1/analyze', analyzeRoutes)
+app.use('/api/v1/videos', videosRoutes)
+app.use('/api/v1/videos', transcriptInsightsRoutes) // Transcript insights nested under videos
+app.use('/api/v1/leaderboard', leaderboardRoutes)
+app.use('/api/v1/blog', blogRoutes)
+app.use('/api/v1/newsletter', newsletterRoutes)
+
+// API Routes - unversioned (alias to v1 for backwards compatibility)
 app.use('/api/analyze', analyzeRoutes)
 app.use('/api/videos', videosRoutes)
-app.use('/api/videos', transcriptInsightsRoutes) // Transcript insights nested under videos
+app.use('/api/videos', transcriptInsightsRoutes)
 app.use('/api/leaderboard', leaderboardRoutes)
 app.use('/api/blog', blogRoutes)
 app.use('/api/newsletter', newsletterRoutes)
@@ -113,6 +178,8 @@ app.get('/api/health', (req, res) => {
 
 // Health check - detailed (for testing)
 app.get('/api/health/detailed', async (req, res) => {
+  const { geminiKeyManager } = require('./config/apiKeys')
+
   const status = {
     status: 'ok',
     timestamp: new Date().toISOString(),
@@ -130,14 +197,25 @@ app.get('/api/health/detailed', async (req, res) => {
   } catch (error) {
     status.services.database = {
       status: 'error',
-      error: error.message,
+      error: process.env.NODE_ENV === 'production' ? 'Connection failed' : error.message,
     }
     status.status = 'degraded'
   }
 
-  // Check Gemini API key presence
+  // Check Gemini API keys status with usage stats
+  const geminiStats = geminiKeyManager.getStats()
   status.services.gemini = {
-    status: process.env.GEMINI_API_KEY ? 'configured' : 'missing',
+    status: geminiKeyManager.hasKeys() ? 'configured' : 'missing',
+    keyCount: geminiStats.totalKeys,
+    dailyLimit: geminiStats.dailyLimit,
+    totalUsedToday: geminiStats.totalUsed,
+    totalRemainingToday: geminiStats.totalRemaining,
+    hasCapacity: geminiKeyManager.hasCapacity(),
+  }
+
+  // Don't expose per-key details in production
+  if (process.env.NODE_ENV !== 'production') {
+    status.services.gemini.keys = geminiStats.keys
   }
 
   // Check transcript insights feature
@@ -145,6 +223,7 @@ app.get('/api/health/detailed', async (req, res) => {
     transcriptInsights: true,
     leaderboard: true,
     emotionAnalysis: true,
+    keyRotation: geminiStats.totalKeys > 1,
   }
 
   res.json(status)
@@ -155,13 +234,11 @@ app.get('/', (req, res) => {
   res.sendFile(path.join(__dirname, '..', 'public', 'index.html'))
 })
 
-// Error handling middleware
-// Note: Express error middleware requires 4 params (err, req, res, next)
-app.use((err, _req, res, _next) => {
-  res.status(500).json({
-    error: err.message || 'Internal server error',
-  })
-})
+// 404 handler for undefined API routes
+app.use('/api', notFoundHandler)
+
+// Centralized error handling (must be last)
+app.use(errorHandler)
 
 // Start server
 app.listen(PORT, () => {
