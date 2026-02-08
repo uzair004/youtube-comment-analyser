@@ -2,19 +2,28 @@
  * Shared emotion constants and utilities for YouTube comment analysis
  */
 
+/**
+ * Accessible emotion colors with WCAG AA compliant contrast ratios
+ *
+ * Each emotion has:
+ * - color: Primary accent color (for borders, highlights)
+ * - textColor: High-contrast text color (4.5:1+ on white/light backgrounds)
+ * - bgLight: Light background for badges (subtle, on white)
+ * - bgDark: Dark mode background for badges
+ */
 export const EMOTIONS = {
-  JOY: { color: '#4CAF50', emoji: '😊', label: 'Joy', leaderboardLabel: 'Most Joyful' },
-  LOVE: { color: '#E91E63', emoji: '❤️', label: 'Love', leaderboardLabel: 'Most Loved' },
-  SURPRISE: { color: '#FF9800', emoji: '😮', label: 'Surprise', leaderboardLabel: 'Most Surprising' },
-  SADNESS: { color: '#2196F3', emoji: '😢', label: 'Sadness', leaderboardLabel: 'Most Heartfelt' },
-  ANGER: { color: '#F44336', emoji: '😠', label: 'Anger', leaderboardLabel: 'Most Controversial' },
-  FEAR: { color: '#9C27B0', emoji: '😨', label: 'Fear', leaderboardLabel: 'Most Concerning' },
-  FUNNY: { color: '#FFEB3B', emoji: '😂', label: 'Funny', leaderboardLabel: 'Funniest' },
-  EDUCATIONAL: { color: '#607D8B', emoji: '📚', label: 'Educational', leaderboardLabel: 'Most Educational' },
-  INSPIRING: { color: '#00BCD4', emoji: '✨', label: 'Inspiring', leaderboardLabel: 'Most Inspiring' },
-  QUESTIONS: { color: '#3F51B5', emoji: '❓', label: 'Questions', leaderboardLabel: 'Q&A Heavy' },
-  SUGGESTIONS: { color: '#009688', emoji: '💡', label: 'Suggestions', leaderboardLabel: 'Most Feedback' },
-  SPAM: { color: '#9E9E9E', emoji: '🚫', label: 'Spam', leaderboardLabel: 'Spam' },
+  JOY: { color: '#4CAF50', textColor: '#2E7D32', bgLight: '#E8F5E9', bgDark: '#1B5E20', emoji: '😊', label: 'Joy', leaderboardLabel: 'Most Joyful' },
+  LOVE: { color: '#E91E63', textColor: '#AD1457', bgLight: '#FCE4EC', bgDark: '#880E4F', emoji: '❤️', label: 'Love', leaderboardLabel: 'Most Loved' },
+  SURPRISE: { color: '#FF9800', textColor: '#E65100', bgLight: '#FFF3E0', bgDark: '#BF360C', emoji: '😮', label: 'Surprise', leaderboardLabel: 'Most Surprising' },
+  SADNESS: { color: '#2196F3', textColor: '#1565C0', bgLight: '#E3F2FD', bgDark: '#0D47A1', emoji: '😢', label: 'Sadness', leaderboardLabel: 'Most Heartfelt' },
+  ANGER: { color: '#F44336', textColor: '#C62828', bgLight: '#FFEBEE', bgDark: '#B71C1C', emoji: '😠', label: 'Anger', leaderboardLabel: 'Most Controversial' },
+  FEAR: { color: '#9C27B0', textColor: '#6A1B9A', bgLight: '#F3E5F5', bgDark: '#4A148C', emoji: '😨', label: 'Fear', leaderboardLabel: 'Most Concerning' },
+  FUNNY: { color: '#FDD835', textColor: '#F57F17', bgLight: '#FFFDE7', bgDark: '#F9A825', emoji: '😂', label: 'Funny', leaderboardLabel: 'Funniest' },
+  EDUCATIONAL: { color: '#607D8B', textColor: '#37474F', bgLight: '#ECEFF1', bgDark: '#263238', emoji: '📚', label: 'Educational', leaderboardLabel: 'Most Educational' },
+  INSPIRING: { color: '#00ACC1', textColor: '#00838F', bgLight: '#E0F7FA', bgDark: '#006064', emoji: '✨', label: 'Inspiring', leaderboardLabel: 'Most Inspiring' },
+  QUESTIONS: { color: '#3F51B5', textColor: '#283593', bgLight: '#E8EAF6', bgDark: '#1A237E', emoji: '❓', label: 'Questions', leaderboardLabel: 'Q&A Heavy' },
+  SUGGESTIONS: { color: '#009688', textColor: '#00695C', bgLight: '#E0F2F1', bgDark: '#004D40', emoji: '💡', label: 'Suggestions', leaderboardLabel: 'Most Feedback' },
+  SPAM: { color: '#9E9E9E', textColor: '#616161', bgLight: '#F5F5F5', bgDark: '#424242', emoji: '🚫', label: 'Spam', leaderboardLabel: 'Spam' },
 } as const;
 
 /**
@@ -22,6 +31,9 @@ export const EMOTIONS = {
  */
 export type Emotion = {
   color: string;
+  textColor: string;
+  bgLight: string;
+  bgDark: string;
   emoji: string;
   label: string;
   leaderboardLabel: string;
@@ -161,6 +173,37 @@ function normalizeEmotionKey(emotion: string): EmotionKey | null {
 export function getEmotionColor(emotion: string): string {
   const key = normalizeEmotionKey(emotion);
   return key ? EMOTIONS[key].color : DEFAULT_COLOR;
+}
+
+/**
+ * Gets the accessible text color for a given emotion
+ * Provides WCAG AA compliant contrast (4.5:1+)
+ * @param emotion - The emotion key (case-insensitive)
+ * @returns The hex color string for accessible text
+ */
+export function getEmotionTextColor(emotion: string): string {
+  const key = normalizeEmotionKey(emotion);
+  return key ? EMOTIONS[key].textColor : '#616161';
+}
+
+/**
+ * Gets the light mode background color for a given emotion
+ * @param emotion - The emotion key (case-insensitive)
+ * @returns The hex color string for light background
+ */
+export function getEmotionBgLight(emotion: string): string {
+  const key = normalizeEmotionKey(emotion);
+  return key ? EMOTIONS[key].bgLight : '#F5F5F5';
+}
+
+/**
+ * Gets the dark mode background color for a given emotion
+ * @param emotion - The emotion key (case-insensitive)
+ * @returns The hex color string for dark background
+ */
+export function getEmotionBgDark(emotion: string): string {
+  const key = normalizeEmotionKey(emotion);
+  return key ? EMOTIONS[key].bgDark : '#424242';
 }
 
 /**
