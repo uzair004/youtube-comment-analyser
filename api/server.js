@@ -6,11 +6,13 @@ validateEnv()
 
 const express = require('express')
 const cors = require('cors')
+const cookieParser = require('cookie-parser')
 const helmet = require('helmet')
 const path = require('path')
 const rateLimit = require('express-rate-limit')
 
 const analyzeRoutes = require('./routes/analyze')
+const authRoutes = require('./routes/auth')
 const videosRoutes = require('./routes/videos')
 const leaderboardRoutes = require('./routes/leaderboard')
 const transcriptInsightsRoutes = require('./routes/transcriptInsights')
@@ -158,6 +160,9 @@ app.use('/api/videos', transcriptInsightsRoutes)
 app.use('/api/leaderboard', leaderboardRoutes)
 app.use('/api/blog', blogRoutes)
 app.use('/api/newsletter', newsletterRoutes)
+
+// v1 API Routes (authenticated)
+app.use('/api/v1/auth', authRoutes)
 
 // Health check - basic
 app.get('/api/health', (req, res) => {
