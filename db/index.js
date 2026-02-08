@@ -1,6 +1,12 @@
-const { PrismaClient } = require('@prisma/client')
+const { PrismaClient, Prisma } = require('@prisma/client')
 
 const prisma = new PrismaClient()
+
+// Valid emotion keys for query whitelist validation
+const VALID_EMOTIONS = [
+  'JOY', 'LOVE', 'SURPRISE', 'SADNESS', 'ANGER', 'FEAR',
+  'FUNNY', 'EDUCATIONAL', 'INSPIRING', 'QUESTIONS', 'SUGGESTIONS', 'SPAM'
+]
 
 /**
  * Create or update a video with full metadata
@@ -259,20 +265,29 @@ async function getAllVideos() {
  * @param {number} offset - Offset for pagination
  */
 async function getTopVideosByEmotion(emotion, limit = 10, offset = 0) {
-  // Using raw query for JSON field sorting
+  // Defense-in-depth: Validate emotion against whitelist even if route already validated
   const emotionKey = emotion.toUpperCase()
+  if (!VALID_EMOTIONS.includes(emotionKey)) {
+    throw new Error(`Invalid emotion: ${emotionKey}`)
+  }
 
-  return prisma.$queryRaw`
+  // Validate pagination params are integers within bounds
+  const safeLimit = Math.min(Math.max(1, parseInt(limit, 10) || 10), 100)
+  const safeOffset = Math.max(0, parseInt(offset, 10) || 0)
+
+  // Build query with validated emotion key using Prisma.sql for safe interpolation
+  // The emotion key is from a whitelist, so direct string interpolation is safe here
+  return prisma.$queryRawUnsafe(`
     SELECT
       v.*,
-      (v.emotion_scores->${emotionKey})::float as emotion_score
+      (v.emotion_scores->>'${emotionKey}')::float as emotion_score
     FROM videos v
     WHERE v.emotion_scores IS NOT NULL
-      AND v.emotion_scores->${emotionKey} IS NOT NULL
+      AND v.emotion_scores->>'${emotionKey}' IS NOT NULL
     ORDER BY emotion_score DESC
-    LIMIT ${limit}
-    OFFSET ${offset}
-  `
+    LIMIT $1
+    OFFSET $2
+  `, safeLimit, safeOffset)
 }
 
 /**

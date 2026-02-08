@@ -6,6 +6,7 @@ const {
 const { AnalysisResult } = require('../../../comment/analysed_comment_result')
 const { GoogleGenerativeAI, SchemaType } = require('@google/generative-ai')
 const { GeminiError, ERROR_CODES } = require('../../../constants/errors')
+const { geminiKeyManager } = require('../../../api/config/apiKeys')
 
 const schema = {
   description: 'List of Comment Analysis Result',
@@ -37,8 +38,51 @@ const emotionDescriptions = Object.values(EMOTIONS)
 
 class GeminiService {
   constructor(apiKey) {
+    // Support both direct key and key manager
+    this.staticKey = apiKey
+    this.useKeyRotation = geminiKeyManager.hasKeys()
+
+    // Initialize with static key if rotation not available
+    if (!this.useKeyRotation && apiKey) {
+      this._initClient(apiKey)
+    }
+  }
+
+  _initClient(apiKey) {
     this.genAI = new GoogleGenerativeAI(apiKey)
     this.model = this.genAI.getGenerativeModel({
+      model: 'gemini-2.5-flash',
+      generationConfig: {
+        responseMimeType: 'application/json',
+        responseSchema: schema,
+      },
+    })
+  }
+
+  _getClientWithRotation() {
+    if (!this.useKeyRotation) {
+      if (!this.model) {
+        throw new GeminiError(
+          'No Gemini API key configured',
+          ERROR_CODES.GEMINI_API_ERROR,
+          false
+        )
+      }
+      return this.model
+    }
+
+    const keyData = geminiKeyManager.getKey()
+    if (!keyData) {
+      throw new GeminiError(
+        'All Gemini API keys have reached their daily limit. Please try again tomorrow or add more keys.',
+        ERROR_CODES.GEMINI_RATE_LIMIT,
+        false
+      )
+    }
+
+    // Create fresh client with current key
+    const genAI = new GoogleGenerativeAI(keyData.key)
+    return genAI.getGenerativeModel({
       model: 'gemini-2.5-flash',
       generationConfig: {
         responseMimeType: 'application/json',
@@ -84,7 +128,10 @@ Return one result per comment in the same order. Be accurate - don't guess rando
 
   async invokeService(prompt) {
     try {
-      const result = await this.model.generateContent(prompt)
+      // Get model with key rotation support
+      const model = this._getClientWithRotation()
+
+      const result = await model.generateContent(prompt)
       const response = result.response
       const text = response.text()
 
@@ -94,6 +141,11 @@ Return one result per comment in the same order. Be accurate - don't guess rando
           ERROR_CODES.GEMINI_API_ERROR,
           true
         )
+      }
+
+      // Record successful usage for key rotation tracking
+      if (this.useKeyRotation) {
+        geminiKeyManager.recordUsage()
       }
 
       return text
