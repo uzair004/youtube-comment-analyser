@@ -145,6 +145,24 @@ function serviceUnavailable(res, message = 'Service temporarily unavailable') {
   error(res, 'SERVICE_UNAVAILABLE', message, 503)
 }
 
+/**
+ * Unauthorized error (401)
+ * @param {Object} res - Express response object
+ * @param {string} message - Error message
+ */
+function unauthorized(res, message = 'Authentication required') {
+  error(res, 'UNAUTHORIZED', message, 401)
+}
+
+/**
+ * Forbidden error (403)
+ * @param {Object} res - Express response object
+ * @param {string} message - Error message
+ */
+function forbidden(res, message = 'Access denied') {
+  error(res, 'FORBIDDEN', message, 403)
+}
+
 module.exports = {
   success,
   paginated,
@@ -157,4 +175,6 @@ module.exports = {
   conflict,
   rateLimited,
   serviceUnavailable,
+  unauthorized,
+  forbidden,
 }
