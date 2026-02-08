@@ -15,6 +15,8 @@ const analyzeRoutes = require('./routes/analyze')
 const authRoutes = require('./routes/auth')
 const keysRoutes = require('./routes/keys')
 const creditsRoutes = require('./routes/credits')
+const usageRoutes = require('./routes/usage')
+const { usageLogger } = require('./middleware/usage')
 const videosRoutes = require('./routes/videos')
 const leaderboardRoutes = require('./routes/leaderboard')
 const transcriptInsightsRoutes = require('./routes/transcriptInsights')
@@ -167,6 +169,7 @@ app.use('/api/newsletter', newsletterRoutes)
 app.use('/api/v1/auth', authRoutes)
 app.use('/api/v1/keys', keysRoutes)
 app.use('/api/v1/credits', creditsRoutes)
+app.use('/api/v1/usage', usageRoutes)
 
 // Health check - basic
 app.get('/api/health', (req, res) => {
