@@ -34,7 +34,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 **Plans:** 2 plans
 
 Plans:
-- [ ] 01-01-PLAN.md -- CSS token system and dark-mode foundation (globals.css, layout.tsx)
+- [x] 01-01-PLAN.md -- CSS token system and dark-mode foundation (globals.css, layout.tsx)
 - [ ] 01-02-PLAN.md -- Emotion TypeScript system and component cleanup (emotions.ts, 20+ component files)
 
 ### Phase 2: Layout Shell and Navigation
@@ -123,7 +123,7 @@ Phases execute in numeric order: 1 --> 2 --> 3 --> 4 --> 5 --> 6
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Design System Foundation | 0/0 | Not started | - |
+| 1. Design System Foundation | 1/2 | In progress | - |
 | 2. Layout Shell and Navigation | 0/0 | Not started | - |
 | 3. Home Page and Core UX Patterns | 0/0 | Not started | - |
 | 4. Video Detail Page | 0/0 | Not started | - |

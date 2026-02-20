@@ -9,10 +9,10 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Design System
 
-- [ ] **DS-01**: Dark-mode-only design token system with centralized palette (surface, text, border, accent colors as CSS custom properties)
-- [ ] **DS-02**: WCAG AA compliant emotion color palette — all 12 emotion colors pass 4.5:1 contrast ratio on dark backgrounds
-- [ ] **DS-03**: Typography scale with consistent heading, body, caption, and label sizes across all pages
-- [ ] **DS-04**: Spacing and layout tokens (consistent padding, margins, gaps, border-radius)
+- [x] **DS-01**: Dark-mode-only design token system with centralized palette (surface, text, border, accent colors as CSS custom properties)
+- [x] **DS-02**: WCAG AA compliant emotion color palette — all 12 emotion colors pass 4.5:1 contrast ratio on dark backgrounds
+- [x] **DS-03**: Typography scale with consistent heading, body, caption, and label sizes across all pages
+- [x] **DS-04**: Spacing and layout tokens (consistent padding, margins, gaps, border-radius)
 - [ ] **DS-05**: Emotion colors defined as single source of truth (CSS variables referenced by both Tailwind classes and TypeScript helpers)
 
 ### Navigation
@@ -133,10 +133,10 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| DS-01 | Phase 1 | Pending |
-| DS-02 | Phase 1 | Pending |
-| DS-03 | Phase 1 | Pending |
-| DS-04 | Phase 1 | Pending |
+| DS-01 | Phase 1 | Complete |
+| DS-02 | Phase 1 | Complete |
+| DS-03 | Phase 1 | Complete |
+| DS-04 | Phase 1 | Complete |
 | DS-05 | Phase 1 | Pending |
 | NAV-01 | Phase 2 | Pending |
 | NAV-02 | Phase 2 | Pending |
