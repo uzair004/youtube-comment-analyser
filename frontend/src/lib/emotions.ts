@@ -1,39 +1,148 @@
 /**
  * Shared emotion constants and utilities for YouTube comment analysis
+ *
+ * CSS custom properties in globals.css are the single source of truth for emotion colors.
+ * This file references them via cssVar names and provides utilities to access colors
+ * as CSS var() references, Tailwind classes, or computed hex values.
  */
 
 /**
- * Accessible emotion colors with WCAG AA compliant contrast ratios
+ * Emotion metadata with CSS variable references
  *
  * Each emotion has:
- * - color: Primary accent color (for borders, highlights)
- * - textColor: High-contrast text color (4.5:1+ on white/light backgrounds)
- * - bgLight: Light background for badges (subtle, on white)
- * - bgDark: Dark mode background for badges
+ * - cssVar: CSS custom property name (defined in globals.css)
+ * - tailwindBg: Tailwind background class
+ * - tailwindText: Tailwind text class
+ * - emoji: Display emoji
+ * - label: Human-readable label
+ * - leaderboardLabel: Label for leaderboard display
  */
 export const EMOTIONS = {
-  JOY: { color: '#4CAF50', textColor: '#2E7D32', bgLight: '#E8F5E9', bgDark: '#1B5E20', emoji: '😊', label: 'Joy', leaderboardLabel: 'Most Joyful' },
-  LOVE: { color: '#E91E63', textColor: '#AD1457', bgLight: '#FCE4EC', bgDark: '#880E4F', emoji: '❤️', label: 'Love', leaderboardLabel: 'Most Loved' },
-  SURPRISE: { color: '#FF9800', textColor: '#E65100', bgLight: '#FFF3E0', bgDark: '#BF360C', emoji: '😮', label: 'Surprise', leaderboardLabel: 'Most Surprising' },
-  SADNESS: { color: '#2196F3', textColor: '#1565C0', bgLight: '#E3F2FD', bgDark: '#0D47A1', emoji: '😢', label: 'Sadness', leaderboardLabel: 'Most Heartfelt' },
-  ANGER: { color: '#F44336', textColor: '#C62828', bgLight: '#FFEBEE', bgDark: '#B71C1C', emoji: '😠', label: 'Anger', leaderboardLabel: 'Most Controversial' },
-  FEAR: { color: '#9C27B0', textColor: '#6A1B9A', bgLight: '#F3E5F5', bgDark: '#4A148C', emoji: '😨', label: 'Fear', leaderboardLabel: 'Most Concerning' },
-  FUNNY: { color: '#FDD835', textColor: '#F57F17', bgLight: '#FFFDE7', bgDark: '#F9A825', emoji: '😂', label: 'Funny', leaderboardLabel: 'Funniest' },
-  EDUCATIONAL: { color: '#607D8B', textColor: '#37474F', bgLight: '#ECEFF1', bgDark: '#263238', emoji: '📚', label: 'Educational', leaderboardLabel: 'Most Educational' },
-  INSPIRING: { color: '#00ACC1', textColor: '#00838F', bgLight: '#E0F7FA', bgDark: '#006064', emoji: '✨', label: 'Inspiring', leaderboardLabel: 'Most Inspiring' },
-  QUESTIONS: { color: '#3F51B5', textColor: '#283593', bgLight: '#E8EAF6', bgDark: '#1A237E', emoji: '❓', label: 'Questions', leaderboardLabel: 'Q&A Heavy' },
-  SUGGESTIONS: { color: '#009688', textColor: '#00695C', bgLight: '#E0F2F1', bgDark: '#004D40', emoji: '💡', label: 'Suggestions', leaderboardLabel: 'Most Feedback' },
-  SPAM: { color: '#9E9E9E', textColor: '#616161', bgLight: '#F5F5F5', bgDark: '#424242', emoji: '🚫', label: 'Spam', leaderboardLabel: 'Spam' },
+  JOY: {
+    cssVar: '--color-emotion-joy',
+    tailwindBg: 'bg-emotion-joy',
+    tailwindText: 'text-emotion-joy',
+    emoji: '😊',
+    label: 'Joy',
+    leaderboardLabel: 'Most Joyful',
+  },
+  LOVE: {
+    cssVar: '--color-emotion-love',
+    tailwindBg: 'bg-emotion-love',
+    tailwindText: 'text-emotion-love',
+    emoji: '❤️',
+    label: 'Love',
+    leaderboardLabel: 'Most Loved',
+  },
+  SURPRISE: {
+    cssVar: '--color-emotion-surprise',
+    tailwindBg: 'bg-emotion-surprise',
+    tailwindText: 'text-emotion-surprise',
+    emoji: '😮',
+    label: 'Surprise',
+    leaderboardLabel: 'Most Surprising',
+  },
+  SADNESS: {
+    cssVar: '--color-emotion-sadness',
+    tailwindBg: 'bg-emotion-sadness',
+    tailwindText: 'text-emotion-sadness',
+    emoji: '😢',
+    label: 'Sadness',
+    leaderboardLabel: 'Most Heartfelt',
+  },
+  ANGER: {
+    cssVar: '--color-emotion-anger',
+    tailwindBg: 'bg-emotion-anger',
+    tailwindText: 'text-emotion-anger',
+    emoji: '😠',
+    label: 'Anger',
+    leaderboardLabel: 'Most Controversial',
+  },
+  FEAR: {
+    cssVar: '--color-emotion-fear',
+    tailwindBg: 'bg-emotion-fear',
+    tailwindText: 'text-emotion-fear',
+    emoji: '😨',
+    label: 'Fear',
+    leaderboardLabel: 'Most Concerning',
+  },
+  FUNNY: {
+    cssVar: '--color-emotion-funny',
+    tailwindBg: 'bg-emotion-funny',
+    tailwindText: 'text-emotion-funny',
+    emoji: '😂',
+    label: 'Funny',
+    leaderboardLabel: 'Funniest',
+  },
+  EDUCATIONAL: {
+    cssVar: '--color-emotion-educational',
+    tailwindBg: 'bg-emotion-educational',
+    tailwindText: 'text-emotion-educational',
+    emoji: '📚',
+    label: 'Educational',
+    leaderboardLabel: 'Most Educational',
+  },
+  INSPIRING: {
+    cssVar: '--color-emotion-inspiring',
+    tailwindBg: 'bg-emotion-inspiring',
+    tailwindText: 'text-emotion-inspiring',
+    emoji: '✨',
+    label: 'Inspiring',
+    leaderboardLabel: 'Most Inspiring',
+  },
+  QUESTIONS: {
+    cssVar: '--color-emotion-questions',
+    tailwindBg: 'bg-emotion-questions',
+    tailwindText: 'text-emotion-questions',
+    emoji: '❓',
+    label: 'Questions',
+    leaderboardLabel: 'Q&A Heavy',
+  },
+  SUGGESTIONS: {
+    cssVar: '--color-emotion-suggestions',
+    tailwindBg: 'bg-emotion-suggestions',
+    tailwindText: 'text-emotion-suggestions',
+    emoji: '💡',
+    label: 'Suggestions',
+    leaderboardLabel: 'Most Feedback',
+  },
+  SPAM: {
+    cssVar: '--color-emotion-spam',
+    tailwindBg: 'bg-emotion-spam',
+    tailwindText: 'text-emotion-spam',
+    emoji: '🚫',
+    label: 'Spam',
+    leaderboardLabel: 'Spam',
+  },
 } as const;
+
+/**
+ * Fallback hex values for server-side rendering (OG images, chart SSR).
+ * These mirror the CSS custom property values in globals.css exactly.
+ * If you change a color in globals.css, update the matching value here.
+ */
+const FALLBACK_HEX: Record<EmotionKey, string> = {
+  JOY: '#66BB6A',
+  LOVE: '#F06292',
+  SURPRISE: '#FFB74D',
+  SADNESS: '#64B5F6',
+  ANGER: '#EF5350',
+  FEAR: '#CE93D8',
+  FUNNY: '#FFD54F',
+  EDUCATIONAL: '#90A4AE',
+  INSPIRING: '#4DD0E1',
+  QUESTIONS: '#7986CB',
+  SUGGESTIONS: '#4DB6AC',
+  SPAM: '#BDBDBD',
+};
 
 /**
  * Type representing the structure of an emotion entry
  */
 export type Emotion = {
-  color: string;
-  textColor: string;
-  bgLight: string;
-  bgDark: string;
+  cssVar: string;
+  tailwindBg: string;
+  tailwindText: string;
   emoji: string;
   label: string;
   leaderboardLabel: string;
@@ -81,28 +190,28 @@ export const EMOTION_GROUPS: Record<EmotionGroupKey, EmotionGroup> = {
     emotions: ['JOY', 'LOVE', 'FUNNY', 'INSPIRING'],
     label: 'Positive',
     emoji: '😊',
-    color: '#4CAF50',
+    color: 'var(--color-emotion-joy)',
     description: 'Happy, appreciative, and uplifting reactions',
   },
   INFORMATIVE: {
     emotions: ['EDUCATIONAL', 'QUESTIONS', 'SUGGESTIONS'],
     label: 'Informative',
     emoji: '📚',
-    color: '#607D8B',
+    color: 'var(--color-emotion-educational)',
     description: 'Questions, answers, and helpful feedback',
   },
   NEGATIVE: {
     emotions: ['ANGER', 'SADNESS', 'FEAR'],
     label: 'Critical',
     emoji: '😔',
-    color: '#F44336',
+    color: 'var(--color-emotion-anger)',
     description: 'Concerns, frustrations, and criticism',
   },
   SURPRISING: {
     emotions: ['SURPRISE'],
     label: 'Surprising',
     emoji: '😮',
-    color: '#FF9800',
+    color: 'var(--color-emotion-surprise)',
     description: 'Unexpected or shocking reactions',
   },
 };
@@ -130,7 +239,7 @@ export function groupEmotionScores(
         .map((emotion) => ({
           emotion,
           score: scores[emotion] || 0,
-          color: EMOTIONS[emotion].color,
+          color: getEmotionColor(emotion),
           emoji: EMOTIONS[emotion].emoji,
           label: EMOTIONS[emotion].label,
         }))
@@ -166,44 +275,28 @@ function normalizeEmotionKey(emotion: string): EmotionKey | null {
 }
 
 /**
- * Gets the color for a given emotion
+ * Gets the CSS variable reference for an emotion color.
+ * Returns a string like 'var(--color-emotion-joy)' for use in style props.
  * @param emotion - The emotion key (case-insensitive)
- * @returns The hex color string for the emotion, or default gray if not found
  */
 export function getEmotionColor(emotion: string): string {
   const key = normalizeEmotionKey(emotion);
-  return key ? EMOTIONS[key].color : DEFAULT_COLOR;
+  return key ? `var(${EMOTIONS[key].cssVar})` : DEFAULT_COLOR;
 }
 
 /**
- * Gets the accessible text color for a given emotion
- * Provides WCAG AA compliant contrast (4.5:1+)
- * @param emotion - The emotion key (case-insensitive)
- * @returns The hex color string for accessible text
+ * Gets the computed hex color for an emotion (client-side).
+ * Falls back to FALLBACK_HEX on server or for unknown emotions.
+ * Use this ONLY for chart libraries that require hex strings.
+ * For all other uses, prefer CSS classes (tailwindBg/tailwindText) or var(cssVar).
  */
-export function getEmotionTextColor(emotion: string): string {
+export function getEmotionColorHex(emotion: string): string {
   const key = normalizeEmotionKey(emotion);
-  return key ? EMOTIONS[key].textColor : '#616161';
-}
-
-/**
- * Gets the light mode background color for a given emotion
- * @param emotion - The emotion key (case-insensitive)
- * @returns The hex color string for light background
- */
-export function getEmotionBgLight(emotion: string): string {
-  const key = normalizeEmotionKey(emotion);
-  return key ? EMOTIONS[key].bgLight : '#F5F5F5';
-}
-
-/**
- * Gets the dark mode background color for a given emotion
- * @param emotion - The emotion key (case-insensitive)
- * @returns The hex color string for dark background
- */
-export function getEmotionBgDark(emotion: string): string {
-  const key = normalizeEmotionKey(emotion);
-  return key ? EMOTIONS[key].bgDark : '#424242';
+  if (!key) return DEFAULT_COLOR;
+  if (typeof window === 'undefined') return FALLBACK_HEX[key];
+  return getComputedStyle(document.documentElement)
+    .getPropertyValue(EMOTIONS[key].cssVar)
+    .trim() || FALLBACK_HEX[key];
 }
 
 /**
