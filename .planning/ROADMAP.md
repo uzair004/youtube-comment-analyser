@@ -31,11 +31,11 @@ Decimal phases appear between their surrounding integers in numeric order.
   3. Text at every level (heading, body, caption, label) is visually distinct and readable on the dark background
   4. Spacing between elements is consistent across existing pages (no jarring gaps or cramped sections)
   5. The app renders as dark-mode-only with no flash of light content on any page load
-**Plans**: TBD
+**Plans:** 2 plans
 
 Plans:
-- [ ] 01-01: TBD
-- [ ] 01-02: TBD
+- [ ] 01-01-PLAN.md -- CSS token system and dark-mode foundation (globals.css, layout.tsx)
+- [ ] 01-02-PLAN.md -- Emotion TypeScript system and component cleanup (emotions.ts, 20+ component files)
 
 ### Phase 2: Layout Shell and Navigation
 **Goal**: Users can navigate the entire app from any page using a persistent sidebar that never disappears, with a top bar for search and account access
