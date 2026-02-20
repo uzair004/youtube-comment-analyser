@@ -28,7 +28,7 @@ const CommentItem: React.FC<CommentItemProps> = ({ comment, isHighlighted = fals
         p-4 rounded-lg border-l-4 transition-all
         ${isHighlighted
           ? 'bg-yellow-50 dark:bg-yellow-900/20 border-yellow-400'
-          : 'bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-750'
+          : 'bg-white dark:bg-gray-800 hover:bg-gray-100 dark:hover:bg-gray-700'
         }
       `}
       style={{ borderLeftColor: isHighlighted ? undefined : borderColor }}
@@ -59,9 +59,11 @@ const CommentItem: React.FC<CommentItemProps> = ({ comment, isHighlighted = fals
             <span className="font-medium text-gray-900 dark:text-gray-100 text-sm truncate">
               {comment.author}
             </span>
-            <span className="text-xs text-gray-500 dark:text-gray-400">
-              {formatDate(comment.publishedAt)}
-            </span>
+            {comment.publishedAt && (
+              <span className="text-xs text-gray-500 dark:text-gray-400">
+                {formatDate(comment.publishedAt)}
+              </span>
+            )}
           </div>
 
           <p className="text-gray-800 dark:text-gray-100 text-sm leading-relaxed whitespace-pre-wrap break-words">
