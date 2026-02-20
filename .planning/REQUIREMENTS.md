@@ -1,0 +1,189 @@
+# Requirements: YouTube Comment Analyzer UI/UX Overhaul
+
+**Defined:** 2026-02-21
+**Core Value:** Users can instantly understand the emotional landscape of any YouTube video's comments
+
+## v1 Requirements
+
+Requirements for initial release. Each maps to roadmap phases.
+
+### Design System
+
+- [ ] **DS-01**: Dark-mode-only design token system with centralized palette (surface, text, border, accent colors as CSS custom properties)
+- [ ] **DS-02**: WCAG AA compliant emotion color palette — all 12 emotion colors pass 4.5:1 contrast ratio on dark backgrounds
+- [ ] **DS-03**: Typography scale with consistent heading, body, caption, and label sizes across all pages
+- [ ] **DS-04**: Spacing and layout tokens (consistent padding, margins, gaps, border-radius)
+- [ ] **DS-05**: Emotion colors defined as single source of truth (CSS variables referenced by both Tailwind classes and TypeScript helpers)
+
+### Navigation
+
+- [ ] **NAV-01**: Persistent sidebar navigation visible on all pages with brand logo, nav links, and collapse toggle
+- [ ] **NAV-02**: Sidebar collapses to icon-only mode on user toggle, persists preference across navigations
+- [ ] **NAV-03**: Mobile drawer overlay replaces sidebar on viewports under 768px
+- [ ] **NAV-04**: Top bar with search input accessible from any page
+- [ ] **NAV-05**: User avatar and account menu in top bar (links to profile, API keys, logout)
+- [ ] **NAV-06**: Active route highlighted in sidebar navigation
+
+### Home Page
+
+- [ ] **HOME-01**: Redesigned home page with search hero section for pasting YouTube URLs
+- [ ] **HOME-02**: Leaderboard preview section showing top videos by emotion
+- [ ] **HOME-03**: Recent analyses section showing recently analyzed videos
+- [ ] **HOME-04**: Dark-mode-only styling with bold, data-rich aesthetic
+
+### Video Detail Page
+
+- [ ] **VID-01**: Redesigned video detail page with clear visual hierarchy — dominant emotion is most prominent
+- [ ] **VID-02**: Emotion breakdown charts using WCAG AA compliant colors on dark background
+- [ ] **VID-03**: Comment list with emotion badges and filtering by emotion category
+- [ ] **VID-04**: Video metadata display (title, thumbnail, channel, view count, publish date)
+- [ ] **VID-05**: Share and download functionality preserved with updated dark-mode styling
+- [ ] **VID-06**: Transcript insights section with dark-mode styling
+
+### Explore/Leaderboard Pages
+
+- [ ] **EXP-01**: Redesigned explore page with emotion category navigation
+- [ ] **EXP-02**: Leaderboard page showing top videos ranked by specific emotion score
+- [ ] **EXP-03**: Emotion filter tabs/pills for switching between emotion categories
+- [ ] **EXP-04**: Video cards in leaderboard with emotion score badges
+
+### Compare Page
+
+- [ ] **CMP-01**: Redesigned comparison page with side-by-side video emotion breakdowns
+- [ ] **CMP-02**: Synced chart scales across compared videos for meaningful comparison
+- [ ] **CMP-03**: Responsive compare layout (tabs/swipe on mobile instead of side-by-side)
+
+### Blog Section
+
+- [ ] **BLOG-01**: Redesigned blog listing page with dark-mode styled blog cards
+- [ ] **BLOG-02**: Redesigned blog detail page with readable typography on dark background
+- [ ] **BLOG-03**: Blog navigation integrated into sidebar
+
+### Auth Pages
+
+- [ ] **AUTH-01**: Redesigned login page with dark-mode styling
+- [ ] **AUTH-02**: Redesigned signup page with dark-mode styling
+- [ ] **AUTH-03**: Redesigned user profile page with dark-mode styling
+- [ ] **AUTH-04**: API key management page with dark-mode styling
+
+### Loading & Empty States
+
+- [ ] **UX-01**: Skeleton loading screens for all data-fetching states (video analysis, leaderboard, comments)
+- [ ] **UX-02**: Empty states with guidance for: no search results, no analyzed videos, empty leaderboard categories, first-time user
+- [ ] **UX-03**: Loading indicators during video analysis (progress feedback)
+
+### Responsive Design
+
+- [ ] **RESP-01**: All pages responsive at 360px (mobile), 768px (tablet), and 1366px+ (desktop) breakpoints
+- [ ] **RESP-02**: Charts and data visualizations adapt for mobile (simplified views, horizontal scroll where needed)
+- [ ] **RESP-03**: Touch-friendly targets (minimum 44x44px) on all interactive elements
+
+### Animation & Micro-Interactions
+
+- [ ] **ANIM-01**: Charts animate on load (bars grow, slices expand) and between state changes
+- [ ] **ANIM-02**: Hover effects on interactive elements (cards lift, buttons scale, badges highlight)
+- [ ] **ANIM-03**: Smooth sidebar collapse/expand animation
+- [ ] **ANIM-04**: Skeleton-to-content reveal transitions
+
+## v2 Requirements
+
+Deferred to future release. Tracked but not in current roadmap.
+
+### Accessibility Enhancement
+
+- **A11Y-01**: High-contrast keyboard focus indicators on all interactive elements
+- **A11Y-02**: Skip-to-main-content link for keyboard users
+- **A11Y-03**: Chart patterns/shapes alongside colors for colorblind users
+- **A11Y-04**: Full keyboard navigation with visible shortcut hints
+
+### Advanced Features
+
+- **ADV-01**: Command palette (Cmd+K) for quick search and navigation
+- **ADV-02**: Chart type switching (bar, radar, pie/donut) per user preference
+- **ADV-03**: Enhanced shareable insight cards optimized for social platforms
+- **ADV-04**: Export analysis to PDF report or CSV data
+- **ADV-05**: Onboarding tooltip tour for new users
+- **ADV-06**: Light mode toggle option
+
+### Polish
+
+- **POL-01**: User-friendly error states with retry buttons
+- **POL-02**: Smooth page transitions (fade/slide between routes)
+- **POL-03**: Progressive data reveal (scroll-triggered animations)
+- **POL-04**: Comment sentiment word highlighting
+
+## Out of Scope
+
+| Feature | Reason |
+|---------|--------|
+| Real-time streaming analysis | YouTube comments trickle slowly; batch analysis is correct model |
+| Notification system | On-demand tool, not continuous monitoring; massive backend complexity |
+| Custom dashboard layouts | Focused use case doesn't benefit from drag-and-drop; overkill |
+| AI chat / conversational interface | LLM API costs, latency, hallucination risk; data already presented visually |
+| Glassmorphism / heavy effects | Reduces contrast and data readability; conflicts with accessibility goals |
+| Mandatory login before first use | Kills conversion; frictionless first use drives growth |
+| Complex faceted comment filtering | Over-engineering for current data scale; simple emotion filter sufficient |
+| Native mobile app | Responsive web covers use case; no native capabilities needed |
+| Backend feature additions | Only minor API tweaks for new UI data shapes |
+| Product rename | Using placeholder; name decision deferred |
+
+## Traceability
+
+Which phases cover which requirements. Updated during roadmap creation.
+
+| Requirement | Phase | Status |
+|-------------|-------|--------|
+| DS-01 | TBD | Pending |
+| DS-02 | TBD | Pending |
+| DS-03 | TBD | Pending |
+| DS-04 | TBD | Pending |
+| DS-05 | TBD | Pending |
+| NAV-01 | TBD | Pending |
+| NAV-02 | TBD | Pending |
+| NAV-03 | TBD | Pending |
+| NAV-04 | TBD | Pending |
+| NAV-05 | TBD | Pending |
+| NAV-06 | TBD | Pending |
+| HOME-01 | TBD | Pending |
+| HOME-02 | TBD | Pending |
+| HOME-03 | TBD | Pending |
+| HOME-04 | TBD | Pending |
+| VID-01 | TBD | Pending |
+| VID-02 | TBD | Pending |
+| VID-03 | TBD | Pending |
+| VID-04 | TBD | Pending |
+| VID-05 | TBD | Pending |
+| VID-06 | TBD | Pending |
+| EXP-01 | TBD | Pending |
+| EXP-02 | TBD | Pending |
+| EXP-03 | TBD | Pending |
+| EXP-04 | TBD | Pending |
+| CMP-01 | TBD | Pending |
+| CMP-02 | TBD | Pending |
+| CMP-03 | TBD | Pending |
+| BLOG-01 | TBD | Pending |
+| BLOG-02 | TBD | Pending |
+| BLOG-03 | TBD | Pending |
+| AUTH-01 | TBD | Pending |
+| AUTH-02 | TBD | Pending |
+| AUTH-03 | TBD | Pending |
+| AUTH-04 | TBD | Pending |
+| UX-01 | TBD | Pending |
+| UX-02 | TBD | Pending |
+| UX-03 | TBD | Pending |
+| RESP-01 | TBD | Pending |
+| RESP-02 | TBD | Pending |
+| RESP-03 | TBD | Pending |
+| ANIM-01 | TBD | Pending |
+| ANIM-02 | TBD | Pending |
+| ANIM-03 | TBD | Pending |
+| ANIM-04 | TBD | Pending |
+
+**Coverage:**
+- v1 requirements: 44 total
+- Mapped to phases: 0
+- Unmapped: 44 ⚠️
+
+---
+*Requirements defined: 2026-02-21*
+*Last updated: 2026-02-21 after initial definition*
