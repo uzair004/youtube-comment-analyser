@@ -1,0 +1,131 @@
+# Roadmap: YouTube Comment Analyzer UI/UX Overhaul
+
+## Overview
+
+This milestone transforms the YouTube Comment Analyzer from a functional but visually inconsistent app into a polished, dark-mode-only data dashboard with persistent navigation, accessible emotion colors, and responsive design. The approach is foundation-first: design tokens and layout shell are built before any page redesign, then pages are rebuilt one-by-one in traffic order (home, video detail, secondary pages, auth), each as a deployable checkpoint that never breaks working features.
+
+## Phases
+
+**Phase Numbering:**
+- Integer phases (1, 2, 3): Planned milestone work
+- Decimal phases (2.1, 2.2): Urgent insertions (marked with INSERTED)
+
+Decimal phases appear between their surrounding integers in numeric order.
+
+- [ ] **Phase 1: Design System Foundation** - Dark-mode token system and WCAG AA emotion color palette
+- [ ] **Phase 2: Layout Shell and Navigation** - Persistent sidebar, top bar, and mobile drawer
+- [ ] **Phase 3: Home Page and Core UX Patterns** - Redesigned home page with skeleton loading, empty states, and micro-interactions
+- [ ] **Phase 4: Video Detail Page** - Redesigned video detail with emotion charts, comment list, and share functionality
+- [ ] **Phase 5: Explore, Compare, and Blog Pages** - Redesigned secondary pages reusing components from earlier phases
+- [ ] **Phase 6: Auth Pages and Responsive Polish** - Auth page redesign and cross-page responsive verification
+
+## Phase Details
+
+### Phase 1: Design System Foundation
+**Goal**: Every component in the app draws colors, typography, and spacing from a single centralized token system, and all emotion colors pass WCAG AA contrast on dark backgrounds
+**Depends on**: Nothing (first phase)
+**Requirements**: DS-01, DS-02, DS-03, DS-04, DS-05
+**Success Criteria** (what must be TRUE):
+  1. All 12 emotion colors pass 4.5:1 contrast ratio against the dark surface color (verifiable with any contrast checker)
+  2. Changing a single CSS custom property value updates that color everywhere it appears in the app -- no hardcoded hex values in components
+  3. Text at every level (heading, body, caption, label) is visually distinct and readable on the dark background
+  4. Spacing between elements is consistent across existing pages (no jarring gaps or cramped sections)
+  5. The app renders as dark-mode-only with no flash of light content on any page load
+**Plans**: TBD
+
+Plans:
+- [ ] 01-01: TBD
+- [ ] 01-02: TBD
+
+### Phase 2: Layout Shell and Navigation
+**Goal**: Users can navigate the entire app from any page using a persistent sidebar that never disappears, with a top bar for search and account access
+**Depends on**: Phase 1
+**Requirements**: NAV-01, NAV-02, NAV-03, NAV-04, NAV-05, NAV-06, ANIM-03
+**Success Criteria** (what must be TRUE):
+  1. User can see the sidebar with brand logo and navigation links on every page without exception
+  2. User can collapse the sidebar to icon-only mode, and the preference persists when navigating to other pages
+  3. On a phone-sized screen (under 768px), the sidebar appears as a drawer overlay that opens and closes without shifting page content
+  4. User can type a YouTube URL into the search bar in the top bar from any page
+  5. User can access their profile, API keys, and logout from the avatar menu in the top bar
+**Plans**: TBD
+
+Plans:
+- [ ] 02-01: TBD
+- [ ] 02-02: TBD
+
+### Phase 3: Home Page and Core UX Patterns
+**Goal**: Users land on a redesigned home page that communicates the product's purpose and provides immediate pathways to analyze videos, explore leaderboards, and review recent analyses -- with polished loading and empty states established as reusable patterns
+**Depends on**: Phase 2
+**Requirements**: HOME-01, HOME-02, HOME-03, HOME-04, UX-01, UX-02, UX-03, ANIM-02, ANIM-04
+**Success Criteria** (what must be TRUE):
+  1. User can paste a YouTube URL into the home page search hero and initiate analysis
+  2. Home page shows a leaderboard preview with top videos by emotion and a recent analyses section
+  3. While data is loading, user sees skeleton placeholders that match the shape of the content they replace (not a blank screen or generic spinner)
+  4. When there is no data (no search results, no analyzed videos, empty leaderboard), user sees a helpful empty state with guidance on what to do next
+  5. Interactive elements (cards, buttons, badges) respond to hover with visible feedback (lift, scale, or highlight)
+**Plans**: TBD
+
+Plans:
+- [ ] 03-01: TBD
+- [ ] 03-02: TBD
+
+### Phase 4: Video Detail Page
+**Goal**: Users can view a complete emotion analysis of any video with clear visual hierarchy, animated charts, filterable comments, and working share/download -- the most data-rich page in the app rendered beautifully on dark backgrounds
+**Depends on**: Phase 3
+**Requirements**: VID-01, VID-02, VID-03, VID-04, VID-05, VID-06, ANIM-01
+**Success Criteria** (what must be TRUE):
+  1. The dominant emotion is the most visually prominent element on the page (identifiable within 5 seconds)
+  2. Emotion breakdown charts use the WCAG AA compliant colors from the design system and animate on load (bars grow, segments expand)
+  3. User can filter the comment list by tapping an emotion category and see only comments with that emotion
+  4. Video metadata (title, thumbnail, channel, view count, publish date) and transcript insights are displayed with the dark-mode styling
+  5. Share and download functionality produces correct output (share image renders with updated colors, download works)
+**Plans**: TBD
+
+Plans:
+- [ ] 04-01: TBD
+- [ ] 04-02: TBD
+
+### Phase 5: Explore, Compare, and Blog Pages
+**Goal**: Users can discover top videos by emotion, compare multiple videos side-by-side, and read blog content -- all with consistent dark-mode styling that reuses patterns established in earlier phases
+**Depends on**: Phase 4
+**Requirements**: EXP-01, EXP-02, EXP-03, EXP-04, CMP-01, CMP-02, CMP-03, BLOG-01, BLOG-02, BLOG-03
+**Success Criteria** (what must be TRUE):
+  1. User can navigate emotion categories on the explore page via filter tabs and see a ranked leaderboard of videos for the selected emotion
+  2. User can compare two or more videos side-by-side with synchronized chart scales so differences are visually meaningful
+  3. On mobile, the compare view switches to a tabbed or swipeable layout instead of side-by-side
+  4. Blog listing page shows styled blog cards and the blog detail page has readable typography on the dark background
+  5. Blog navigation is accessible from the sidebar
+**Plans**: TBD
+
+Plans:
+- [ ] 05-01: TBD
+- [ ] 05-02: TBD
+
+### Phase 6: Auth Pages and Responsive Polish
+**Goal**: Users can log in, sign up, manage their profile, and view API keys on redesigned dark-mode pages, and every page in the app works correctly at mobile, tablet, and desktop breakpoints
+**Depends on**: Phase 5
+**Requirements**: AUTH-01, AUTH-02, AUTH-03, AUTH-04, RESP-01, RESP-02, RESP-03
+**Success Criteria** (what must be TRUE):
+  1. Login, signup, profile, and API key pages are styled with dark-mode design tokens and visually consistent with the rest of the app
+  2. Every page in the app renders correctly at 360px (mobile), 768px (tablet), and 1366px+ (desktop) without horizontal overflow or broken layouts
+  3. Charts and data visualizations adapt for mobile screens (simplified views or horizontal scroll where the full chart does not fit)
+  4. All interactive elements (buttons, links, tabs, cards) have touch targets of at least 44x44px on mobile
+**Plans**: TBD
+
+Plans:
+- [ ] 06-01: TBD
+- [ ] 06-02: TBD
+
+## Progress
+
+**Execution Order:**
+Phases execute in numeric order: 1 --> 2 --> 3 --> 4 --> 5 --> 6
+
+| Phase | Plans Complete | Status | Completed |
+|-------|----------------|--------|-----------|
+| 1. Design System Foundation | 0/0 | Not started | - |
+| 2. Layout Shell and Navigation | 0/0 | Not started | - |
+| 3. Home Page and Core UX Patterns | 0/0 | Not started | - |
+| 4. Video Detail Page | 0/0 | Not started | - |
+| 5. Explore, Compare, and Blog Pages | 0/0 | Not started | - |
+| 6. Auth Pages and Responsive Polish | 0/0 | Not started | - |
