@@ -17,6 +17,7 @@ const keysRoutes = require('./routes/keys')
 const creditsRoutes = require('./routes/credits')
 const usageRoutes = require('./routes/usage')
 const adminRoutes = require('./routes/admin')
+const paymentsRoutes = require('./routes/payments')
 const { usageLogger } = require('./middleware/usage')
 const videosRoutes = require('./routes/videos')
 const leaderboardRoutes = require('./routes/leaderboard')
@@ -172,6 +173,7 @@ app.use('/api/v1/keys', keysRoutes)
 app.use('/api/v1/credits', creditsRoutes)
 app.use('/api/v1/usage', usageRoutes)
 app.use('/api/v1/admin', adminRoutes)
+app.use('/api/v1/payments', paymentsRoutes)
 
 // Health check - basic
 app.get('/api/health', (req, res) => {
