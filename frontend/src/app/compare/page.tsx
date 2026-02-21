@@ -723,6 +723,11 @@ function ComparePageContent() {
               </div>
             </div>
 
+            {/* Synced charts indicator */}
+            <p className="text-xs text-muted-foreground text-center mb-6">
+              Charts synced for accurate comparison
+            </p>
+
             {/* Key Differences Section */}
             {differences.length > 0 && (
               <Card className="p-6 mb-8">
