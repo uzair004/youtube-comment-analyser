@@ -14,7 +14,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 
 - [x] **Phase 1: Design System Foundation** - Dark-mode token system and WCAG AA emotion color palette (completed 2026-02-21)
 - [ ] **Phase 2: Layout Shell and Navigation** - Persistent sidebar, top bar, and mobile drawer
-- [ ] **Phase 3: Home Page and Core UX Patterns** - Redesigned home page with skeleton loading, empty states, and micro-interactions
+- [x] **Phase 3: Home Page and Core UX Patterns** - Redesigned home page with skeleton loading, empty states, and micro-interactions (completed 2026-02-21)
 - [ ] **Phase 4: Video Detail Page** - Redesigned video detail with emotion charts, comment list, and share functionality
 - [ ] **Phase 5: Explore, Compare, and Blog Pages** - Redesigned secondary pages reusing components from earlier phases
 - [ ] **Phase 6: Auth Pages and Responsive Polish** - Auth page redesign and cross-page responsive verification
@@ -63,11 +63,11 @@ Plans:
   3. While data is loading, user sees skeleton placeholders that match the shape of the content they replace (not a blank screen or generic spinner)
   4. When there is no data (no search results, no analyzed videos, empty leaderboard), user sees a helpful empty state with guidance on what to do next
   5. Interactive elements (cards, buttons, badges) respond to hover with visible feedback (lift, scale, or highlight)
-**Plans:** 2 plans
+**Plans:** 2/2 plans complete
 
 Plans:
-- [ ] 03-01-PLAN.md -- Extract reusable UX patterns (EmptyState, SkeletonTransition, hover CSS) and decompose page.tsx sub-components
-- [ ] 03-02-PLAN.md -- Redesign home page sections with gradient treatments, skeletons, empty states, and new Features/Recent sections
+- [x] 03-01-PLAN.md -- Extract reusable UX patterns (EmptyState, SkeletonTransition, hover CSS) and decompose page.tsx sub-components
+- [x] 03-02-PLAN.md -- Redesign home page sections with gradient treatments, skeletons, empty states, and new Features/Recent sections
 
 ### Phase 4: Video Detail Page
 **Goal**: Users can view a complete emotion analysis of any video with clear visual hierarchy, animated charts, filterable comments, and working share/download -- the most data-rich page in the app rendered beautifully on dark backgrounds
@@ -125,7 +125,7 @@ Phases execute in numeric order: 1 --> 2 --> 3 --> 4 --> 5 --> 6
 |-------|----------------|--------|-----------|
 | 1. Design System Foundation | 2/2 | Complete    | 2026-02-21 |
 | 2. Layout Shell and Navigation | 1/2 | In Progress | - |
-| 3. Home Page and Core UX Patterns | 0/0 | Not started | - |
+| 3. Home Page and Core UX Patterns | 2/2 | Complete   | 2026-02-21 |
 | 4. Video Detail Page | 0/0 | Not started | - |
 | 5. Explore, Compare, and Blog Pages | 0/0 | Not started | - |
 | 6. Auth Pages and Responsive Polish | 0/0 | Not started | - |

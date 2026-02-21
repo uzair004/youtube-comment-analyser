@@ -26,10 +26,10 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Home Page
 
-- [ ] **HOME-01**: Redesigned home page with search hero section for pasting YouTube URLs
-- [ ] **HOME-02**: Leaderboard preview section showing top videos by emotion
-- [ ] **HOME-03**: Recent analyses section showing recently analyzed videos
-- [ ] **HOME-04**: Dark-mode-only styling with bold, data-rich aesthetic
+- [x] **HOME-01**: Redesigned home page with search hero section for pasting YouTube URLs
+- [x] **HOME-02**: Leaderboard preview section showing top videos by emotion
+- [x] **HOME-03**: Recent analyses section showing recently analyzed videos
+- [x] **HOME-04**: Dark-mode-only styling with bold, data-rich aesthetic
 
 ### Video Detail Page
 
@@ -68,9 +68,9 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Loading & Empty States
 
-- [ ] **UX-01**: Skeleton loading screens for all data-fetching states (video analysis, leaderboard, comments)
+- [x] **UX-01**: Skeleton loading screens for all data-fetching states (video analysis, leaderboard, comments)
 - [x] **UX-02**: Empty states with guidance for: no search results, no analyzed videos, empty leaderboard categories, first-time user
-- [ ] **UX-03**: Loading indicators during video analysis (progress feedback)
+- [x] **UX-03**: Loading indicators during video analysis (progress feedback)
 
 ### Responsive Design
 
@@ -144,10 +144,10 @@ Which phases cover which requirements. Updated during roadmap creation.
 | NAV-04 | Phase 2 | Complete |
 | NAV-05 | Phase 2 | Complete |
 | NAV-06 | Phase 2 | Complete |
-| HOME-01 | Phase 3 | Pending |
-| HOME-02 | Phase 3 | Pending |
-| HOME-03 | Phase 3 | Pending |
-| HOME-04 | Phase 3 | Pending |
+| HOME-01 | Phase 3 | Complete |
+| HOME-02 | Phase 3 | Complete |
+| HOME-03 | Phase 3 | Complete |
+| HOME-04 | Phase 3 | Complete |
 | VID-01 | Phase 4 | Pending |
 | VID-02 | Phase 4 | Pending |
 | VID-03 | Phase 4 | Pending |
@@ -168,9 +168,9 @@ Which phases cover which requirements. Updated during roadmap creation.
 | AUTH-02 | Phase 6 | Pending |
 | AUTH-03 | Phase 6 | Pending |
 | AUTH-04 | Phase 6 | Pending |
-| UX-01 | Phase 3 | Pending |
+| UX-01 | Phase 3 | Complete |
 | UX-02 | Phase 3 | Complete |
-| UX-03 | Phase 3 | Pending |
+| UX-03 | Phase 3 | Complete |
 | RESP-01 | Phase 6 | Pending |
 | RESP-02 | Phase 6 | Pending |
 | RESP-03 | Phase 6 | Pending |
