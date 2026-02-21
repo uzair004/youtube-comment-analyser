@@ -47,11 +47,11 @@ Plans:
   3. On a phone-sized screen (under 768px), the sidebar appears as a drawer overlay that opens and closes without shifting page content
   4. User can type a YouTube URL into the search bar in the top bar from any page
   5. User can access their profile, API keys, and logout from the avatar menu in the top bar
-**Plans**: TBD
+**Plans:** 2 plans
 
 Plans:
-- [ ] 02-01: TBD
-- [ ] 02-02: TBD
+- [ ] 02-01-PLAN.md -- Initialize shadcn/ui, build sidebar shell (AppSidebar + TopBar + NavUser + root layout)
+- [ ] 02-02-PLAN.md -- Migrate all pages from Header/Footer to sidebar shell, delete legacy components, verify
 
 ### Phase 3: Home Page and Core UX Patterns
 **Goal**: Users land on a redesigned home page that communicates the product's purpose and provides immediate pathways to analyze videos, explore leaderboards, and review recent analyses -- with polished loading and empty states established as reusable patterns
@@ -124,7 +124,7 @@ Phases execute in numeric order: 1 --> 2 --> 3 --> 4 --> 5 --> 6
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Design System Foundation | 2/2 | Complete    | 2026-02-21 |
-| 2. Layout Shell and Navigation | 0/0 | Not started | - |
+| 2. Layout Shell and Navigation | 0/2 | Not started | - |
 | 3. Home Page and Core UX Patterns | 0/0 | Not started | - |
 | 4. Video Detail Page | 0/0 | Not started | - |
 | 5. Explore, Compare, and Blog Pages | 0/0 | Not started | - |
