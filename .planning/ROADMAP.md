@@ -16,9 +16,10 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [x] **Phase 2: Layout Shell and Navigation** - Sticky top navbar with dropdown menus, mobile sheet drawer, and user avatar menu (completed 2026-02-21)
 - [x] **Phase 3: Home Page and Core UX Patterns** - Redesigned home page with skeleton loading, empty states, and micro-interactions (completed 2026-02-21)
 - [x] **Phase 4: Video Detail Page** - Redesigned video detail with emotion charts, comment list, and share functionality (completed 2026-02-21)
-- [ ] **Phase 5: Explore, Compare, and Blog Pages** - Redesigned secondary pages reusing components from earlier phases
-- [ ] **Phase 6: Auth Pages and Responsive Polish** - Auth page redesign and cross-page responsive verification
+- [x] **Phase 5: Explore, Compare, and Blog Pages** - Redesigned secondary pages reusing components from earlier phases (completed 2026-02-21)
+- [x] **Phase 6: Auth Pages and Responsive Polish** - Auth page redesign and cross-page responsive verification (completed 2026-02-21)
 - [ ] **Phase 7: Premium Features and Access Gating** - Advanced analysis sections (transcript insights, tone analysis, creator CTAs) locked behind paid tier
+- [ ] **Phase 8: Auth Flow Polish and Verification Cleanup** - Gap closure: auth redirect fix, Phase 2 verification, ROADMAP cleanup
 
 ## Phase Details
 
@@ -96,12 +97,12 @@ Plans:
   3. On mobile, the compare view switches to a tabbed or swipeable layout instead of side-by-side
   4. Blog listing page shows styled blog cards and the blog detail page has readable typography on the dark background
   5. Blog navigation is accessible from the sidebar
-**Plans:** 3 plans
+**Plans:** 3/3 plans complete
 
 Plans:
-- [ ] 05-01-PLAN.md -- Explore page redesign with "All" default view, pill bar, and rich video grid
-- [ ] 05-02-PLAN.md -- Compare page redesign with synced chart scales and mobile tabbed view
-- [ ] 05-03-PLAN.md -- Blog listing and detail page restyle with dark-mode typography
+- [x] 05-01-PLAN.md -- Explore page redesign with "All" default view, pill bar, and rich video grid
+- [x] 05-02-PLAN.md -- Compare page redesign with synced chart scales and mobile tabbed view
+- [x] 05-03-PLAN.md -- Blog listing and detail page restyle with dark-mode typography
 
 ### Phase 6: Auth Pages and Responsive Polish
 **Goal**: Users can log in, sign up, manage their profile, and view API keys on redesigned dark-mode pages, and every page in the app works correctly at mobile, tablet, and desktop breakpoints
@@ -112,12 +113,12 @@ Plans:
   2. Every page in the app renders correctly at 360px (mobile), 768px (tablet), and 1366px+ (desktop) without horizontal overflow or broken layouts
   3. Charts and data visualizations adapt for mobile screens (simplified views or horizontal scroll where the full chart does not fit)
   4. All interactive elements (buttons, links, tabs, cards) have touch targets of at least 44x44px on mobile
-**Plans:** 3 plans
+**Plans:** 3/3 plans complete
 
 Plans:
-- [ ] 06-01-PLAN.md -- Install shadcn deps (Tabs, Dialog, AlertDialog, Sonner, Label), build /auth page with split-screen layout, tabbed login/signup, on-blur validation, password toggle, conditional TopNavbar
-- [ ] 06-02-PLAN.md -- Build /profile page with user info display and password change form, /api-keys page with key table, create dialog, and revoke confirmation
-- [ ] 06-03-PLAN.md -- Cross-page responsive audit and fixes (horizontal scroll for charts/tables, touch targets, overflow fixes), Playwright screenshot tests at 3 breakpoints
+- [x] 06-01-PLAN.md -- Install shadcn deps (Tabs, Dialog, AlertDialog, Sonner, Label), build /auth page with split-screen layout, tabbed login/signup, on-blur validation, password toggle, conditional TopNavbar
+- [x] 06-02-PLAN.md -- Build /profile page with user info display and password change form, /api-keys page with key table, create dialog, and revoke confirmation
+- [x] 06-03-PLAN.md -- Cross-page responsive audit and fixes (horizontal scroll for charts/tables, touch targets, overflow fixes), Playwright screenshot tests at 3 breakpoints
 
 ### Phase 7: Premium Features and Access Gating
 **Goal**: Power users and creators can access advanced analysis features — transcript insights, tone analysis, creator CTAs, references, and topic segments — displayed as locked preview cards on the video detail page that unlock with a paid subscription
@@ -136,10 +137,25 @@ Plans:
 - [ ] 07-01: TBD
 - [ ] 07-02: TBD
 
+### Phase 8: Auth Flow Polish and Verification Cleanup
+**Goal**: Close audit gaps — login/signup redirects users after success, Phase 2 navigation has formal verification, and ROADMAP/planning artifacts are clean
+**Depends on**: Phase 6
+**Requirements**: (none — gap closure phase addressing integration/flow/verification gaps)
+**Gap Closure:** Closes gaps from v1.0 milestone audit
+**Success Criteria** (what must be TRUE):
+  1. After successful login, user is redirected to home page (not stuck on /auth)
+  2. After successful signup, user is switched to login tab or redirected appropriately
+  3. Phase 2 (Layout Shell and Navigation) has a VERIFICATION.md confirming NAV-01–06 and ANIM-03
+  4. ROADMAP progress table accurately reflects all phase completion states
+**Plans**: TBD
+
+Plans:
+- [ ] 08-01: TBD
+
 ## Progress
 
 **Execution Order:**
-Phases execute in numeric order: 1 --> 2 --> 3 --> 4 --> 5 --> 6 --> 7
+Phases execute in numeric order: 1 --> 2 --> 3 --> 4 --> 5 --> 6 --> 7 --> 8
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
@@ -147,6 +163,7 @@ Phases execute in numeric order: 1 --> 2 --> 3 --> 4 --> 5 --> 6 --> 7
 | 2. Layout Shell and Navigation | 2/2 | Complete    | 2026-02-21 |
 | 3. Home Page and Core UX Patterns | 2/2 | Complete    | 2026-02-21 |
 | 4. Video Detail Page | 2/2 | Complete    | 2026-02-21 |
-| 5. Explore, Compare, and Blog Pages | 0/0 | Not started | - |
-| 6. Auth Pages and Responsive Polish | 0/0 | Not started | - |
+| 5. Explore, Compare, and Blog Pages | 3/3 | Complete    | 2026-02-21 |
+| 6. Auth Pages and Responsive Polish | 3/3 | Complete    | 2026-02-21 |
 | 7. Premium Features and Access Gating | 0/0 | Not started | - |
+| 8. Auth Flow Polish and Verification Cleanup | 0/0 | Not started | - |
