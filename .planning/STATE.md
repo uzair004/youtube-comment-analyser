@@ -10,18 +10,18 @@ See: .planning/PROJECT.md (updated 2026-02-21)
 ## Current Position
 
 Phase: 8 of 8 (Auth Flow Polish and Verification Cleanup) -- IN PROGRESS
-Plan: 2 of 4 in current phase (08-02 complete)
+Plan: 3 of 4 in current phase (08-01, 08-02, 08-04 complete)
 Status: Phase 8 In Progress
-Last activity: 2026-02-21 -- Completed 08-02-PLAN.md (Auth flow polish: controlled tabs, returnTo, rate limit UI, password strength)
+Last activity: 2026-02-21 -- Completed 08-04-PLAN.md (Phase 2 VERIFICATION.md and ROADMAP progress cleanup)
 
 Progress: [█████████████] 96%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 17
+- Total plans completed: 18
 - Average duration: 9 min
-- Total execution time: 2.6 hours
+- Total execution time: 2.7 hours
 
 **By Phase:**
 
@@ -34,10 +34,10 @@ Progress: [█████████████] 96%
 | 05 | 3 | 10 min | 3 min |
 | 06 | 3 | 23 min | 8 min |
 | 07 | 2 | 6 min | 3 min |
-| 08 | 2 | 6 min | 3 min |
+| 08 | 3 | 9 min | 3 min |
 
 **Recent Trend:**
-- Last 5 plans: 07-01 (3 min), 07-02 (3 min), 08-04 (3 min), 08-01 (3 min)
+- Last 5 plans: 07-02 (3 min), 08-04 (3 min), 08-01 (3 min), 08-02 (3 min)
 - Trend: Accelerating
 
 *Updated after each plan completion*
@@ -120,6 +120,11 @@ Recent decisions affecting current work:
 - [08-01]: JWT-based verification tokens (24h expiry) over random token storage -- reuses existing jsonwebtoken infrastructure
 - [08-01]: Verification email non-blocking on registration -- failed email send does not prevent account creation
 - [08-01]: Resend-verification always returns success to avoid email enumeration
+- [08-02]: Used Suspense wrapper for SSR-safe useSearchParams in auth page
+- [08-02]: Validate returnTo must start with / and not // to prevent open redirects
+- [08-02]: Rate limit countdown resets when user changes email or password fields
+- [08-02]: SuccessBanner shows email verification message instead of generic login prompt
+- [08-02]: PasswordStrengthIndicator uses simple regex scoring (5 criteria mapped to 4 levels)
 
 ### Pending Todos
 
@@ -132,5 +137,5 @@ None active. (Resolved: Phase 4 chart library decision -- stayed with custom CSS
 ## Session Continuity
 
 Last session: 2026-02-21
-Stopped at: Completed 08-01-PLAN.md (Auth rate limiting, cookie tokens, email verification)
+Stopped at: Completed 08-04-PLAN.md (Phase 2 VERIFICATION.md and ROADMAP progress cleanup)
 Resume file: None
