@@ -53,8 +53,9 @@ router.post('/register', validate(registerSchema), async (req, res) => {
     const { email, password, name } = req.body
     const result = await authService.register({ email, password, name })
 
-    // Set refresh token in httpOnly cookie
+    // Set tokens in httpOnly cookies
     setRefreshTokenCookie(res, result.refreshToken)
+    setAccessTokenCookie(res, result.accessToken)
 
     response.created(res, {
       user: result.user,
@@ -74,8 +75,9 @@ router.post('/login', validate(loginSchema), async (req, res) => {
     const { email, password } = req.body
     const result = await authService.login({ email, password })
 
-    // Set refresh token in httpOnly cookie
+    // Set tokens in httpOnly cookies
     setRefreshTokenCookie(res, result.refreshToken)
+    setAccessTokenCookie(res, result.accessToken)
 
     response.success(res, {
       user: result.user,
@@ -91,8 +93,13 @@ router.post('/login', validate(loginSchema), async (req, res) => {
  * Logout (clear refresh token cookie)
  */
 router.post('/logout', (req, res) => {
-  // Clear refresh token cookie
+  // Clear auth cookies
   res.clearCookie('refreshToken', {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: 'strict',
+  })
+  res.clearCookie('accessToken', {
     httpOnly: true,
     secure: process.env.NODE_ENV === 'production',
     sameSite: 'strict',
@@ -116,8 +123,9 @@ router.post('/refresh', validate(refreshSchema), async (req, res) => {
 
     const result = await authService.refreshTokens(refreshToken)
 
-    // Set new refresh token in cookie
+    // Set new tokens in cookies
     setRefreshTokenCookie(res, result.refreshToken)
+    setAccessTokenCookie(res, result.accessToken)
 
     response.success(res, {
       accessToken: result.accessToken,
@@ -168,6 +176,20 @@ function setRefreshTokenCookie(res, token) {
   const maxAge = 7 * 24 * 60 * 60 * 1000 // 7 days in milliseconds
 
   res.cookie('refreshToken', token, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: 'strict',
+    maxAge,
+  })
+}
+
+/**
+ * Set access token as httpOnly cookie
+ */
+function setAccessTokenCookie(res, token) {
+  const maxAge = 15 * 60 * 1000 // 15 minutes in milliseconds (matches JWT_EXPIRES_IN)
+
+  res.cookie('accessToken', token, {
     httpOnly: true,
     secure: process.env.NODE_ENV === 'production',
     sameSite: 'strict',

@@ -65,6 +65,24 @@ const analyzeLimiter = rateLimit({
   // Use default keyGenerator (req.ip)
 })
 
+// Strict limiter for auth endpoints (login/register)
+// Prevents brute-force and credential stuffing attacks
+const authLimiter = rateLimit({
+  windowMs: 30 * 1000, // 30 second window
+  limit: 5,            // 5 attempts per 30 seconds per IP
+  standardHeaders: 'draft-8',
+  legacyHeaders: false,
+  handler: (_req, res) => {
+    res.status(429).json({
+      success: false,
+      error: {
+        code: 'RATE_LIMITED',
+        message: 'Too many attempts. Try again in 30 seconds.',
+      },
+    })
+  },
+})
+
 // Read-only endpoints can be more generous
 const readLimiter = rateLimit({
   windowMs: 1 * 60 * 1000, // 1 minute
@@ -138,6 +156,8 @@ app.use('/api', (req, res, next) => {
 
 // Apply rate limiters (covers both /api and /api/v1)
 // Order matters: more specific routes first
+app.use('/api/v1/auth/login', authLimiter)
+app.use('/api/v1/auth/register', authLimiter)
 app.use('/api/v1/analyze', analyzeLimiter)
 app.use('/api/v1/videos', readLimiter)
 app.use('/api/v1/leaderboard', readLimiter)
