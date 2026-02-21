@@ -2,7 +2,10 @@
 
 import React, { useState, useMemo } from 'react';
 import Link from 'next/link';
+import { TrendingUp, Newspaper } from 'lucide-react';
 import BlogCard, { BlogCardSkeleton, BlogCategory } from '@/components/blog/BlogCard';
+import { Container } from '@/components/layout';
+import { EmptyState } from '@/components/ui/empty-state';
 import type { BlogPost } from './page';
 
 interface BlogIndexClientProps {
@@ -63,9 +66,7 @@ function MostReadSidebar({ posts }: { posts: BlogPost[] }) {
   return (
     <div className="bg-muted rounded-xl p-6">
       <h2 className="text-lg font-bold text-foreground mb-4 flex items-center gap-2">
-        <svg className="w-5 h-5 text-purple-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
-        </svg>
+        <TrendingUp className="w-5 h-5 text-purple-400" />
         Most Read
       </h2>
       <div className="space-y-4">
@@ -93,24 +94,18 @@ function MostReadSidebar({ posts }: { posts: BlogPost[] }) {
   );
 }
 
-// Empty state component
-function EmptyState({ category }: { category: BlogCategory | 'all' }) {
+// Empty state wrapper using reusable component
+function BlogEmptyState({ category }: { category: BlogCategory | 'all' }) {
   return (
-    <div className="text-center py-16">
-      <div className="w-16 h-16 bg-muted rounded-full flex items-center justify-center mx-auto mb-4">
-        <svg className="w-8 h-8 text-muted-foreground" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z" />
-        </svg>
-      </div>
-      <h3 className="text-lg font-semibold text-foreground mb-2">
-        No posts yet
-      </h3>
-      <p className="text-muted-foreground max-w-md mx-auto">
-        {category === 'all'
+    <EmptyState
+      icon={<Newspaper className="w-8 h-8 text-muted-foreground" />}
+      title="No posts yet"
+      description={
+        category === 'all'
           ? 'Check back soon for the latest insights from YouTube comments.'
-          : `No ${category} posts available yet. Check back soon!`}
-      </p>
-    </div>
+          : `No ${category} posts available yet. Check back soon!`
+      }
+    />
   );
 }
 
@@ -129,7 +124,7 @@ export default function BlogIndexClient({ initialPosts }: BlogIndexClientProps) 
     <div className="bg-background min-h-screen">
       {/* Hero Section */}
       <section className="py-12 md:py-16">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <Container size="lg">
           <div className="text-center max-w-3xl mx-auto">
             <h1 className="text-4xl md:text-5xl font-bold text-foreground mb-4">
               <span className="bg-gradient-to-r from-purple-400 via-pink-400 to-orange-400 bg-clip-text text-transparent">
@@ -151,12 +146,12 @@ export default function BlogIndexClient({ initialPosts }: BlogIndexClientProps) 
               onCategoryChange={setActiveCategory}
             />
           </div>
-        </div>
+        </Container>
       </section>
 
       {/* Main Content */}
       <section className="pb-16">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <Container size="lg">
           <div className="flex flex-col lg:flex-row gap-8">
             {/* Blog Posts Grid */}
             <div className="flex-1">
@@ -176,7 +171,7 @@ export default function BlogIndexClient({ initialPosts }: BlogIndexClientProps) 
                   ))}
                 </div>
               ) : (
-                <EmptyState category={activeCategory} />
+                <BlogEmptyState category={activeCategory} />
               )}
             </div>
 
@@ -210,7 +205,7 @@ export default function BlogIndexClient({ initialPosts }: BlogIndexClientProps) 
               </aside>
             )}
           </div>
-        </div>
+        </Container>
       </section>
     </div>
   );
@@ -221,7 +216,7 @@ export function BlogIndexSkeleton() {
   return (
     <div className="bg-background min-h-screen">
       <section className="py-12 md:py-16">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <Container size="lg">
           <div className="text-center max-w-3xl mx-auto">
             <div className="h-12 bg-muted rounded-lg animate-pulse w-3/4 mx-auto mb-4" />
             <div className="h-6 bg-muted rounded animate-pulse w-full" />
@@ -231,11 +226,11 @@ export function BlogIndexSkeleton() {
               <div key={i} className="h-10 w-24 bg-muted rounded-full animate-pulse" />
             ))}
           </div>
-        </div>
+        </Container>
       </section>
 
       <section className="pb-16">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <Container size="lg">
           <div className="flex flex-col lg:flex-row gap-8">
             <div className="flex-1">
               <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
@@ -261,7 +256,7 @@ export function BlogIndexSkeleton() {
               </div>
             </aside>
           </div>
-        </div>
+        </Container>
       </section>
     </div>
   );

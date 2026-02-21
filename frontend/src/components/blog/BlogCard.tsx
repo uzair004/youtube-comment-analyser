@@ -19,11 +19,11 @@ export interface BlogCardProps {
 }
 
 // Category colors and labels
-const categoryConfig: Record<BlogCategory, { label: string; color: string; bgColor: string }> = {
-  drama: { label: 'Drama', color: '#F44336', bgColor: '#F4433620' },
-  funny: { label: 'Funny', color: '#FFEB3B', bgColor: '#FFEB3B30' },
-  insights: { label: 'Insights', color: '#8B5CF6', bgColor: '#8B5CF620' },
-  trends: { label: 'Trends', color: '#00BCD4', bgColor: '#00BCD420' },
+const categoryConfig: Record<BlogCategory, { label: string; color: string }> = {
+  drama: { label: 'Drama', color: '#F44336' },
+  funny: { label: 'Funny', color: '#FFEB3B' },
+  insights: { label: 'Insights', color: '#8B5CF6' },
+  trends: { label: 'Trends', color: '#00BCD4' },
 };
 
 // Format date for display
@@ -44,9 +44,9 @@ function CategoryBadge({ category }: { category: BlogCategory }) {
     <span
       className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border"
       style={{
-        backgroundColor: config.bgColor,
+        backgroundColor: `color-mix(in srgb, ${config.color} 15%, transparent)`,
         color: config.color,
-        borderColor: `${config.color}40`,
+        borderColor: `color-mix(in srgb, ${config.color} 25%, transparent)`,
       }}
     >
       {config.label}
