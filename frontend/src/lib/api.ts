@@ -254,7 +254,7 @@ export async function fetchVideo(id: string): Promise<Video> {
     channelId: video.channelId,
     publishedAt: video.uploadDate || video.analyzedAt,
     thumbnailUrl: video.thumbnailUrl,
-    thumbnailUrlHigh: video.thumbnailUrl.replace('default', 'maxresdefault'),
+    thumbnailUrlHigh: video.thumbnailUrl.replace(/\/(default|mqdefault|hqdefault|sddefault)\./, '/hqdefault.'),
     stats: {
       viewCount: video.viewCount,
       likeCount: video.likeCount || 0,

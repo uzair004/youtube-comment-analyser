@@ -2,7 +2,7 @@
 
 import React, { useState, useRef, useCallback } from 'react';
 import type { Video } from '@/lib/api';
-import { Download, Image, FileSpreadsheet, Loader2 } from 'lucide-react';
+import { Download, Image, FileSpreadsheet, FileText, Loader2 } from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuTrigger,
@@ -11,6 +11,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { downloadReceiptCard } from '@/lib/share/downloadCard';
 import { downloadCSV } from '@/lib/share/downloadCSV';
+import { downloadPDF } from '@/lib/share/downloadPDF';
 import { ReceiptCard } from './ReceiptCard';
 
 export interface DownloadDropdownProps {
@@ -23,6 +24,7 @@ export const DownloadDropdown: React.FC<DownloadDropdownProps> = ({
   className = '',
 }) => {
   const [isPngLoading, setIsPngLoading] = useState(false);
+  const [isPdfLoading, setIsPdfLoading] = useState(false);
   const cardRef = useRef<HTMLDivElement>(null);
 
   const handlePngDownload = useCallback(async () => {
@@ -43,6 +45,19 @@ export const DownloadDropdown: React.FC<DownloadDropdownProps> = ({
   const handleCsvDownload = useCallback(() => {
     downloadCSV(video);
   }, [video]);
+
+  const handlePdfDownload = useCallback(async () => {
+    if (isPdfLoading) return;
+
+    setIsPdfLoading(true);
+    try {
+      await downloadPDF(video);
+    } catch (err) {
+      console.error('PDF download error:', err);
+    } finally {
+      setIsPdfLoading(false);
+    }
+  }, [video, isPdfLoading]);
 
   return (
     <>
@@ -80,6 +95,18 @@ export const DownloadDropdown: React.FC<DownloadDropdownProps> = ({
               <Image className="w-4 h-4" />
             )}
             <span>{isPngLoading ? 'Generating...' : 'PNG Image'}</span>
+          </DropdownMenuItem>
+          <DropdownMenuItem
+            onClick={handlePdfDownload}
+            disabled={isPdfLoading}
+            className="cursor-pointer"
+          >
+            {isPdfLoading ? (
+              <Loader2 className="w-4 h-4 animate-spin" />
+            ) : (
+              <FileText className="w-4 h-4" />
+            )}
+            <span>{isPdfLoading ? 'Generating...' : 'PDF Report'}</span>
           </DropdownMenuItem>
           <DropdownMenuItem
             onClick={handleCsvDownload}

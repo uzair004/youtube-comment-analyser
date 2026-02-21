@@ -21,10 +21,10 @@ const VideoHero: React.FC<VideoHeroProps> = ({ video }) => {
     : '0';
 
   return (
-    <section className="relative rounded-2xl overflow-hidden mt-6">
+    <section className="relative rounded-2xl mt-6">
       {/* Tinted background using dominant emotion color */}
       <div
-        className="absolute inset-0"
+        className="absolute inset-0 rounded-2xl"
         style={{
           background: `linear-gradient(135deg, color-mix(in srgb, ${dominantColor} 15%, var(--background)) 0%, var(--background) 100%)`,
         }}
@@ -34,7 +34,7 @@ const VideoHero: React.FC<VideoHeroProps> = ({ video }) => {
         {/* Left: Video thumbnail */}
         <div className="relative aspect-video rounded-xl overflow-hidden shadow-2xl">
           <img
-            src={video.thumbnailUrlHigh}
+            src={video.thumbnailUrl}
             alt={video.title}
             className="w-full h-full object-cover"
           />
