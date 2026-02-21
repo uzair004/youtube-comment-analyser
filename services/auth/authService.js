@@ -11,6 +11,10 @@ const {
   generateRefreshToken,
   verifyToken,
 } = require('../../api/middleware/auth')
+const {
+  generateVerificationToken,
+  sendVerificationEmail,
+} = require('./emailService')
 
 const BCRYPT_ROUNDS = 12
 
@@ -46,6 +50,14 @@ async function register({ email, password, name }) {
     },
   })
 
+  // Send verification email (non-blocking, don't fail registration if email fails)
+  try {
+    const verificationToken = generateVerificationToken(user.id)
+    await sendVerificationEmail(user.email, verificationToken)
+  } catch (err) {
+    console.error('Failed to send verification email:', err.message)
+  }
+
   // Generate tokens
   const accessToken = generateAccessToken(user)
   const refreshToken = generateRefreshToken(user)
@@ -80,6 +92,11 @@ async function login({ email, password }) {
   const validPassword = await bcrypt.compare(password, user.passwordHash)
   if (!validPassword) {
     throw new AuthError('INVALID_CREDENTIALS', 'Invalid email or password')
+  }
+
+  // Enforce email verification
+  if (!user.emailVerified) {
+    throw new AuthError('EMAIL_NOT_VERIFIED', 'Please verify your email before logging in. Check your inbox.')
   }
 
   // Update last login
@@ -137,6 +154,46 @@ async function refreshTokens(refreshToken) {
     accessToken: newAccessToken,
     refreshToken: newRefreshToken,
   }
+}
+
+// ============ Email Verification ============
+
+/**
+ * Verify a user's email using a verification token
+ * @param {string} token - JWT verification token
+ * @returns {Object} Sanitized user object
+ */
+async function verifyEmail(token) {
+  const payload = verifyToken(token)
+
+  if (!payload) {
+    throw new AuthError('INVALID_TOKEN', 'Invalid or expired verification token')
+  }
+
+  if (payload.purpose !== 'email-verification') {
+    throw new AuthError('INVALID_TOKEN', 'Invalid token purpose')
+  }
+
+  const user = await prisma.user.findUnique({
+    where: { id: payload.userId },
+  })
+
+  if (!user) {
+    throw new AuthError('USER_NOT_FOUND', 'User not found')
+  }
+
+  if (user.emailVerified) {
+    // Already verified, return gracefully
+    return sanitizeUser(user)
+  }
+
+  // Mark email as verified
+  const updatedUser = await prisma.user.update({
+    where: { id: user.id },
+    data: { emailVerified: true },
+  })
+
+  return sanitizeUser(updatedUser)
 }
 
 // ============ Password Management ============
@@ -256,6 +313,7 @@ module.exports = {
   register,
   login,
   refreshTokens,
+  verifyEmail,
   changePassword,
   getProfile,
   updateProfile,

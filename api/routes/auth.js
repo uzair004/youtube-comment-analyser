@@ -11,6 +11,8 @@ const response = require('../utils/response')
 const { validate, z } = require('../middleware/validate')
 const { requireAuth } = require('../middleware/auth')
 const authService = require('../../services/auth/authService')
+const { prisma } = require('../../db')
+const { generateVerificationToken, sendVerificationEmail } = require('../../services/auth/emailService')
 
 // ============ Validation Schemas ============
 
@@ -39,6 +41,18 @@ const changePasswordSchema = z.object({
   body: z.object({
     currentPassword: z.string().min(1, 'Current password is required'),
     newPassword: z.string().min(8, 'New password must be at least 8 characters'),
+  }),
+})
+
+const verifyEmailSchema = z.object({
+  body: z.object({
+    token: z.string().min(1, 'Verification token is required'),
+  }),
+})
+
+const resendVerificationSchema = z.object({
+  body: z.object({
+    email: z.string().email('Invalid email address'),
   }),
 })
 
@@ -167,6 +181,54 @@ router.post(
   }
 )
 
+/**
+ * POST /api/v1/auth/verify-email
+ * Verify user's email address using verification token
+ */
+router.post('/verify-email', validate(verifyEmailSchema), async (req, res) => {
+  try {
+    const { token } = req.body
+    const user = await authService.verifyEmail(token)
+
+    response.success(res, {
+      message: 'Email verified successfully',
+      user,
+    })
+  } catch (err) {
+    handleAuthError(res, err)
+  }
+})
+
+/**
+ * POST /api/v1/auth/resend-verification
+ * Resend verification email
+ */
+router.post('/resend-verification', validate(resendVerificationSchema), async (req, res) => {
+  try {
+    const { email } = req.body
+    const user = await prisma.user.findUnique({
+      where: { email: email.toLowerCase() },
+    })
+
+    // If user exists and is not verified, send a new verification email
+    if (user && !user.emailVerified) {
+      const token = generateVerificationToken(user.id)
+      await sendVerificationEmail(user.email, token)
+    }
+
+    // Always return success to avoid revealing whether email exists
+    response.success(res, {
+      message: 'If your email is registered and unverified, a verification email has been sent.',
+    })
+  } catch (err) {
+    // Don't reveal internal errors for this endpoint
+    console.error('Resend verification error:', err)
+    response.success(res, {
+      message: 'If your email is registered and unverified, a verification email has been sent.',
+    })
+  }
+})
+
 // ============ Helpers ============
 
 /**
@@ -209,6 +271,8 @@ function handleAuthError(res, err) {
       case 'INVALID_TOKEN':
       case 'INVALID_PASSWORD':
         return response.unauthorized(res, err.message)
+      case 'EMAIL_NOT_VERIFIED':
+        return response.error(res, 'EMAIL_NOT_VERIFIED', err.message, 403)
       case 'ACCOUNT_DISABLED':
         return response.forbidden(res, err.message)
       case 'USER_NOT_FOUND':
