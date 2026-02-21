@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { ArrowLeft, Copy, Check } from 'lucide-react';
 import BlogCard, { BlogCategory } from '@/components/blog/BlogCard';
 import type { BlogPost, RelatedPost } from './page';
 
@@ -12,11 +13,11 @@ interface BlogPostClientProps {
 }
 
 // Category colors and labels
-const categoryConfig: Record<BlogCategory, { label: string; color: string; bgColor: string }> = {
-  drama: { label: 'Drama', color: '#F44336', bgColor: '#F4433620' },
-  funny: { label: 'Funny', color: '#FFEB3B', bgColor: '#FFEB3B30' },
-  insights: { label: 'Insights', color: '#8B5CF6', bgColor: '#8B5CF620' },
-  trends: { label: 'Trends', color: '#00BCD4', bgColor: '#00BCD420' },
+const categoryConfig: Record<BlogCategory, { label: string; color: string }> = {
+  drama: { label: 'Drama', color: '#F44336' },
+  funny: { label: 'Funny', color: '#FFEB3B' },
+  insights: { label: 'Insights', color: '#8B5CF6' },
+  trends: { label: 'Trends', color: '#00BCD4' },
 };
 
 // Format date for display
@@ -37,9 +38,9 @@ function CategoryBadge({ category }: { category: BlogCategory }) {
     <span
       className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium border"
       style={{
-        backgroundColor: config.bgColor,
+        backgroundColor: `color-mix(in srgb, ${config.color} 15%, transparent)`,
         color: config.color,
-        borderColor: `${config.color}40`,
+        borderColor: `color-mix(in srgb, ${config.color} 25%, transparent)`,
       }}
     >
       {config.label}
@@ -104,23 +105,9 @@ function ShareButtons({ title, url }: { title: string; url: string }) {
         aria-label="Copy link"
       >
         {copied ? (
-          <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M5 13l4 4L19 7"
-            />
-          </svg>
+          <Check className="w-5 h-5" />
         ) : (
-          <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"
-            />
-          </svg>
+          <Copy className="w-5 h-5" />
         )}
       </button>
     </div>
@@ -192,7 +179,7 @@ function renderMarkdown(content: string): string {
         !trimmed.startsWith('<blockquote') &&
         !trimmed.startsWith('<pre')
       ) {
-        return `<p class="text-muted-foreground leading-relaxed my-4">${trimmed}</p>`;
+        return `<p class="text-muted-foreground leading-7 my-4">${trimmed}</p>`;
       }
       return trimmed;
     })
@@ -237,7 +224,7 @@ export default function BlogPostClient({ post, relatedPosts }: BlogPostClientPro
   return (
     <article className="bg-background">
       {/* Hero Section */}
-      <div className="relative bg-gray-900">
+      <div className="relative bg-card">
         {/* Featured Image */}
         <div className="relative h-[300px] sm:h-[400px] md:h-[500px] w-full">
           <Image
@@ -248,17 +235,17 @@ export default function BlogPostClient({ post, relatedPosts }: BlogPostClientPro
             priority
             sizes="100vw"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-gray-900 via-gray-900/50 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-t from-background via-background/50 to-transparent" />
         </div>
 
         {/* Title Overlay */}
         <div className="absolute bottom-0 left-0 right-0 p-6 md:p-12">
           <div className="mx-auto max-w-4xl">
             <CategoryBadge category={post.category} />
-            <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold text-white mt-4 leading-tight">
+            <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold text-foreground mt-4 leading-tight">
               {post.title}
             </h1>
-            <div className="flex flex-wrap items-center gap-4 mt-6 text-gray-300">
+            <div className="flex flex-wrap items-center gap-4 mt-6 text-muted-foreground">
               {post.author && (
                 <div className="flex items-center gap-2">
                   {post.author.avatar ? (
@@ -277,9 +264,9 @@ export default function BlogPostClient({ post, relatedPosts }: BlogPostClientPro
                   <span className="font-medium">{post.author.name}</span>
                 </div>
               )}
-              <span className="text-gray-400">-</span>
+              <span className="text-muted-foreground">-</span>
               <time dateTime={post.publishedAt}>{formatDate(post.publishedAt)}</time>
-              <span className="text-gray-400">-</span>
+              <span className="text-muted-foreground">-</span>
               <span>{post.readTime} min read</span>
             </div>
           </div>
@@ -338,14 +325,7 @@ export default function BlogPostClient({ post, relatedPosts }: BlogPostClientPro
             href="/blog"
             className="inline-flex items-center gap-2 text-purple-400 hover:text-purple-300 font-medium transition-colors"
           >
-            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M10 19l-7-7m0 0l7-7m-7 7h18"
-              />
-            </svg>
+            <ArrowLeft className="w-5 h-5" />
             Back to Blog
           </Link>
         </div>
