@@ -1,5 +1,4 @@
 export { default as EmailCapture } from './EmailCapture'
 export { default as Container } from './Container'
-export { AppSidebar } from './AppSidebar'
-export { TopBar } from './TopBar'
-export { NavUser } from './NavUser'
+export { TopNavbar } from './TopNavbar'
+export { NavUser, MobileNavUser } from './NavUser'
