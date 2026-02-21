@@ -5,6 +5,7 @@
  */
 
 const { prisma } = require('../../db')
+const { creditLogger } = require('../../api/lib/logger')
 
 // ============ Credit Costs ============
 
@@ -192,6 +193,17 @@ async function deductCredits(userId, amount, options = {}) {
     metadata,
   })
 
+  creditLogger.info({
+    event: 'credit_deduction',
+    userId,
+    amount,
+    oldBalance: totalAvailable,
+    newBalance: newTotal,
+    reason: description || 'unknown',
+    videoUrl: metadata?.videoUrl || null,
+    requestId: metadata?.requestId || null,
+  }, 'Credit deduction completed')
+
   return {
     success: true,
     newBalance: newTotal,
@@ -210,6 +222,10 @@ async function addCredits(userId, amount, options = {}) {
   const { type = 'credit', description, reference, metadata } = options
 
   const balance = await getOrCreateBalance(userId)
+
+  // Calculate old total before addition
+  const oldAvailableFree = balance.freeCredits - balance.freeUsed
+  const oldTotal = oldAvailableFree + balance.balance
 
   // Update balance
   const newBalance = await prisma.creditBalance.update({
@@ -232,6 +248,17 @@ async function addCredits(userId, amount, options = {}) {
     reference,
     metadata,
   })
+
+  creditLogger.info({
+    event: 'credit_addition',
+    userId,
+    amount,
+    oldBalance: oldTotal,
+    newBalance: newTotal,
+    type: type || 'unknown',
+    reason: description || 'unknown',
+    reference: reference || null,
+  }, 'Credits added')
 
   return {
     success: true,
