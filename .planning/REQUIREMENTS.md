@@ -49,9 +49,9 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Compare Page
 
-- [ ] **CMP-01**: Redesigned comparison page with side-by-side video emotion breakdowns
-- [ ] **CMP-02**: Synced chart scales across compared videos for meaningful comparison
-- [ ] **CMP-03**: Responsive compare layout (tabs/swipe on mobile instead of side-by-side)
+- [x] **CMP-01**: Redesigned comparison page with side-by-side video emotion breakdowns
+- [x] **CMP-02**: Synced chart scales across compared videos for meaningful comparison
+- [x] **CMP-03**: Responsive compare layout (tabs/swipe on mobile instead of side-by-side)
 
 ### Blog Section
 
@@ -167,9 +167,9 @@ Which phases cover which requirements. Updated during roadmap creation.
 | EXP-02 | Phase 5 | Complete |
 | EXP-03 | Phase 5 | Complete |
 | EXP-04 | Phase 5 | Complete |
-| CMP-01 | Phase 5 | Pending |
-| CMP-02 | Phase 5 | Pending |
-| CMP-03 | Phase 5 | Pending |
+| CMP-01 | Phase 5 | Complete |
+| CMP-02 | Phase 5 | Complete |
+| CMP-03 | Phase 5 | Complete |
 | BLOG-01 | Phase 5 | Pending |
 | BLOG-02 | Phase 5 | Pending |
 | BLOG-03 | Phase 5 | Pending |
