@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import './globals.css'
+import { AuthProvider } from '@/hooks/useAuth'
 import { TopNavbar } from '@/components/layout/TopNavbar'
 import { Toaster } from '@/components/ui/sonner'
 
@@ -25,11 +26,13 @@ export default function RootLayout({
         <meta name="color-scheme" content="dark" />
       </head>
       <body className="antialiased min-h-screen bg-background text-foreground">
-        <TopNavbar />
-        <main className="flex-1">
-          {children}
-        </main>
-        <Toaster position="top-right" richColors />
+        <AuthProvider>
+          <TopNavbar />
+          <main className="flex-1">
+            {children}
+          </main>
+          <Toaster position="top-right" richColors />
+        </AuthProvider>
       </body>
     </html>
   )

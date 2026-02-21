@@ -14,6 +14,7 @@ import {
   BookOpen,
   User,
   LogOut,
+  LogIn,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import {
@@ -29,6 +30,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet"
+import { useAuth, type User as AuthUser } from "@/hooks/useAuth"
 
 function isRouteActive(pathname: string, url: string): boolean {
   if (url === "/") return pathname === "/"
@@ -50,6 +52,7 @@ const exploreItems = [
 export function TopNavbar() {
   const pathname = usePathname()
   const [mobileOpen, setMobileOpen] = useState(false)
+  const { user, isAuthenticated, logout } = useAuth()
 
   if (pathname.startsWith('/auth')) return null
 
@@ -143,7 +146,7 @@ export function TopNavbar() {
 
         {/* Desktop Avatar */}
         <div className="hidden md:flex items-center">
-          <NavUserDesktop />
+          <NavUserDesktop user={user} isAuthenticated={isAuthenticated} onLogout={logout} />
         </div>
 
         {/* Mobile Hamburger */}
@@ -217,28 +220,45 @@ export function TopNavbar() {
                   Account
                 </p>
                 <div className="space-y-1">
-                  <Link
-                    href="/profile"
-                    onClick={() => setMobileOpen(false)}
-                    className="flex items-center gap-3 rounded-md px-3 py-2 text-sm text-muted-foreground hover:bg-accent hover:text-accent-foreground transition-colors"
-                  >
-                    <User className="size-4" />
-                    Profile
-                  </Link>
-                  <Link
-                    href="/api-keys"
-                    onClick={() => setMobileOpen(false)}
-                    className="flex items-center gap-3 rounded-md px-3 py-2 text-sm text-muted-foreground hover:bg-accent hover:text-accent-foreground transition-colors"
-                  >
-                    <KeyRound className="size-4" />
-                    API Keys
-                  </Link>
-                  <button
-                    className="flex w-full items-center gap-3 rounded-md px-3 py-2 text-sm text-muted-foreground hover:bg-accent hover:text-accent-foreground transition-colors"
-                  >
-                    <LogOut className="size-4" />
-                    Sign Out
-                  </button>
+                  {isAuthenticated ? (
+                    <>
+                      <Link
+                        href="/profile"
+                        onClick={() => setMobileOpen(false)}
+                        className="flex items-center gap-3 rounded-md px-3 py-2 text-sm text-muted-foreground hover:bg-accent hover:text-accent-foreground transition-colors"
+                      >
+                        <User className="size-4" />
+                        Profile
+                      </Link>
+                      <Link
+                        href="/api-keys"
+                        onClick={() => setMobileOpen(false)}
+                        className="flex items-center gap-3 rounded-md px-3 py-2 text-sm text-muted-foreground hover:bg-accent hover:text-accent-foreground transition-colors"
+                      >
+                        <KeyRound className="size-4" />
+                        API Keys
+                      </Link>
+                      <button
+                        onClick={() => {
+                          setMobileOpen(false)
+                          logout()
+                        }}
+                        className="flex w-full items-center gap-3 rounded-md px-3 py-2 text-sm text-muted-foreground hover:bg-accent hover:text-accent-foreground transition-colors"
+                      >
+                        <LogOut className="size-4" />
+                        Sign Out
+                      </button>
+                    </>
+                  ) : (
+                    <Link
+                      href="/auth"
+                      onClick={() => setMobileOpen(false)}
+                      className="flex items-center gap-3 rounded-md px-3 py-2 text-sm text-muted-foreground hover:bg-accent hover:text-accent-foreground transition-colors"
+                    >
+                      <LogIn className="size-4" />
+                      Sign In
+                    </Link>
+                  )}
                 </div>
               </div>
             </div>
@@ -249,7 +269,24 @@ export function TopNavbar() {
   )
 }
 
-function NavUserDesktop() {
+interface NavUserDesktopProps {
+  user: AuthUser | null
+  isAuthenticated: boolean
+  onLogout: () => Promise<void>
+}
+
+function NavUserDesktop({ user, isAuthenticated, onLogout }: NavUserDesktopProps) {
+  if (!isAuthenticated) {
+    return (
+      <Button variant="ghost" size="sm" asChild>
+        <Link href="/auth" className="gap-2">
+          <LogIn className="size-4" />
+          Sign In
+        </Link>
+      </Button>
+    )
+  }
+
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -265,8 +302,8 @@ function NavUserDesktop() {
             <User className="size-4" />
           </span>
           <div className="grid flex-1 text-left text-sm leading-tight">
-            <span className="truncate font-semibold">My Account</span>
-            <span className="truncate text-xs text-muted-foreground">Guest</span>
+            <span className="truncate font-semibold">{user?.name || "My Account"}</span>
+            <span className="truncate text-xs text-muted-foreground">{user?.email || user?.role}</span>
           </div>
         </div>
         <DropdownMenuItem asChild>
@@ -281,7 +318,7 @@ function NavUserDesktop() {
             API Keys
           </Link>
         </DropdownMenuItem>
-        <DropdownMenuItem className="cursor-pointer">
+        <DropdownMenuItem className="cursor-pointer" onClick={onLogout}>
           <LogOut className="mr-2 size-4" />
           Sign Out
         </DropdownMenuItem>
