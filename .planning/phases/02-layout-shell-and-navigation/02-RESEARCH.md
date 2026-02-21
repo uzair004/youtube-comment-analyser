@@ -15,49 +15,51 @@ The primary technical decision is whether to use shadcn/ui's built-in Sidebar co
 **Primary recommendation:** Initialize shadcn/ui, install the Sidebar + Sheet components, build the AppShell in root layout.tsx with SidebarProvider + SidebarInset, then migrate all pages to remove their individual Header/Footer imports.
 
 <phase_requirements>
+
 ## Phase Requirements
 
-| ID | Description | Research Support |
-|----|-------------|-----------------|
-| NAV-01 | Persistent sidebar navigation visible on all pages with brand logo, nav links, and collapse toggle | shadcn/ui Sidebar component placed in root layout.tsx persists across all App Router navigations. SidebarHeader for brand, SidebarMenu for nav links, SidebarTrigger for collapse toggle. |
-| NAV-02 | Sidebar collapses to icon-only mode on user toggle, persists preference across navigations | shadcn/ui Sidebar `collapsible="icon"` mode. State persisted via `sidebar_state` cookie (built into SidebarProvider). Cookie read in server layout via `cookies()` and passed as `defaultOpen`. |
-| NAV-03 | Mobile drawer overlay replaces sidebar on viewports under 768px | shadcn/ui Sidebar automatically renders as Sheet (drawer overlay) on mobile. `useSidebar().isMobile` detects viewport. `openMobile`/`setOpenMobile` control drawer state. No content shifting. |
-| NAV-04 | Top bar with search input accessible from any page | Custom TopBar component in root layout, alongside Sidebar inside SidebarInset. Contains search form with `extractVideoId()` logic (already exists in page.tsx, needs extraction to shared utility). |
-| NAV-05 | User avatar and account menu in top bar (links to profile, API keys, logout) | DropdownMenu (shadcn/ui) in TopBar. Avatar placeholder initially (no auth system exists yet). Links to future auth routes (/profile, /api-keys). Logout is a placeholder action. |
-| NAV-06 | Active route highlighted in sidebar navigation | `usePathname()` from `next/navigation` compared against nav link hrefs. `data-active` attribute or `isActive` prop on SidebarMenuButton applies active styling. |
-| ANIM-03 | Smooth sidebar collapse/expand animation | shadcn/ui Sidebar has built-in CSS transitions for collapse/expand. For enhanced smoothness, the `transition-[width,padding]` CSS properties handle the width change. Optional: Motion `layout` animation for content reflow. |
+| ID      | Description                                                                                        | Research Support                                                                                                                                                                                                              |
+| ------- | -------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| NAV-01  | Persistent sidebar navigation visible on all pages with brand logo, nav links, and collapse toggle | shadcn/ui Sidebar component placed in root layout.tsx persists across all App Router navigations. SidebarHeader for brand, SidebarMenu for nav links, SidebarTrigger for collapse toggle.                                     |
+| NAV-02  | Sidebar collapses to icon-only mode on user toggle, persists preference across navigations         | shadcn/ui Sidebar `collapsible="icon"` mode. State persisted via `sidebar_state` cookie (built into SidebarProvider). Cookie read in server layout via `cookies()` and passed as `defaultOpen`.                               |
+| NAV-03  | Mobile drawer overlay replaces sidebar on viewports under 768px                                    | shadcn/ui Sidebar automatically renders as Sheet (drawer overlay) on mobile. `useSidebar().isMobile` detects viewport. `openMobile`/`setOpenMobile` control drawer state. No content shifting.                                |
+| NAV-04  | Top bar with search input accessible from any page                                                 | Custom TopBar component in root layout, alongside Sidebar inside SidebarInset. Contains search form with `extractVideoId()` logic (already exists in page.tsx, needs extraction to shared utility).                           |
+| NAV-05  | User avatar and account menu in top bar (links to profile, API keys, logout)                       | DropdownMenu (shadcn/ui) in TopBar. Avatar placeholder initially (no auth system exists yet). Links to future auth routes (/profile, /api-keys). Logout is a placeholder action.                                              |
+| NAV-06  | Active route highlighted in sidebar navigation                                                     | `usePathname()` from `next/navigation` compared against nav link hrefs. `data-active` attribute or `isActive` prop on SidebarMenuButton applies active styling.                                                               |
+| ANIM-03 | Smooth sidebar collapse/expand animation                                                           | shadcn/ui Sidebar has built-in CSS transitions for collapse/expand. For enhanced smoothness, the `transition-[width,padding]` CSS properties handle the width change. Optional: Motion `layout` animation for content reflow. |
+
 </phase_requirements>
 
 ## Standard Stack
 
 ### Core
 
-| Library | Version | Purpose | Why Standard |
-|---------|---------|---------|--------------|
-| shadcn/ui (Sidebar) | latest CLI | Persistent collapsible sidebar with mobile drawer | Official sidebar primitive with Radix accessibility, Sheet mobile integration, cookie persistence, keyboard shortcut. Eliminates 500+ lines of custom sidebar code. |
-| shadcn/ui (Sheet) | latest CLI | Mobile drawer overlay | Radix Dialog-based overlay used internally by Sidebar for mobile viewport. Slides from left edge, no content shift. |
-| shadcn/ui (DropdownMenu) | latest CLI | User avatar menu in top bar | Accessible dropdown with keyboard navigation, focus trapping, and Radix primitives. |
-| shadcn/ui (Tooltip) | latest CLI | Icon-only sidebar labels when collapsed | Shows nav link labels on hover when sidebar is in icon-only mode. |
-| lucide-react | 0.575.x | Navigation and action icons | shadcn/ui's default icon set. Tree-shakable. Nav icons: Home, Compass, GitCompare, BookOpen, Search, User, Settings, LogOut, PanelLeftClose, ChevronLeft. |
+| Library                  | Version    | Purpose                                           | Why Standard                                                                                                                                                        |
+| ------------------------ | ---------- | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| shadcn/ui (Sidebar)      | latest CLI | Persistent collapsible sidebar with mobile drawer | Official sidebar primitive with Radix accessibility, Sheet mobile integration, cookie persistence, keyboard shortcut. Eliminates 500+ lines of custom sidebar code. |
+| shadcn/ui (Sheet)        | latest CLI | Mobile drawer overlay                             | Radix Dialog-based overlay used internally by Sidebar for mobile viewport. Slides from left edge, no content shift.                                                 |
+| shadcn/ui (DropdownMenu) | latest CLI | User avatar menu in top bar                       | Accessible dropdown with keyboard navigation, focus trapping, and Radix primitives.                                                                                 |
+| shadcn/ui (Tooltip)      | latest CLI | Icon-only sidebar labels when collapsed           | Shows nav link labels on hover when sidebar is in icon-only mode.                                                                                                   |
+| lucide-react             | 0.575.x    | Navigation and action icons                       | shadcn/ui's default icon set. Tree-shakable. Nav icons: Home, Compass, GitCompare, BookOpen, Search, User, Settings, LogOut, PanelLeftClose, ChevronLeft.           |
 
 ### Supporting
 
-| Library | Version | Purpose | When to Use |
-|---------|---------|---------|-------------|
-| class-variance-authority (cva) | 0.7.x | Component variant definitions | Installed by shadcn init. Used for Button, Badge variant styling. |
-| tailwind-merge | 3.5.x | Tailwind class deduplication | Installed by shadcn init. Powers the `cn()` utility in lib/utils.ts. |
-| clsx | 2.1.x | Conditional className composition | Installed by shadcn init. Used alongside tailwind-merge. |
-| tw-animate-css | 1.4.x | Tailwind v4 animation utilities | Installed by shadcn init. Provides animate-in, slide-in-from-left, etc. for Sheet/Sidebar transitions. |
+| Library                        | Version | Purpose                           | When to Use                                                                                            |
+| ------------------------------ | ------- | --------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| class-variance-authority (cva) | 0.7.x   | Component variant definitions     | Installed by shadcn init. Used for Button, Badge variant styling.                                      |
+| tailwind-merge                 | 3.5.x   | Tailwind class deduplication      | Installed by shadcn init. Powers the `cn()` utility in lib/utils.ts.                                   |
+| clsx                           | 2.1.x   | Conditional className composition | Installed by shadcn init. Used alongside tailwind-merge.                                               |
+| tw-animate-css                 | 1.4.x   | Tailwind v4 animation utilities   | Installed by shadcn init. Provides animate-in, slide-in-from-left, etc. for Sheet/Sidebar transitions. |
 
 ### Alternatives Considered
 
-| Instead of | Could Use | Tradeoff |
-|------------|-----------|----------|
-| shadcn/ui Sidebar | Custom div + Zustand | Full control but 500+ lines of accessibility code (focus trapping, aria-expanded, keyboard nav). No cookie persistence built-in. Not worth the effort for a standard sidebar. |
-| shadcn/ui Sidebar | Headless UI | Fewer primitives than Radix, no sidebar block, no Sheet integration. Would require building the sidebar shell from Dialog/Popover primitives. |
-| shadcn/ui Sheet (mobile) | Custom CSS off-canvas drawer | Misses focus trapping, scroll lock, backdrop click-to-close, and aria-hidden on content behind drawer. Accessibility is hard to get right. |
-| Cookie persistence | localStorage + Zustand | Works but causes hydration mismatch (server renders default state, client reads localStorage). Cookie approach lets server render correct state immediately. |
-| lucide-react | Heroicons | Visual inconsistency with shadcn/ui defaults. Would need to override icon references in all shadcn components. |
+| Instead of               | Could Use                    | Tradeoff                                                                                                                                                                      |
+| ------------------------ | ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| shadcn/ui Sidebar        | Custom div + Zustand         | Full control but 500+ lines of accessibility code (focus trapping, aria-expanded, keyboard nav). No cookie persistence built-in. Not worth the effort for a standard sidebar. |
+| shadcn/ui Sidebar        | Headless UI                  | Fewer primitives than Radix, no sidebar block, no Sheet integration. Would require building the sidebar shell from Dialog/Popover primitives.                                 |
+| shadcn/ui Sheet (mobile) | Custom CSS off-canvas drawer | Misses focus trapping, scroll lock, backdrop click-to-close, and aria-hidden on content behind drawer. Accessibility is hard to get right.                                    |
+| Cookie persistence       | localStorage + Zustand       | Works but causes hydration mismatch (server renders default state, client reads localStorage). Cookie approach lets server render correct state immediately.                  |
+| lucide-react             | Heroicons                    | Visual inconsistency with shadcn/ui defaults. Would need to override icon references in all shadcn components.                                                                |
 
 **Installation:**
 
@@ -108,6 +110,7 @@ frontend/src/
 **When to use:** Always -- this is the foundational layout pattern.
 
 **Example:**
+
 ```typescript
 // app/layout.tsx
 // Source: https://ui.shadcn.com/docs/components/radix/sidebar
@@ -146,6 +149,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
 **When to use:** This is the main sidebar component -- contains brand, nav links, and user menu.
 
 **Example:**
+
 ```typescript
 // components/layout/AppSidebar.tsx
 // Source: https://ui.shadcn.com/docs/components/radix/sidebar
@@ -222,6 +226,7 @@ export function AppSidebar() {
 **When to use:** Always visible at the top of the content area.
 
 **Example:**
+
 ```typescript
 // components/layout/TopBar.tsx
 "use client"
@@ -278,14 +283,14 @@ export function TopBar() {
 
 ## Don't Hand-Roll
 
-| Problem | Don't Build | Use Instead | Why |
-|---------|-------------|-------------|-----|
-| Collapsible sidebar with icon-only mode | Custom width animation + state toggle | shadcn/ui Sidebar `collapsible="icon"` | Handles width transition, text hiding, tooltip labels, and keyboard shortcut. 200+ lines of edge cases. |
-| Mobile drawer overlay | Custom off-canvas CSS + backdrop + scroll lock | shadcn/ui Sidebar (auto-switches to Sheet on mobile) | Focus trapping, aria-hidden, scroll lock, backdrop click-to-close, and swipe-to-close all built in via Radix Dialog. |
-| Accessible dropdown menu | Custom div with onClick toggle | shadcn/ui DropdownMenu | Keyboard navigation (arrow keys, Enter, Escape), focus management, ARIA roles, typeahead search, sub-menus. |
-| Sidebar state persistence | localStorage + useEffect + hydration workaround | shadcn/ui SidebarProvider cookie | Cookie is readable on the server, so `defaultOpen` renders correct state in SSR. localStorage requires client-only read and causes flash. |
-| Active route highlighting | Manual string matching in each nav link | `usePathname()` + `isActive` prop on SidebarMenuButton | shadcn/ui applies `data-active` attribute that styles automatically via Tailwind `data-[active=true]:` selector. |
-| cn() utility for className merging | Manual template literal concatenation | shadcn/ui `lib/utils.ts` (tailwind-merge + clsx) | Deduplicates conflicting Tailwind classes (e.g., `bg-red-500` + `bg-blue-500` = only `bg-blue-500`). |
+| Problem                                 | Don't Build                                     | Use Instead                                            | Why                                                                                                                                       |
+| --------------------------------------- | ----------------------------------------------- | ------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| Collapsible sidebar with icon-only mode | Custom width animation + state toggle           | shadcn/ui Sidebar `collapsible="icon"`                 | Handles width transition, text hiding, tooltip labels, and keyboard shortcut. 200+ lines of edge cases.                                   |
+| Mobile drawer overlay                   | Custom off-canvas CSS + backdrop + scroll lock  | shadcn/ui Sidebar (auto-switches to Sheet on mobile)   | Focus trapping, aria-hidden, scroll lock, backdrop click-to-close, and swipe-to-close all built in via Radix Dialog.                      |
+| Accessible dropdown menu                | Custom div with onClick toggle                  | shadcn/ui DropdownMenu                                 | Keyboard navigation (arrow keys, Enter, Escape), focus management, ARIA roles, typeahead search, sub-menus.                               |
+| Sidebar state persistence               | localStorage + useEffect + hydration workaround | shadcn/ui SidebarProvider cookie                       | Cookie is readable on the server, so `defaultOpen` renders correct state in SSR. localStorage requires client-only read and causes flash. |
+| Active route highlighting               | Manual string matching in each nav link         | `usePathname()` + `isActive` prop on SidebarMenuButton | shadcn/ui applies `data-active` attribute that styles automatically via Tailwind `data-[active=true]:` selector.                          |
+| cn() utility for className merging      | Manual template literal concatenation           | shadcn/ui `lib/utils.ts` (tailwind-merge + clsx)       | Deduplicates conflicting Tailwind classes (e.g., `bg-red-500` + `bg-blue-500` = only `bg-blue-500`).                                      |
 
 **Key insight:** The shadcn/ui Sidebar component is purpose-built for exactly this use case (dashboard with collapsible sidebar + mobile drawer). Building it from scratch replicates ~800 lines of tested, accessible code with zero upside.
 
@@ -312,6 +317,7 @@ export function TopBar() {
 **Why it happens:** Pages use `max-w-7xl` Container with `px-4 sm:px-6 lg:px-8` padding, calculated against full viewport. With sidebar, the content area is `viewport - 256px` on desktop and `viewport - 64px` when collapsed.
 
 **How to avoid:**
+
 1. shadcn/ui SidebarInset automatically handles content width -- it uses `flex-1` to fill remaining space. Pages inside SidebarInset should NOT add their own `max-w-7xl` constraints that assume full viewport.
 2. The existing `Container` component with `max-w-7xl` can remain but will need testing at the new effective widths.
 3. After adding the sidebar, visually test every existing page at desktop, tablet, and mobile to verify no overflow.
@@ -325,6 +331,7 @@ export function TopBar() {
 **Why it happens:** The migration must touch every page file that imports Header or Footer. Missing one creates an inconsistency.
 
 **How to avoid:**
+
 1. Map all files that import Header/Footer before starting removal. Current files:
    - `app/page.tsx` (Header + Footer)
    - `app/explore/page.tsx` (Header + Footer)
@@ -344,6 +351,7 @@ export function TopBar() {
 **Why it happens:** Next.js App Router nests layouts -- blog/layout.tsx renders INSIDE layout.tsx. The root layout now provides the navigation shell, so the blog layout must be simplified.
 
 **How to avoid:**
+
 1. Strip the blog layout to only its metadata export and a pass-through `{children}` (similar to how explore/layout.tsx already works).
 2. Remove Header and Footer from blog/layout.tsx.
 3. Keep the metadata (title template, description, OpenGraph) -- only the visual wrapper changes.
@@ -357,10 +365,13 @@ export function TopBar() {
 **Why it happens:** shadcn/ui assumes its default dark theme colors. The project has a custom dark palette from Phase 1 that differs from shadcn defaults.
 
 **How to avoid:**
+
 1. After installing the Sidebar component, update the sidebar CSS variables in globals.css to use the project's existing semantic tokens:
    ```css
    :root {
-     --sidebar-background: var(--background);  /* or --card for slightly lighter */
+     --sidebar-background: var(
+       --background
+     ); /* or --card for slightly lighter */
      --sidebar-foreground: var(--foreground);
      --sidebar-primary: var(--primary);
      --sidebar-primary-foreground: var(--primary-foreground);
@@ -381,6 +392,7 @@ export function TopBar() {
 **Why it happens:** The function was written for the home page hero search and was never extracted.
 
 **How to avoid:**
+
 1. Extract `extractVideoId()` from `app/page.tsx` to a shared utility file (e.g., `lib/url.ts`).
 2. Update `app/page.tsx` to import from the new location.
 3. Use the same utility in the TopBar search form.
@@ -465,26 +477,27 @@ export function extractVideoId(url: string): string | null {
   const patterns = [
     /(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([a-zA-Z0-9_-]{11})/,
     /^([a-zA-Z0-9_-]{11})$/,
-  ];
+  ]
   for (const pattern of patterns) {
-    const match = url.match(pattern);
-    if (match) return match[1];
+    const match = url.match(pattern)
+    if (match) return match[1]
   }
-  return null;
+  return null
 }
 ```
 
 ## State of the Art
 
-| Old Approach | Current Approach | When Changed | Impact |
-|--------------|------------------|--------------|--------|
-| Custom sidebar with `useEffect` + `window.matchMedia` for mobile detection | shadcn/ui Sidebar with built-in `useIsMobile()` hook | shadcn Sidebar released 2024-2025 | No custom responsive detection needed |
-| localStorage for sidebar state | Cookie-based persistence via SidebarProvider | shadcn Sidebar built-in | Server-side rendering of correct state (no flash) |
-| Zustand for sidebar open/close state | SidebarProvider React context with `useSidebar()` hook | shadcn Sidebar pattern | One less dependency; state managed by the component that owns it |
-| Framer Motion `import { motion } from "framer-motion"` | Motion `import { motion } from "motion/react"` | Rebrand in 2024-2025 | Same library, new import path. motion/react is the correct import for React. |
-| Tailwind v3 `dark:` prefix toggle | Tailwind v4 `@theme` with unconditional dark values | Tailwind CSS v4 | No dark: prefix needed. Already implemented in Phase 1. |
+| Old Approach                                                               | Current Approach                                       | When Changed                      | Impact                                                                       |
+| -------------------------------------------------------------------------- | ------------------------------------------------------ | --------------------------------- | ---------------------------------------------------------------------------- |
+| Custom sidebar with `useEffect` + `window.matchMedia` for mobile detection | shadcn/ui Sidebar with built-in `useIsMobile()` hook   | shadcn Sidebar released 2024-2025 | No custom responsive detection needed                                        |
+| localStorage for sidebar state                                             | Cookie-based persistence via SidebarProvider           | shadcn Sidebar built-in           | Server-side rendering of correct state (no flash)                            |
+| Zustand for sidebar open/close state                                       | SidebarProvider React context with `useSidebar()` hook | shadcn Sidebar pattern            | One less dependency; state managed by the component that owns it             |
+| Framer Motion `import { motion } from "framer-motion"`                     | Motion `import { motion } from "motion/react"`         | Rebrand in 2024-2025              | Same library, new import path. motion/react is the correct import for React. |
+| Tailwind v3 `dark:` prefix toggle                                          | Tailwind v4 `@theme` with unconditional dark values    | Tailwind CSS v4                   | No dark: prefix needed. Already implemented in Phase 1.                      |
 
 **Deprecated/outdated:**
+
 - `framer-motion` package: Rebranded to `motion`. Import from `motion/react`, not `framer-motion`.
 - `next-themes` for dark-only: Not needed in this project. Phase 1 established dark-only via `:root` + `color-scheme: dark` meta. shadcn/ui Sidebar needs only the CSS variables, not a theme provider.
 - Zustand for sidebar: Research initially recommended Zustand (in ARCHITECTURE.md), but shadcn/ui Sidebar's built-in SidebarProvider + cookie persistence makes Zustand unnecessary for this specific use case. Zustand may still be useful in later phases for other cross-cutting UI state (emotion filters, etc.).
@@ -492,11 +505,13 @@ export function extractVideoId(url: string): string | null {
 ## Open Questions
 
 1. **shadcn/ui Button vs existing custom Button.tsx**
+
    - What we know: The existing Button.tsx has custom variant styling (loading state, gradient support) that works with the current dark theme. shadcn/ui Button has a different variant system (default, destructive, outline, secondary, ghost, link).
    - What's unclear: Whether replacing custom Button with shadcn Button will break existing usages across 15+ files.
    - Recommendation: During shadcn init, install shadcn Button. Then manually merge the custom loading state prop and gradient variant into the shadcn Button. This is the recommended pattern -- shadcn components are owned code that you modify. Test all existing Button usages after the merge.
 
 2. **User avatar menu without auth system**
+
    - What we know: NAV-05 requires avatar menu with profile/API keys/logout links. No auth system exists yet (Phase 6 scope). No session management, no user data.
    - What's unclear: What the avatar menu should show/do before auth exists.
    - Recommendation: Render a generic avatar (Lucide User icon or initials "U") with a dropdown containing disabled/placeholder links to Profile, API Keys, and Sign Out. The links navigate to their future routes but the pages will not exist until Phase 6. This satisfies the structural requirement without blocking on auth implementation.
@@ -509,6 +524,7 @@ export function extractVideoId(url: string): string | null {
 ## Sources
 
 ### Primary (HIGH confidence)
+
 - [shadcn/ui Sidebar documentation](https://ui.shadcn.com/docs/components/radix/sidebar) - Full component API, sub-components, useSidebar hook, collapsible modes, CSS variables, cookie persistence
 - [shadcn/ui Sheet documentation](https://ui.shadcn.com/docs/components/radix/sheet) - Mobile drawer overlay component
 - [shadcn/ui Installation for Next.js](https://ui.shadcn.com/docs/installation/next) - Init process, components.json, Tailwind v4 support
@@ -517,17 +533,20 @@ export function extractVideoId(url: string): string | null {
 - [Next.js App Router layouts](https://nextjs.org/docs/app/building-your-application/routing/layouts-and-templates) - Persistent layout architecture
 
 ### Secondary (MEDIUM confidence)
+
 - [Build a Dashboard with shadcn/ui (2026)](https://designrevision.com/blog/shadcn-dashboard-tutorial) - Real-world dashboard implementation patterns
 - [shadcn Sidebar state persistence blog](https://adiletsatylganov.medium.com/how-to-keep-shadcn-sidebar-state-when-reloading-a-page-client-side-90310a146fe0) - Cookie persistence implementation details
 - [Motion layout animations](https://motion.dev/docs/react-layout-animations) - Sidebar collapse/expand animation reference
 
 ### Tertiary (LOW confidence)
+
 - [shadcn/ui SidebarProvider persistence issue #9189](https://github.com/shadcn-ui/ui/issues/9189) - Potential issue with Next.js 16 (not applicable to Next.js 15)
 - [shadcn/ui defaultOpen issue #7340](https://github.com/shadcn-ui/ui/issues/7340) - Discussion about defaultOpen prop behavior
 
 ## Metadata
 
 **Confidence breakdown:**
+
 - Standard stack: HIGH - shadcn/ui Sidebar is the standard solution for collapsible responsive sidebars in Next.js. Official docs, verified API, real-world usage confirmed.
 - Architecture: HIGH - SidebarProvider in root layout + cookie persistence is the documented pattern. Next.js App Router persistent layouts are well-understood.
 - Pitfalls: HIGH - All pitfalls identified from direct codebase analysis (which files import Header/Footer, existing component conflicts, CSS variable conflicts) rather than speculation.
