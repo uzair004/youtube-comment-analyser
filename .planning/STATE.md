@@ -5,23 +5,23 @@
 See: .planning/PROJECT.md (updated 2026-02-21)
 
 **Core value:** Users can instantly understand the emotional landscape of any YouTube video's comments
-**Current focus:** Phase 2: Layout Shell and Navigation
+**Current focus:** Phase 3: Home Page and Core UX Patterns
 
 ## Current Position
 
-Phase: 2 of 6 (Layout Shell and Navigation)
+Phase: 3 of 6 (Home Page and Core UX Patterns)
 Plan: 1 of 2 in current phase
-Status: Plan 02-01 Complete
-Last activity: 2026-02-21 -- Completed 02-01-PLAN.md (sidebar shell and navigation)
+Status: Plan 03-01 Complete
+Last activity: 2026-02-21 -- Completed 03-01-PLAN.md (UX patterns and component extraction)
 
-Progress: [██▓░░░░░░░] 25%
+Progress: [████▓░░░░░] 40%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 3
-- Average duration: 20 min
-- Total execution time: 1.0 hours
+- Total plans completed: 4
+- Average duration: 16 min
+- Total execution time: 1.1 hours
 
 **By Phase:**
 
@@ -29,10 +29,11 @@ Progress: [██▓░░░░░░░] 25%
 |-------|-------|-------|----------|
 | 01 | 2 | 48 min | 24 min |
 | 02 | 1 | 11 min | 11 min |
+| 03 | 1 | 4 min | 4 min |
 
 **Recent Trend:**
-- Last 5 plans: 01-01 (3 min), 01-02 (45 min), 02-01 (11 min)
-- Trend: Stabilizing
+- Last 5 plans: 01-01 (3 min), 01-02 (45 min), 02-01 (11 min), 03-01 (4 min)
+- Trend: Accelerating
 
 *Updated after each plan completion*
 
@@ -59,6 +60,9 @@ Recent decisions affecting current work:
 - [02-01]: Preserved error/label props in shadcn Input for backward compatibility
 - [02-01]: Renamed Button/Input/Skeleton to lowercase for shadcn ecosystem consistency
 - [02-01]: Used shadcn built-in cookie persistence (sidebar_state) read server-side in async layout
+- [03-01]: Moved LeaderboardVideo and HomeLeaderboardData types to lib/api.ts as canonical API type location
+- [03-01]: Named page-level leaderboard type HomeLeaderboardData to avoid conflict with existing LeaderboardData
+- [03-01]: All FeatureCards render with gradient prop active -- no locked/gated visual pattern
 
 ### Pending Todos
 
@@ -71,5 +75,5 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-02-21
-Stopped at: Completed 02-01-PLAN.md
+Stopped at: Completed 03-01-PLAN.md
 Resume file: None

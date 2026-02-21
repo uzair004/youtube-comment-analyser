@@ -69,7 +69,7 @@ Requirements for initial release. Each maps to roadmap phases.
 ### Loading & Empty States
 
 - [ ] **UX-01**: Skeleton loading screens for all data-fetching states (video analysis, leaderboard, comments)
-- [ ] **UX-02**: Empty states with guidance for: no search results, no analyzed videos, empty leaderboard categories, first-time user
+- [x] **UX-02**: Empty states with guidance for: no search results, no analyzed videos, empty leaderboard categories, first-time user
 - [ ] **UX-03**: Loading indicators during video analysis (progress feedback)
 
 ### Responsive Design
@@ -81,9 +81,9 @@ Requirements for initial release. Each maps to roadmap phases.
 ### Animation & Micro-Interactions
 
 - [ ] **ANIM-01**: Charts animate on load (bars grow, slices expand) and between state changes
-- [ ] **ANIM-02**: Hover effects on interactive elements (cards lift, buttons scale, badges highlight)
+- [x] **ANIM-02**: Hover effects on interactive elements (cards lift, buttons scale, badges highlight)
 - [x] **ANIM-03**: Smooth sidebar collapse/expand animation
-- [ ] **ANIM-04**: Skeleton-to-content reveal transitions
+- [x] **ANIM-04**: Skeleton-to-content reveal transitions
 
 ## v2 Requirements
 
@@ -169,15 +169,15 @@ Which phases cover which requirements. Updated during roadmap creation.
 | AUTH-03 | Phase 6 | Pending |
 | AUTH-04 | Phase 6 | Pending |
 | UX-01 | Phase 3 | Pending |
-| UX-02 | Phase 3 | Pending |
+| UX-02 | Phase 3 | Complete |
 | UX-03 | Phase 3 | Pending |
 | RESP-01 | Phase 6 | Pending |
 | RESP-02 | Phase 6 | Pending |
 | RESP-03 | Phase 6 | Pending |
 | ANIM-01 | Phase 4 | Pending |
-| ANIM-02 | Phase 3 | Pending |
+| ANIM-02 | Phase 3 | Complete |
 | ANIM-03 | Phase 2 | Complete |
-| ANIM-04 | Phase 3 | Pending |
+| ANIM-04 | Phase 3 | Complete |
 
 **Coverage:**
 - v1 requirements: 45 total
