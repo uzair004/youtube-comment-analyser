@@ -4,7 +4,7 @@ const db = require('../../db')
 const {
   createTranscriptAnalysisService,
 } = require('../../services/analysis/transcriptAnalysis')
-const { optionalAuth } = require('../middleware/auth')
+const { optionalAuth, isPremiumUser } = require('../middleware/auth')
 const {
   creditDeductionMiddleware,
   skipCreditDeduction,
@@ -13,10 +13,43 @@ const {
 const { setResourceInfo, markAsCached } = require('../middleware/usage')
 
 /**
+ * Build full insights response for premium/admin users
+ */
+function buildFullInsightsData(insights) {
+  return {
+    keyPoints: insights.keyPoints,
+    creatorCTAs: insights.creatorCTAs,
+    viewerTakeaways: insights.viewerTakeaways,
+    references: insights.references,
+    overallTone: insights.overallTone,
+    toneSegments: insights.toneSegments,
+    topicSegments: insights.topicSegments,
+    analyzedAt: insights.analyzedAt,
+  }
+}
+
+/**
+ * Build teaser insights response for free/anonymous users
+ * Only includes counts and overall tone -- no full arrays
+ */
+function buildTeaserInsightsData(insights) {
+  return {
+    keyPointCount: insights.keyPoints?.length || 0,
+    creatorCTACount: insights.creatorCTAs?.length || 0,
+    referenceCount: insights.references?.length || 0,
+    toneSegmentCount: insights.toneSegments?.length || 0,
+    topicSegmentCount: insights.topicSegments?.length || 0,
+    overallTone: insights.overallTone,
+    hasInsights: true,
+  }
+}
+
+/**
  * GET /api/videos/:id/transcript-insights
  * Fetch cached transcript insights for a video
+ * Premium users get full data; free/anonymous users get teaser (counts only)
  */
-router.get('/:id/transcript-insights', async (req, res, next) => {
+router.get('/:id/transcript-insights', optionalAuth, async (req, res, next) => {
   try {
     const { id } = req.params
 
@@ -50,19 +83,24 @@ router.get('/:id/transcript-insights', async (req, res, next) => {
       })
     }
 
-    res.json({
-      success: true,
-      data: {
-        keyPoints: insights.keyPoints,
-        creatorCTAs: insights.creatorCTAs,
-        viewerTakeaways: insights.viewerTakeaways,
-        references: insights.references,
-        overallTone: insights.overallTone,
-        toneSegments: insights.toneSegments,
-        topicSegments: insights.topicSegments,
-        analyzedAt: insights.analyzedAt,
-      },
-    })
+    const premium = isPremiumUser(req)
+
+    if (premium) {
+      // Full data for premium users
+      res.json({
+        success: true,
+        data: buildFullInsightsData(insights),
+        premium: true,
+      })
+    } else {
+      // Teaser data for free/anonymous users
+      res.json({
+        success: true,
+        data: buildTeaserInsightsData(insights),
+        premium: false,
+        teaser: true,
+      })
+    }
   } catch (error) {
     next(error)
   }
@@ -103,6 +141,8 @@ router.post(
         })
       }
 
+      const premium = isPremiumUser(req)
+
       // Check if already analyzed (cached)
       const existingInsights = await db.getTranscriptInsights(parseInt(id))
       if (existingInsights) {
@@ -114,16 +154,11 @@ router.post(
           success: true,
           message: 'Transcript insights already available',
           cached: true,
-          data: {
-            keyPoints: existingInsights.keyPoints,
-            creatorCTAs: existingInsights.creatorCTAs,
-            viewerTakeaways: existingInsights.viewerTakeaways,
-            references: existingInsights.references,
-            overallTone: existingInsights.overallTone,
-            toneSegments: existingInsights.toneSegments,
-            topicSegments: existingInsights.topicSegments,
-            analyzedAt: existingInsights.analyzedAt,
-          },
+          data: premium
+            ? buildFullInsightsData(existingInsights)
+            : buildTeaserInsightsData(existingInsights),
+          premium,
+          ...(premium ? {} : { teaser: true }),
         })
       }
 
@@ -149,16 +184,11 @@ router.post(
       res.json({
         success: true,
         message: 'Transcript analysis complete',
-        data: {
-          keyPoints: savedInsights.keyPoints,
-          creatorCTAs: savedInsights.creatorCTAs,
-          viewerTakeaways: savedInsights.viewerTakeaways,
-          references: savedInsights.references,
-          overallTone: savedInsights.overallTone,
-          toneSegments: savedInsights.toneSegments,
-          topicSegments: savedInsights.topicSegments,
-          analyzedAt: savedInsights.analyzedAt,
-        },
+        data: premium
+          ? buildFullInsightsData(savedInsights)
+          : buildTeaserInsightsData(savedInsights),
+        premium,
+        ...(premium ? {} : { teaser: true }),
       })
     } catch (error) {
       console.error('Transcript analysis failed:', error)
