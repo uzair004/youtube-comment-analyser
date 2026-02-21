@@ -10,7 +10,7 @@ Requirements for security hardening milestone. Each maps to roadmap phases.
 ### Auth & Bug Fixes
 
 - [ ] **AUTH-01**: cookieParser middleware is registered so cookie-based JWT auth functions correctly
-- [ ] **AUTH-02**: JWT secret fallback is removed — app refuses to start without explicit JWT_SECRET env var
+- [ ] **AUTH-02**: JWT secret fallback is removed -- app refuses to start without explicit JWT_SECRET env var
 - [ ] **AUTH-03**: CORS configuration allows X-API-Key header for browser-based API key auth
 - [ ] **AUTH-04**: Access, refresh, and email verification tokens use separate JWT secrets
 - [ ] **AUTH-05**: Refresh tokens are rotated on each use and old tokens are revoked
@@ -73,28 +73,28 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| AUTH-01 | — | Pending |
-| AUTH-02 | — | Pending |
-| AUTH-03 | — | Pending |
-| AUTH-04 | — | Pending |
-| AUTH-05 | — | Pending |
-| CRED-01 | — | Pending |
-| CRED-02 | — | Pending |
-| CRED-03 | — | Pending |
-| API-01 | — | Pending |
-| API-02 | — | Pending |
-| OWASP-01 | — | Pending |
-| OWASP-02 | — | Pending |
-| OWASP-03 | — | Pending |
-| LOG-01 | — | Pending |
-| LOG-02 | — | Pending |
-| LOG-03 | — | Pending |
+| AUTH-01 | Phase 9 | Pending |
+| AUTH-02 | Phase 9 | Pending |
+| AUTH-03 | Phase 9 | Pending |
+| AUTH-04 | Phase 12 | Pending |
+| AUTH-05 | Phase 12 | Pending |
+| CRED-01 | Phase 10 | Pending |
+| CRED-02 | Phase 10 | Pending |
+| CRED-03 | Phase 10 | Pending |
+| API-01 | Phase 11 | Pending |
+| API-02 | Phase 11 | Pending |
+| OWASP-01 | Phase 12 | Pending |
+| OWASP-02 | Phase 12 | Pending |
+| OWASP-03 | Phase 12 | Pending |
+| LOG-01 | Phase 9 | Pending |
+| LOG-02 | Phase 9 | Pending |
+| LOG-03 | Phase 9 | Pending |
 
 **Coverage:**
 - v1.1 requirements: 16 total
-- Mapped to phases: 0
-- Unmapped: 16 ⚠️
+- Mapped to phases: 16
+- Unmapped: 0
 
 ---
 *Requirements defined: 2026-02-22*
-*Last updated: 2026-02-22 after initial definition*
+*Last updated: 2026-02-22 after roadmap creation*
