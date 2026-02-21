@@ -91,7 +91,7 @@ function VideoHero({ video }: { video: Video }) {
 
         {/* Video Info */}
         <div>
-          <h1 className="text-2xl md:text-3xl font-bold text-gray-900 dark:text-white mb-3 line-clamp-3">
+          <h1 className="text-2xl md:text-3xl font-bold text-foreground mb-3 line-clamp-3">
             {video.title}
           </h1>
 
@@ -99,9 +99,9 @@ function VideoHero({ video }: { video: Video }) {
             href={`https://youtube.com/channel/${video.channelId}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 text-gray-600 dark:text-gray-400 hover:text-primary-500 transition-colors mb-4"
+            className="inline-flex items-center gap-2 text-muted-foreground hover:text-primary-500 transition-colors mb-4"
           >
-            <div className="w-8 h-8 bg-gray-300 dark:bg-gray-600 rounded-full flex items-center justify-center text-sm font-bold">
+            <div className="w-8 h-8 bg-muted rounded-full flex items-center justify-center text-sm font-bold">
               {video.channelTitle.charAt(0)}
             </div>
             <span className="font-medium">{video.channelTitle}</span>
@@ -109,7 +109,7 @@ function VideoHero({ video }: { video: Video }) {
 
           {/* Stats */}
           <div className="flex flex-wrap gap-4 mb-6">
-            <div className="flex items-center gap-2 text-gray-600 dark:text-gray-400">
+            <div className="flex items-center gap-2 text-muted-foreground">
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
@@ -118,7 +118,7 @@ function VideoHero({ video }: { video: Video }) {
               <span className="text-sm">views</span>
             </div>
 
-            <div className="flex items-center gap-2 text-gray-600 dark:text-gray-400">
+            <div className="flex items-center gap-2 text-muted-foreground">
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 10h4.764a2 2 0 011.789 2.894l-3.5 7A2 2 0 0115.263 21h-4.017c-.163 0-.326-.02-.485-.06L7 20m7-10V5a2 2 0 00-2-2h-.095c-.5 0-.905.405-.905.905 0 .714-.211 1.412-.608 2.006L7 11v9m7-10h-2M7 20H5a2 2 0 01-2-2v-6a2 2 0 012-2h2.5" />
               </svg>
@@ -126,7 +126,7 @@ function VideoHero({ video }: { video: Video }) {
               <span className="text-sm">likes</span>
             </div>
 
-            <div className="flex items-center gap-2 text-gray-600 dark:text-gray-400">
+            <div className="flex items-center gap-2 text-muted-foreground">
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
               </svg>
@@ -136,7 +136,7 @@ function VideoHero({ video }: { video: Video }) {
           </div>
 
           {/* Analyzed date */}
-          <p className="text-sm text-gray-500 dark:text-gray-500">
+          <p className="text-sm text-muted-foreground">
             Analyzed on {formatDate(video.analyzedAt)}
           </p>
         </div>
@@ -161,17 +161,17 @@ function AudienceVerdict({ video }: { video: Video }) {
   return (
     <Card className="p-6 md:p-8">
       <div className="text-center mb-6">
-        <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-2">
+        <h2 className="text-xl font-bold text-foreground mb-2">
           Audience Verdict
         </h2>
-        <p className="text-gray-500 dark:text-gray-400 text-sm">
+        <p className="text-muted-foreground text-sm">
           How viewers emotionally responded to this video
         </p>
       </div>
 
       <div
         className="text-center py-8 rounded-xl mb-6"
-        style={{ backgroundColor: `${dominantColor}15` }}
+        style={{ backgroundColor: `color-mix(in srgb, ${dominantColor} 10%, transparent)` }}
       >
         <div className="text-6xl mb-3">{dominantEmoji}</div>
         <h3
@@ -180,7 +180,7 @@ function AudienceVerdict({ video }: { video: Video }) {
         >
           Predominantly {dominantLabel}
         </h3>
-        <p className="text-gray-600 dark:text-gray-400">
+        <p className="text-muted-foreground">
           {((video.emotionScores[video.dominantEmotion] / total) * 100).toFixed(1)}% of comments express this emotion
         </p>
       </div>
@@ -189,13 +189,13 @@ function AudienceVerdict({ video }: { video: Video }) {
         {topEmotions.map(([emotion, count]) => (
           <div
             key={emotion}
-            className="flex items-center gap-2 px-4 py-2 rounded-full bg-gray-100 dark:bg-gray-800"
+            className="flex items-center gap-2 px-4 py-2 rounded-full bg-muted"
           >
             <span>{getEmotionEmoji(emotion)}</span>
-            <span className="font-medium text-gray-700 dark:text-gray-300">
+            <span className="font-medium text-muted-foreground">
               {getEmotionLabel(emotion)}
             </span>
-            <span className="text-sm text-gray-500 dark:text-gray-400">
+            <span className="text-sm text-muted-foreground">
               {((count / total) * 100).toFixed(0)}%
             </span>
           </div>
@@ -209,7 +209,7 @@ function AudienceVerdict({ video }: { video: Video }) {
 function EmotionBreakdown({ video }: { video: Video }) {
   return (
     <Card className="p-6">
-      <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-6">
+      <h2 className="text-xl font-bold text-foreground mb-6">
         Emotion Distribution
       </h2>
       <EmotionChart emotionScores={video.emotionScores} />
@@ -225,16 +225,16 @@ function TranscriptLink({ video }: { video: Video }) {
     <Card className="p-6">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 bg-blue-100 dark:bg-blue-900/30 rounded-lg flex items-center justify-center">
-            <svg className="w-5 h-5 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <div className="w-10 h-10 bg-blue-900/30 rounded-lg flex items-center justify-center">
+            <svg className="w-5 h-5 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
             </svg>
           </div>
           <div>
-            <h3 className="font-semibold text-gray-900 dark:text-white">
+            <h3 className="font-semibold text-foreground">
               Transcript Insights
             </h3>
-            <p className="text-sm text-gray-500 dark:text-gray-400">
+            <p className="text-sm text-muted-foreground">
               View detailed analysis of the video transcript
             </p>
           </div>
@@ -256,10 +256,10 @@ function ShareSection({ video }: { video: Video }) {
     <Card className="p-6">
       <div className="flex items-center justify-between flex-wrap gap-4">
         <div>
-          <h3 className="font-semibold text-gray-900 dark:text-white mb-1">
+          <h3 className="font-semibold text-foreground mb-1">
             Share this Analysis
           </h3>
-          <p className="text-sm text-gray-500 dark:text-gray-400">
+          <p className="text-sm text-muted-foreground">
             Download your emotion receipt or share on social media
           </p>
         </div>
@@ -275,7 +275,7 @@ function RelatedVideos({ videos }: { videos: LeaderboardEntry[] }) {
 
   return (
     <div className="mt-12">
-      <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-6">
+      <h2 className="text-2xl font-bold text-foreground mb-6">
         Related Videos
       </h2>
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -297,10 +297,10 @@ function RelatedVideos({ videos }: { videos: LeaderboardEntry[] }) {
                 </div>
               </div>
               <div className="p-3">
-                <h3 className="font-medium text-gray-900 dark:text-white line-clamp-2 text-sm group-hover:text-primary-500 transition-colors">
+                <h3 className="font-medium text-foreground line-clamp-2 text-sm group-hover:text-primary-500 transition-colors">
                   {video.title}
                 </h3>
-                <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                <p className="text-xs text-muted-foreground mt-1">
                   {video.channelTitle}
                 </p>
               </div>
@@ -340,7 +340,7 @@ export default async function VideoPage({ params }: VideoPageProps) {
   });
 
   return (
-    <main className="min-h-screen bg-gray-50 dark:bg-background pb-12">
+    <main className="min-h-screen bg-background pb-12">
       <Container>
         {/* Hero Section */}
         <VideoHero video={video} />
@@ -357,7 +357,7 @@ export default async function VideoPage({ params }: VideoPageProps) {
           {/* Right Column - Comments */}
           <div className="lg:col-span-2">
             <Card className="p-6">
-              <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-6">
+              <h2 className="text-xl font-bold text-foreground mb-6">
                 Comments by Emotion
               </h2>
               <VideoPageClient

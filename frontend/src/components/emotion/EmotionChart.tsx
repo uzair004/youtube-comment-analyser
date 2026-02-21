@@ -105,7 +105,7 @@ const EmotionChart: React.FC<EmotionChartProps> = ({
 
   if (bars.length === 0) {
     return (
-      <div className={`text-center py-8 text-gray-500 ${className}`}>
+      <div className={`text-center py-8 text-muted-foreground ${className}`}>
         No emotion data available
       </div>
     );
@@ -120,7 +120,7 @@ const EmotionChart: React.FC<EmotionChartProps> = ({
       {simplified && (
         <button
           onClick={() => setExpanded(!expanded)}
-          className="text-sm text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300 flex items-center gap-1"
+          className="text-sm text-primary hover:text-primary/80 flex items-center gap-1"
         >
           {expanded ? (
             <>
@@ -149,16 +149,16 @@ const EmotionChart: React.FC<EmotionChartProps> = ({
                 {bar.emoji}
               </span>
               {showLabels && (
-                <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                <span className="text-sm font-medium text-muted-foreground">
                   {bar.label}
                 </span>
               )}
             </div>
-            <span className="text-sm font-semibold text-gray-600 dark:text-gray-400">
+            <span className="text-sm font-semibold text-muted-foreground">
               {bar.percentage.toFixed(1)}%
             </span>
           </div>
-          <div className="relative h-6 bg-gray-100 dark:bg-gray-800 rounded-full overflow-hidden">
+          <div className="relative h-6 bg-muted rounded-full overflow-hidden">
             <div
               className="absolute inset-y-0 left-0 rounded-full transition-all duration-300 ease-out"
               style={{
@@ -178,7 +178,7 @@ const EmotionChart: React.FC<EmotionChartProps> = ({
           </div>
           {/* Show breakdown on hover for grouped bars */}
           {'breakdown' in bar && bar.breakdown.length > 1 && (
-            <div className="mt-1 pl-8 text-xs text-gray-500 dark:text-gray-400 opacity-0 group-hover:opacity-100 transition-opacity">
+            <div className="mt-1 pl-8 text-xs text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity">
               {bar.breakdown.map((b) => (
                 <span key={b.emotion} className="mr-2">
                   {b.emoji} {b.label}: {((b.score / total) * 100).toFixed(1)}%

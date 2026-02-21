@@ -269,7 +269,7 @@ const DEFAULT_LEADERBOARD_LABEL = 'Unknown';
  * Normalizes an emotion string to match EMOTIONS keys
  * Handles various formats: lowercase, uppercase, mixed case
  */
-function normalizeEmotionKey(emotion: string): EmotionKey | null {
+export function normalizeEmotionKey(emotion: string): EmotionKey | null {
   const normalized = emotion.toUpperCase() as EmotionKey;
   return normalized in EMOTIONS ? normalized : null;
 }

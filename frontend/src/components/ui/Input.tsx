@@ -18,7 +18,7 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
         {label && (
           <label
             htmlFor={inputId}
-            className={hideLabel ? 'sr-only' : 'block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1'}
+            className={hideLabel ? 'sr-only' : 'block text-sm font-medium text-muted-foreground mb-1'}
           >
             {label}
           </label>
@@ -33,7 +33,7 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
             px-4 py-2
             rounded-xl
             border
-            bg-white dark:bg-card
+            bg-card
             text-foreground
             placeholder:text-muted-foreground
             transition-colors duration-200

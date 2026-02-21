@@ -22,7 +22,7 @@ export default function Header() {
 
   return (
     <header
-      className={`sticky top-0 z-50 bg-white transition-shadow duration-300 ${
+      className={`sticky top-0 z-50 bg-background transition-shadow duration-300 ${
         hasScrolled ? 'shadow-md' : ''
       }`}
     >
@@ -30,7 +30,7 @@ export default function Header() {
         <div className="flex h-16 items-center justify-between">
           {/* Logo/Brand */}
           <Link href="/" className="flex items-center">
-            <span className="text-2xl font-bold bg-gradient-to-r from-purple-600 via-pink-500 to-orange-400 bg-clip-text text-transparent">
+            <span className="text-2xl font-bold bg-gradient-to-r from-purple-400 via-pink-400 to-orange-400 bg-clip-text text-transparent">
               CommentPulse
             </span>
           </Link>
@@ -39,19 +39,19 @@ export default function Header() {
           <div className="hidden md:flex md:items-center md:space-x-8">
             <Link
               href="/explore"
-              className="text-gray-700 hover:text-purple-600 transition-colors font-medium"
+              className="text-muted-foreground hover:text-purple-400 transition-colors font-medium"
             >
               Explore
             </Link>
             <Link
               href="/compare"
-              className="text-gray-700 hover:text-purple-600 transition-colors font-medium"
+              className="text-muted-foreground hover:text-purple-400 transition-colors font-medium"
             >
               Compare
             </Link>
             <Link
               href="/blog"
-              className="text-gray-700 hover:text-purple-600 transition-colors font-medium"
+              className="text-muted-foreground hover:text-purple-400 transition-colors font-medium"
             >
               Blog
             </Link>
@@ -60,7 +60,7 @@ export default function Header() {
           {/* Mobile Hamburger Button */}
           <button
             type="button"
-            className="md:hidden inline-flex items-center justify-center p-2 rounded-md text-gray-700 hover:text-purple-600 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-purple-500"
+            className="md:hidden inline-flex items-center justify-center p-2 rounded-md text-muted-foreground hover:text-purple-400 hover:bg-muted focus:outline-none focus:ring-2 focus:ring-inset focus:ring-purple-500"
             aria-controls="mobile-menu"
             aria-expanded={isMenuOpen}
             onClick={toggleMenu}
@@ -105,21 +105,21 @@ export default function Header() {
             <div className="space-y-1 pb-3 pt-2">
               <Link
                 href="/explore"
-                className="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:text-purple-600 hover:bg-gray-50"
+                className="block px-3 py-2 rounded-md text-base font-medium text-muted-foreground hover:text-purple-400 hover:bg-muted"
                 onClick={() => setIsMenuOpen(false)}
               >
                 Explore
               </Link>
               <Link
                 href="/compare"
-                className="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:text-purple-600 hover:bg-gray-50"
+                className="block px-3 py-2 rounded-md text-base font-medium text-muted-foreground hover:text-purple-400 hover:bg-muted"
                 onClick={() => setIsMenuOpen(false)}
               >
                 Compare
               </Link>
               <Link
                 href="/blog"
-                className="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:text-purple-600 hover:bg-gray-50"
+                className="block px-3 py-2 rounded-md text-base font-medium text-muted-foreground hover:text-purple-400 hover:bg-muted"
                 onClick={() => setIsMenuOpen(false)}
               >
                 Blog

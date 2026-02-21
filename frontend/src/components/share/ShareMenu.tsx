@@ -79,7 +79,7 @@ export const ShareMenu: React.FC<ShareMenuProps> = ({ video, className = '' }) =
       {/* Share button */}
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="px-4 py-2 bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 rounded-lg text-gray-700 dark:text-gray-300 font-medium transition-colors flex items-center gap-2"
+        className="px-4 py-2 bg-muted hover:bg-muted/80 rounded-lg text-muted-foreground font-medium transition-colors flex items-center gap-2"
         aria-expanded={isOpen}
         aria-haspopup="true"
       >
@@ -101,7 +101,7 @@ export const ShareMenu: React.FC<ShareMenuProps> = ({ video, className = '' }) =
 
       {/* Dropdown menu */}
       {isOpen && (
-        <div className="absolute right-0 mt-2 w-64 bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 z-50 overflow-hidden">
+        <div className="absolute right-0 mt-2 w-64 bg-card rounded-lg shadow-lg border border-border z-50 overflow-hidden">
           {/* Social share links */}
           <div className="py-2">
             {/* Twitter/X */}
@@ -109,7 +109,7 @@ export const ShareMenu: React.FC<ShareMenuProps> = ({ video, className = '' }) =
               href={socialShareUrls.twitter(shareParams)}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
+              className="flex items-center gap-3 px-4 py-2.5 text-sm text-muted-foreground hover:bg-muted transition-colors"
               onClick={() => setIsOpen(false)}
             >
               <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
@@ -123,7 +123,7 @@ export const ShareMenu: React.FC<ShareMenuProps> = ({ video, className = '' }) =
               href={socialShareUrls.linkedin(shareParams)}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
+              className="flex items-center gap-3 px-4 py-2.5 text-sm text-muted-foreground hover:bg-muted transition-colors"
               onClick={() => setIsOpen(false)}
             >
               <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
@@ -137,7 +137,7 @@ export const ShareMenu: React.FC<ShareMenuProps> = ({ video, className = '' }) =
               href={socialShareUrls.facebook(shareParams)}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
+              className="flex items-center gap-3 px-4 py-2.5 text-sm text-muted-foreground hover:bg-muted transition-colors"
               onClick={() => setIsOpen(false)}
             >
               <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
@@ -148,13 +148,13 @@ export const ShareMenu: React.FC<ShareMenuProps> = ({ video, className = '' }) =
           </div>
 
           {/* Divider */}
-          <div className="border-t border-gray-200 dark:border-gray-700" />
+          <div className="border-t border-border" />
 
           {/* Copy link */}
           <div className="py-2">
             <button
               onClick={handleCopy}
-              className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors text-left"
+              className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-muted-foreground hover:bg-muted transition-colors text-left"
             >
               <svg
                 className="w-5 h-5"
@@ -170,7 +170,7 @@ export const ShareMenu: React.FC<ShareMenuProps> = ({ video, className = '' }) =
                 />
               </svg>
               {copied ? (
-                <span className="text-green-600 dark:text-green-400 font-medium">
+                <span className="text-green-400 font-medium">
                   Copied!
                 </span>
               ) : (
@@ -180,7 +180,7 @@ export const ShareMenu: React.FC<ShareMenuProps> = ({ video, className = '' }) =
           </div>
 
           {/* Divider */}
-          <div className="border-t border-gray-200 dark:border-gray-700" />
+          <div className="border-t border-border" />
 
           {/* Download Receipt */}
           <div className="p-3">

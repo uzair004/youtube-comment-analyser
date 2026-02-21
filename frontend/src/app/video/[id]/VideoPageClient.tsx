@@ -35,14 +35,14 @@ const VideoPageClient: React.FC<VideoPageClientProps> = ({
   return (
     <div>
       {/* Tab Navigation */}
-      <div className="flex flex-wrap gap-2 mb-6 pb-4 border-b border-gray-200 dark:border-gray-700">
+      <div className="flex flex-wrap gap-2 mb-6 pb-4 border-b border-border">
         <button
           onClick={() => setActiveTab(null)}
           className={`
             px-4 py-2 rounded-full text-sm font-medium transition-all
             ${activeTab === null
-              ? 'bg-gray-900 dark:bg-white text-white dark:text-gray-900'
-              : 'bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-700'
+              ? 'bg-foreground text-background'
+              : 'bg-muted text-muted-foreground hover:bg-muted/80'
             }
           `}
         >
@@ -65,7 +65,7 @@ const VideoPageClient: React.FC<VideoPageClientProps> = ({
                 flex items-center gap-1.5
               `}
               style={{
-                backgroundColor: isActive ? color : `${color}15`,
+                backgroundColor: isActive ? color : `color-mix(in srgb, ${color} 15%, transparent)`,
                 color: isActive ? 'white' : color,
               }}
             >
@@ -89,7 +89,7 @@ const VideoPageClient: React.FC<VideoPageClientProps> = ({
         <div className="mb-6">
           <div className="flex items-center gap-2 mb-3">
             <span className="text-lg">{getEmotionEmoji(activeTab)}</span>
-            <h3 className="font-semibold text-gray-900 dark:text-white">
+            <h3 className="font-semibold text-foreground">
               Top {getEmotionLabel(activeTab)} Comment
             </h3>
           </div>
@@ -97,13 +97,13 @@ const VideoPageClient: React.FC<VideoPageClientProps> = ({
             className="p-4 rounded-xl border-2"
             style={{
               borderColor: getEmotionColor(activeTab),
-              backgroundColor: `${getEmotionColor(activeTab)}10`,
+              backgroundColor: `color-mix(in srgb, ${getEmotionColor(activeTab)} 8%, transparent)`,
             }}
           >
-            <p className="text-gray-800 dark:text-gray-200 mb-2">
+            <p className="text-foreground/80 mb-2">
               {highlightComments[activeTab].text}
             </p>
-            <div className="flex items-center gap-4 text-sm text-gray-500 dark:text-gray-400">
+            <div className="flex items-center gap-4 text-sm text-muted-foreground">
               <span>{highlightComments[activeTab].author}</span>
               <span className="flex items-center gap-1">
                 <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">

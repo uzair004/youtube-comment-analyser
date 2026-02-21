@@ -50,7 +50,7 @@ function CategoryChip({
   isActive: boolean;
 }) {
   const data = EMOTIONS[emotion];
-  const color = data.color;
+  const color = getEmotionColor(emotion);
 
   return (
     <Link
@@ -61,12 +61,12 @@ function CategoryChip({
         ${
           isActive
             ? 'text-white shadow-lg'
-            : 'bg-white text-gray-600 hover:bg-gray-50 border border-gray-200'
+            : 'bg-card text-muted-foreground hover:bg-muted border border-border'
         }
       `}
       style={
         isActive
-          ? { backgroundColor: color, boxShadow: `0 4px 14px ${color}40` }
+          ? { backgroundColor: color, boxShadow: `0 4px 14px color-mix(in srgb, ${color} 40%, transparent)` }
           : undefined
       }
     >
@@ -80,8 +80,8 @@ function CategoryChip({
 function CategoryNav({ activeEmotion }: { activeEmotion: EmotionKey }) {
   return (
     <div className="relative">
-      <div className="absolute left-0 top-0 bottom-0 w-8 bg-gradient-to-r from-white to-transparent z-10 pointer-events-none md:hidden" />
-      <div className="absolute right-0 top-0 bottom-0 w-8 bg-gradient-to-l from-white to-transparent z-10 pointer-events-none md:hidden" />
+      <div className="absolute left-0 top-0 bottom-0 w-8 bg-gradient-to-r from-card to-transparent z-10 pointer-events-none md:hidden" />
+      <div className="absolute right-0 top-0 bottom-0 w-8 bg-gradient-to-l from-card to-transparent z-10 pointer-events-none md:hidden" />
 
       <div
         className="flex gap-2 overflow-x-auto pb-2 -mx-4 px-4 scrollbar-hide"
@@ -144,10 +144,10 @@ function InfiniteVideoGrid({
 
   if (videos.length === 0 && !isLoading) {
     return (
-      <div className="text-center py-16 bg-white rounded-2xl">
+      <div className="text-center py-16 bg-card rounded-2xl">
         <div className="text-6xl mb-4">🎬</div>
-        <h3 className="text-xl font-semibold text-gray-900 mb-2">No videos yet</h3>
-        <p className="text-gray-500 mb-6">
+        <h3 className="text-xl font-semibold text-foreground mb-2">No videos yet</h3>
+        <p className="text-muted-foreground mb-6">
           Be the first to analyze a video in this category!
         </p>
         <Link
@@ -195,7 +195,7 @@ function InfiniteVideoGrid({
         <div ref={loadMoreRef} className="h-20 flex items-center justify-center">
           <button
             onClick={onLoadMore}
-            className="px-6 py-3 bg-white border border-gray-200 rounded-full text-gray-600 hover:bg-gray-50 hover:border-gray-300 transition-all duration-200 font-medium"
+            className="px-6 py-3 bg-card border border-border rounded-full text-muted-foreground hover:bg-muted hover:border-border transition-all duration-200 font-medium"
           >
             Load more videos
           </button>
@@ -204,7 +204,7 @@ function InfiniteVideoGrid({
 
       {/* End of list indicator */}
       {!hasMore && videos.length > 0 && (
-        <div className="text-center py-8 text-gray-400">
+        <div className="text-center py-8 text-muted-foreground">
           <p>You've reached the end of the list</p>
         </div>
       )}
@@ -280,32 +280,32 @@ export default function EmotionLeaderboardClient({
     fetchVideos(true);
   }, [fetchVideos]);
 
-  const color = emotionData.color;
+  const color = getEmotionColor(emotionKey);
   const emoji = emotionData.emoji;
   const label = emotionData.leaderboardLabel;
 
   return (
-    <div className="min-h-screen flex flex-col bg-gray-50">
+    <div className="min-h-screen flex flex-col bg-background">
       <Header />
 
       <main className="flex-1">
         {/* Hero section */}
         <section
-          className="py-12 lg:py-16 bg-white border-b"
+          className="py-12 lg:py-16 bg-card border-b border-border"
           style={{
-            background: `linear-gradient(135deg, ${color}10 0%, ${color}05 100%)`,
+            background: `linear-gradient(135deg, color-mix(in srgb, ${color} 10%, transparent) 0%, color-mix(in srgb, ${color} 5%, transparent) 100%)`,
           }}
         >
           <Container>
             {/* Breadcrumb */}
-            <nav className="flex items-center gap-2 text-sm text-gray-500 mb-6">
-              <Link href="/" className="hover:text-gray-700 transition-colors">
+            <nav className="flex items-center gap-2 text-sm text-muted-foreground mb-6">
+              <Link href="/" className="hover:text-foreground transition-colors">
                 Home
               </Link>
               <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
               </svg>
-              <Link href="/explore" className="hover:text-gray-700 transition-colors">
+              <Link href="/explore" className="hover:text-foreground transition-colors">
                 Explore
               </Link>
               <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -318,7 +318,7 @@ export default function EmotionLeaderboardClient({
             <div className="flex items-center gap-4 mb-6">
               <span
                 className="text-6xl p-4 rounded-2xl"
-                style={{ backgroundColor: `${color}20` }}
+                style={{ backgroundColor: `color-mix(in srgb, ${color} 20%, transparent)` }}
               >
                 {emoji}
               </span>
@@ -329,7 +329,7 @@ export default function EmotionLeaderboardClient({
                 >
                   {label} Videos
                 </h1>
-                <p className="text-gray-600 mt-2 text-lg">
+                <p className="text-muted-foreground mt-2 text-lg">
                   Videos ranked by {emotionData.label.toLowerCase()} sentiment in comments
                 </p>
               </div>
@@ -351,10 +351,10 @@ export default function EmotionLeaderboardClient({
                   style={{ backgroundColor: color }}
                 />
                 <div>
-                  <h2 className="text-xl font-bold text-gray-900">
+                  <h2 className="text-xl font-bold text-foreground">
                     {videos.length > 0 ? `${videos.length}+ Videos` : 'Loading...'}
                   </h2>
-                  <p className="text-gray-500 text-sm">
+                  <p className="text-muted-foreground text-sm">
                     Ranked by comment sentiment analysis
                   </p>
                 </div>
@@ -362,8 +362,8 @@ export default function EmotionLeaderboardClient({
 
               {/* Sort/filter options (placeholder) */}
               <div className="hidden sm:flex items-center gap-2">
-                <span className="text-sm text-gray-500">Sort by:</span>
-                <select className="px-3 py-1.5 bg-white border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-purple-500">
+                <span className="text-sm text-muted-foreground">Sort by:</span>
+                <select className="px-3 py-1.5 bg-card border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-purple-500">
                   <option>Highest Score</option>
                   <option>Most Recent</option>
                   <option>Most Views</option>
@@ -374,8 +374,8 @@ export default function EmotionLeaderboardClient({
 
             {/* Error state */}
             {error && (
-              <div className="text-center py-8 bg-red-50 rounded-xl mb-6">
-                <p className="text-red-600">{error}</p>
+              <div className="text-center py-8 bg-red-900/20 rounded-xl mb-6">
+                <p className="text-red-400">{error}</p>
                 <button
                   onClick={() => fetchVideos(false)}
                   className="mt-4 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors"
@@ -397,9 +397,9 @@ export default function EmotionLeaderboardClient({
         </section>
 
         {/* Explore other categories section */}
-        <section className="py-12 bg-white border-t">
+        <section className="py-12 bg-card border-t border-border">
           <Container>
-            <h2 className="text-2xl font-bold text-gray-900 mb-6 text-center">
+            <h2 className="text-2xl font-bold text-foreground mb-6 text-center">
               Explore Other Categories
             </h2>
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
@@ -409,12 +409,12 @@ export default function EmotionLeaderboardClient({
                   <Link
                     key={emotion}
                     href={`/explore/${emotion.toLowerCase()}`}
-                    className="group flex flex-col items-center p-4 bg-gray-50 hover:bg-white rounded-xl border border-transparent hover:border-gray-200 transition-all duration-200 hover:shadow-md"
+                    className="group flex flex-col items-center p-4 bg-muted hover:bg-card rounded-xl border border-transparent hover:border-border transition-all duration-200 hover:shadow-md"
                   >
                     <span className="text-3xl mb-2 group-hover:scale-110 transition-transform duration-200">
                       {data.emoji}
                     </span>
-                    <span className="font-medium text-gray-700 text-sm text-center">
+                    <span className="font-medium text-muted-foreground text-sm text-center">
                       {data.leaderboardLabel}
                     </span>
                   </Link>

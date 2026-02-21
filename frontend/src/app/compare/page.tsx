@@ -175,7 +175,7 @@ function VideoComparisonCard({
       </div>
 
       {/* Thumbnail */}
-      <div className="relative aspect-video bg-gray-100">
+      <div className="relative aspect-video bg-muted">
         <Image
           src={video.thumbnailUrlHigh || video.thumbnailUrl}
           alt={video.title}
@@ -190,15 +190,15 @@ function VideoComparisonCard({
 
       {/* Content */}
       <div className="p-4">
-        <h3 className="font-semibold text-gray-900 dark:text-gray-100 line-clamp-2 mb-1">
+        <h3 className="font-semibold text-foreground line-clamp-2 mb-1">
           {video.title}
         </h3>
-        <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">
+        <p className="text-sm text-muted-foreground mb-4">
           {video.channelTitle}
         </p>
 
         {/* Stats */}
-        <div className="flex gap-4 text-sm text-gray-500 dark:text-gray-400 mb-4">
+        <div className="flex gap-4 text-sm text-muted-foreground mb-4">
           <span>{video.stats.commentCount.toLocaleString()} comments</span>
           <span>{video.stats.viewCount.toLocaleString()} views</span>
         </div>
@@ -215,15 +215,14 @@ function DifferenceBar({ difference }: { difference: ComparisonDifference }) {
   const maxBarWidth = 40; // percentage of total width for each side
   const barWidthA = Math.min((difference.videoAPercentage / 50) * maxBarWidth, maxBarWidth);
   const barWidthB = Math.min((difference.videoBPercentage / 50) * maxBarWidth, maxBarWidth);
-  const color = getEmotionColor(difference.emotion);
 
   return (
-    <div className="py-3 border-b border-gray-100 dark:border-gray-800 last:border-0">
+    <div className="py-3 border-b border-border last:border-0">
       <div className="flex items-center justify-between mb-2">
-        <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
+        <span className="text-sm font-medium text-muted-foreground">
           {difference.emoji} {difference.label}
         </span>
-        <span className="text-xs text-gray-500">
+        <span className="text-xs text-muted-foreground">
           {difference.difference.toFixed(1)}% difference
         </span>
       </div>
@@ -240,7 +239,7 @@ function DifferenceBar({ difference }: { difference: ComparisonDifference }) {
           />
         </div>
         {/* Center label */}
-        <div className="w-20 text-center flex-shrink-0 text-xs text-gray-500 px-2">
+        <div className="w-20 text-center flex-shrink-0 text-xs text-muted-foreground px-2">
           {difference.videoAPercentage.toFixed(1)}% | {difference.videoBPercentage.toFixed(1)}%
         </div>
         {/* Video B bar (left-aligned) */}
@@ -261,9 +260,9 @@ function DifferenceBar({ difference }: { difference: ComparisonDifference }) {
 
 // Strength card component
 function StrengthCard({ strength }: { strength: Strength }) {
-  const bgColor = strength.video === 'A' ? 'bg-purple-50 dark:bg-purple-900/20' : 'bg-orange-50 dark:bg-orange-900/20';
-  const borderColor = strength.video === 'A' ? 'border-purple-200 dark:border-purple-800' : 'border-orange-200 dark:border-orange-800';
-  const textColor = strength.video === 'A' ? 'text-purple-700 dark:text-purple-300' : 'text-orange-700 dark:text-orange-300';
+  const bgColor = strength.video === 'A' ? 'bg-purple-900/20' : 'bg-orange-900/20';
+  const borderColor = strength.video === 'A' ? 'border-purple-800' : 'border-orange-800';
+  const textColor = strength.video === 'A' ? 'text-purple-300' : 'text-orange-300';
 
   return (
     <div className={`p-4 rounded-xl border ${bgColor} ${borderColor}`}>
@@ -273,7 +272,7 @@ function StrengthCard({ strength }: { strength: Strength }) {
           <p className={`font-medium ${textColor}`}>
             Video {strength.video}: {strength.title.slice(0, 40)}...
           </p>
-          <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
+          <p className="text-sm text-muted-foreground mt-1">
             {strength.description}
           </p>
         </div>
@@ -452,17 +451,17 @@ function ComparePageContent() {
   const isLoading = loadingA || loadingB || isComparing;
 
   return (
-    <div className="min-h-screen flex flex-col bg-gray-50 dark:bg-gray-900">
+    <div className="min-h-screen flex flex-col bg-background">
       <Header />
 
       <main className="flex-1 py-8">
         <Container>
           {/* Page Header */}
           <div className="text-center mb-8">
-            <h1 className="text-3xl sm:text-4xl font-bold text-gray-900 dark:text-white mb-3">
+            <h1 className="text-3xl sm:text-4xl font-bold text-foreground mb-3">
               Compare Videos
             </h1>
-            <p className="text-gray-600 dark:text-gray-400 max-w-2xl mx-auto">
+            <p className="text-muted-foreground max-w-2xl mx-auto">
               See how audience emotions differ between two videos. Perfect for comparing your content
               to competitors or tracking how your audience sentiment has changed over time.
             </p>
@@ -473,7 +472,7 @@ function ComparePageContent() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {/* Video A Input */}
               <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                <label className="block text-sm font-medium text-muted-foreground mb-2">
                   <span
                     className="inline-block w-6 h-6 rounded-full text-white text-center leading-6 mr-2"
                     style={{ backgroundColor: '#8B5CF6' }}
@@ -493,7 +492,7 @@ function ComparePageContent() {
 
               {/* Video B Input */}
               <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                <label className="block text-sm font-medium text-muted-foreground mb-2">
                   <span
                     className="inline-block w-6 h-6 rounded-full text-white text-center leading-6 mr-2"
                     style={{ backgroundColor: '#F97316' }}
@@ -541,7 +540,7 @@ function ComparePageContent() {
 
             {/* Share message */}
             {shareMessage && (
-              <p className="text-center mt-4 text-sm text-green-600 dark:text-green-400">
+              <p className="text-center mt-4 text-sm text-green-400">
                 {shareMessage}
               </p>
             )}
@@ -575,13 +574,13 @@ function ComparePageContent() {
               {/* Key Differences Section */}
               {differences.length > 0 && (
                 <Card className="p-6 mb-8">
-                  <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
+                  <h2 className="text-xl font-bold text-foreground mb-4 flex items-center gap-2">
                     <svg className="w-6 h-6 text-yellow-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
                     </svg>
                     Key Differences
                   </h2>
-                  <p className="text-gray-600 dark:text-gray-400 text-sm mb-4">
+                  <p className="text-muted-foreground text-sm mb-4">
                     Emotions where audience reactions differ by 5% or more
                   </p>
 
@@ -589,15 +588,15 @@ function ComparePageContent() {
                   <div className="flex justify-center gap-6 mb-4 text-sm">
                     <div className="flex items-center gap-2">
                       <div className="w-4 h-4 rounded" style={{ backgroundColor: '#8B5CF6' }} />
-                      <span className="text-gray-600 dark:text-gray-400">Video A</span>
+                      <span className="text-muted-foreground">Video A</span>
                     </div>
                     <div className="flex items-center gap-2">
                       <div className="w-4 h-4 rounded" style={{ backgroundColor: '#F97316' }} />
-                      <span className="text-gray-600 dark:text-gray-400">Video B</span>
+                      <span className="text-muted-foreground">Video B</span>
                     </div>
                   </div>
 
-                  <div className="divide-y divide-gray-100 dark:divide-gray-800">
+                  <div className="divide-y divide-border">
                     {differences.map((diff) => (
                       <DifferenceBar key={diff.emotion} difference={diff} />
                     ))}
@@ -609,10 +608,10 @@ function ComparePageContent() {
               {differences.length === 0 && (
                 <Card className="p-6 mb-8 text-center">
                   <div className="text-4xl mb-2">🤝</div>
-                  <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">
+                  <h3 className="text-lg font-semibold text-foreground mb-2">
                     Similar Audience Reactions
                   </h3>
-                  <p className="text-gray-600 dark:text-gray-400">
+                  <p className="text-muted-foreground">
                     These videos have remarkably similar emotional responses from viewers.
                     No significant differences detected (threshold: 5%).
                   </p>
@@ -622,13 +621,13 @@ function ComparePageContent() {
               {/* Strengths Section */}
               {strengths.length > 0 && (
                 <Card className="p-6">
-                  <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
+                  <h2 className="text-xl font-bold text-foreground mb-4 flex items-center gap-2">
                     <svg className="w-6 h-6 text-green-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                     </svg>
                     Your Strengths
                   </h2>
-                  <p className="text-gray-600 dark:text-gray-400 text-sm mb-4">
+                  <p className="text-muted-foreground text-sm mb-4">
                     Positive audience reactions that stand out for each video
                   </p>
 
@@ -646,10 +645,10 @@ function ComparePageContent() {
           {!hasVideos && !isLoading && (
             <Card className="p-12 text-center">
               <div className="text-6xl mb-4">🔍</div>
-              <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-2">
+              <h3 className="text-xl font-semibold text-foreground mb-2">
                 Ready to Compare
               </h3>
-              <p className="text-gray-600 dark:text-gray-400 max-w-md mx-auto">
+              <p className="text-muted-foreground max-w-md mx-auto">
                 Enter two YouTube video URLs above to see how their audience emotions compare.
                 Videos must be analyzed first before comparing.
               </p>
@@ -666,15 +665,15 @@ function ComparePageContent() {
 // Loading fallback for Suspense
 function ComparePageLoading() {
   return (
-    <div className="min-h-screen flex flex-col bg-gray-50 dark:bg-gray-900">
+    <div className="min-h-screen flex flex-col bg-background">
       <Header />
       <main className="flex-1 py-8">
         <Container>
           <div className="text-center mb-8">
-            <h1 className="text-3xl sm:text-4xl font-bold text-gray-900 dark:text-white mb-3">
+            <h1 className="text-3xl sm:text-4xl font-bold text-foreground mb-3">
               Compare Videos
             </h1>
-            <p className="text-gray-600 dark:text-gray-400">Loading...</p>
+            <p className="text-muted-foreground">Loading...</p>
           </div>
         </Container>
       </main>

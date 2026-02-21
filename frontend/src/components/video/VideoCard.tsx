@@ -55,13 +55,13 @@ function EmotionScoreBar({
   return (
     <div className="flex items-center gap-2">
       <span className="text-sm w-6">{emoji}</span>
-      <div className="flex-1 h-2 bg-gray-100 rounded-full overflow-hidden">
+      <div className="flex-1 h-2 bg-muted rounded-full overflow-hidden">
         <div
           className="h-full rounded-full transition-all duration-500"
           style={{ width: `${percentage}%`, backgroundColor: color }}
         />
       </div>
-      <span className="text-xs text-gray-500 w-8 text-right">{Math.round(score)}%</span>
+      <span className="text-xs text-muted-foreground w-8 text-right">{Math.round(score)}%</span>
     </div>
   );
 }
@@ -119,7 +119,7 @@ const VideoCard: React.FC<VideoCardProps> = ({
         } flex-shrink-0`}
       >
         {/* Thumbnail */}
-        <div className="relative aspect-video bg-gray-100 overflow-hidden">
+        <div className="relative aspect-video bg-muted overflow-hidden">
           {rank && <RankBadge rank={rank} />}
           <Image
             src={thumbnail || `https://i.ytimg.com/vi/${id}/mqdefault.jpg`}
@@ -140,16 +140,16 @@ const VideoCard: React.FC<VideoCardProps> = ({
         {/* Content */}
         <div className={`${isLarge ? 'p-5' : 'p-4'}`}>
           <h3
-            className={`font-semibold text-gray-900 line-clamp-2 group-hover:text-purple-600 transition-colors ${
+            className={`font-semibold text-foreground line-clamp-2 group-hover:text-purple-400 transition-colors ${
               isLarge ? 'text-lg' : 'text-base'
             }`}
           >
             {title}
           </h3>
-          <p className="text-sm text-gray-500 mt-1">{channel}</p>
+          <p className="text-sm text-muted-foreground mt-1">{channel}</p>
 
           {/* View count and comment count */}
-          <div className="flex items-center gap-3 mt-2 text-xs text-gray-400">
+          <div className="flex items-center gap-3 mt-2 text-xs text-muted-foreground">
             {viewCount !== undefined && (
               <span className="flex items-center gap-1">
                 <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -195,8 +195,8 @@ const VideoCard: React.FC<VideoCardProps> = ({
 
           {/* Highlight comment preview for large cards */}
           {isLarge && highlightComment && (
-            <div className="mt-4 p-3 bg-gray-50 rounded-lg border-l-4" style={{ borderColor: dominantEmotionColor }}>
-              <p className="text-sm text-gray-600 line-clamp-2 italic">"{highlightComment}"</p>
+            <div className="mt-4 p-3 bg-muted rounded-lg border-l-4" style={{ borderColor: dominantEmotionColor }}>
+              <p className="text-sm text-muted-foreground line-clamp-2 italic">"{highlightComment}"</p>
             </div>
           )}
         </div>
@@ -215,21 +215,21 @@ export function VideoCardSkeleton({ size = 'default' }: { size?: 'default' | 'la
     <div
       className={`${
         isLarge ? 'min-w-[320px] max-w-[400px]' : 'min-w-[280px] max-w-[320px]'
-      } flex-shrink-0 bg-white rounded-xl shadow-md overflow-hidden`}
+      } flex-shrink-0 bg-card rounded-xl shadow-md overflow-hidden`}
     >
-      <div className="aspect-video w-full bg-gray-200 animate-pulse" />
+      <div className="aspect-video w-full bg-muted animate-pulse" />
       <div className={`${isLarge ? 'p-5' : 'p-4'} space-y-3`}>
-        <div className="h-4 bg-gray-200 rounded animate-pulse w-full" />
-        <div className="h-4 bg-gray-200 rounded animate-pulse w-3/4" />
-        <div className="h-3 bg-gray-200 rounded animate-pulse w-1/2" />
+        <div className="h-4 bg-muted rounded animate-pulse w-full" />
+        <div className="h-4 bg-muted rounded animate-pulse w-3/4" />
+        <div className="h-3 bg-muted rounded animate-pulse w-1/2" />
         {isLarge && (
           <>
             <div className="space-y-2 mt-4">
-              <div className="h-2 bg-gray-200 rounded animate-pulse w-full" />
-              <div className="h-2 bg-gray-200 rounded animate-pulse w-4/5" />
-              <div className="h-2 bg-gray-200 rounded animate-pulse w-3/5" />
+              <div className="h-2 bg-muted rounded animate-pulse w-full" />
+              <div className="h-2 bg-muted rounded animate-pulse w-4/5" />
+              <div className="h-2 bg-muted rounded animate-pulse w-3/5" />
             </div>
-            <div className="h-16 bg-gray-100 rounded-lg animate-pulse mt-4" />
+            <div className="h-16 bg-muted rounded-lg animate-pulse mt-4" />
           </>
         )}
       </div>

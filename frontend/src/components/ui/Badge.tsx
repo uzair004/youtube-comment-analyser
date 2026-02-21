@@ -1,13 +1,10 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import {
   getEmotionColor,
-  getEmotionTextColor,
-  getEmotionBgLight,
-  getEmotionBgDark,
   getEmotionEmoji,
-  getEmotionLabel
+  getEmotionLabel,
 } from '@/lib/emotions';
 
 export type BadgeSize = 'sm' | 'md';
@@ -30,43 +27,9 @@ const Badge: React.FC<BadgeProps> = ({
   showEmoji = true,
   className = '',
 }) => {
-  const [isDark, setIsDark] = useState(false);
-
-  useEffect(() => {
-    // Check for dark mode preference
-    const checkDarkMode = () => {
-      setIsDark(
-        document.documentElement.classList.contains('dark') ||
-        window.matchMedia('(prefers-color-scheme: dark)').matches
-      );
-    };
-
-    checkDarkMode();
-
-    // Listen for changes
-    const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
-    mediaQuery.addEventListener('change', checkDarkMode);
-
-    // Also observe class changes on html element
-    const observer = new MutationObserver(checkDarkMode);
-    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
-
-    return () => {
-      mediaQuery.removeEventListener('change', checkDarkMode);
-      observer.disconnect();
-    };
-  }, []);
-
-  const accentColor = getEmotionColor(emotion);
-  const textColor = getEmotionTextColor(emotion);
-  const bgLight = getEmotionBgLight(emotion);
-  const bgDark = getEmotionBgDark(emotion);
+  const color = getEmotionColor(emotion);
   const emoji = getEmotionEmoji(emotion);
   const label = getEmotionLabel(emotion);
-
-  // Use accessible colors based on theme
-  const bgColor = isDark ? bgDark : bgLight;
-  const finalTextColor = isDark ? '#FFFFFF' : textColor;
 
   return (
     <span
@@ -80,9 +43,9 @@ const Badge: React.FC<BadgeProps> = ({
         ${className}
       `.trim()}
       style={{
-        backgroundColor: bgColor,
-        color: finalTextColor,
-        borderColor: accentColor,
+        backgroundColor: `color-mix(in srgb, ${color} 20%, transparent)`,
+        color: color,
+        borderColor: color,
       }}
     >
       {showEmoji && <span>{emoji}</span>}

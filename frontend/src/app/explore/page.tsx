@@ -54,12 +54,12 @@ function EmotionTab({
         ${
           isActive
             ? 'text-white shadow-lg scale-105'
-            : 'bg-white text-gray-600 hover:bg-gray-50 border border-gray-200 hover:border-gray-300'
+            : 'bg-card text-muted-foreground hover:bg-muted border border-border hover:border-border'
         }
       `}
       style={
         isActive
-          ? { backgroundColor: color, boxShadow: `0 4px 14px ${color}40` }
+          ? { backgroundColor: color, boxShadow: `0 4px 14px color-mix(in srgb, ${color} 40%, transparent)` }
           : undefined
       }
     >
@@ -80,8 +80,8 @@ function EmotionTabBar({
   return (
     <div className="relative">
       {/* Gradient fade on edges */}
-      <div className="absolute left-0 top-0 bottom-0 w-8 bg-gradient-to-r from-gray-50 to-transparent z-10 pointer-events-none" />
-      <div className="absolute right-0 top-0 bottom-0 w-8 bg-gradient-to-l from-gray-50 to-transparent z-10 pointer-events-none" />
+      <div className="absolute left-0 top-0 bottom-0 w-8 bg-gradient-to-r from-background to-transparent z-10 pointer-events-none" />
+      <div className="absolute right-0 top-0 bottom-0 w-8 bg-gradient-to-l from-background to-transparent z-10 pointer-events-none" />
 
       {/* Scrollable tab container */}
       <div
@@ -121,10 +121,10 @@ function VideoGrid({
 
   if (videos.length === 0) {
     return (
-      <div className="text-center py-16 bg-white rounded-2xl">
+      <div className="text-center py-16 bg-card rounded-2xl">
         <div className="text-6xl mb-4">🎬</div>
-        <h3 className="text-xl font-semibold text-gray-900 mb-2">No videos yet</h3>
-        <p className="text-gray-500 mb-6">
+        <h3 className="text-xl font-semibold text-foreground mb-2">No videos yet</h3>
+        <p className="text-muted-foreground mb-6">
           Be the first to analyze a video in this category!
         </p>
         <Link
@@ -227,11 +227,11 @@ export default function ExplorePage() {
   }, [activeEmotion, isInitialLoad]);
 
   const activeEmotionData = EMOTIONS[activeEmotion];
-  const activeColor = activeEmotionData.color;
+  const activeColor = getEmotionColor(activeEmotion);
   const activeLabel = activeEmotionData.leaderboardLabel;
 
   return (
-    <div className="min-h-screen flex flex-col bg-gray-50">
+    <div className="min-h-screen flex flex-col bg-background">
       <Header />
 
       <main className="flex-1">
@@ -241,12 +241,12 @@ export default function ExplorePage() {
           <div
             className="absolute inset-0 transition-opacity duration-300 ease-in-out"
             style={{
-              background: `linear-gradient(135deg, ${activeColor}10 0%, ${activeColor}05 100%)`,
+              background: `linear-gradient(135deg, color-mix(in srgb, ${activeColor} 10%, transparent) 0%, color-mix(in srgb, ${activeColor} 5%, transparent) 100%)`,
             }}
           />
           <Container className="relative z-10">
             <div className="text-center mb-8">
-              <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-gray-900 mb-4">
+              <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-foreground mb-4">
                 Explore{' '}
                 <span
                   className="transition-colors duration-300"
@@ -256,7 +256,7 @@ export default function ExplorePage() {
                 </span>{' '}
                 Videos
               </h1>
-              <p className="text-lg text-gray-600 max-w-2xl mx-auto">
+              <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
                 Discover YouTube videos ranked by their comment sentiment. Find the most emotional,
                 educational, or entertaining content.
               </p>
@@ -278,15 +278,15 @@ export default function ExplorePage() {
               <div>
                 <div className="flex items-center gap-3">
                   <span className="text-3xl">{activeEmotionData.emoji}</span>
-                  <h2 className="text-2xl font-bold text-gray-900">{activeLabel}</h2>
+                  <h2 className="text-2xl font-bold text-foreground">{activeLabel}</h2>
                 </div>
-                <p className="text-gray-500 mt-1">
+                <p className="text-muted-foreground mt-1">
                   Top videos ranked by {activeEmotionData.label.toLowerCase()} sentiment
                 </p>
               </div>
               <Link
                 href={`/explore/${activeEmotion.toLowerCase()}`}
-                className="flex items-center gap-2 text-purple-600 hover:text-purple-700 font-medium transition-colors"
+                className="flex items-center gap-2 text-purple-400 hover:text-purple-300 font-medium transition-colors"
               >
                 View all
                 <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -302,8 +302,8 @@ export default function ExplorePage() {
 
             {/* Error state */}
             {error && (
-              <div className="text-center py-8 bg-red-50 rounded-xl mb-6">
-                <p className="text-red-600">{error}</p>
+              <div className="text-center py-8 bg-red-900/20 rounded-xl mb-6">
+                <p className="text-red-400">{error}</p>
                 <button
                   onClick={() => setActiveEmotion(activeEmotion)}
                   className="mt-4 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors"
@@ -319,9 +319,9 @@ export default function ExplorePage() {
         </section>
 
         {/* Browse by category section */}
-        <section className="py-12 bg-white">
+        <section className="py-12 bg-card">
           <Container>
-            <h2 className="text-2xl font-bold text-gray-900 mb-8 text-center">
+            <h2 className="text-2xl font-bold text-foreground mb-8 text-center">
               Browse by Category
             </h2>
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
@@ -331,17 +331,12 @@ export default function ExplorePage() {
                   <Link
                     key={emotion}
                     href={`/explore/${emotion.toLowerCase()}`}
-                    className="group flex flex-col items-center p-6 bg-gray-50 hover:bg-white rounded-xl border-2 border-transparent hover:border-gray-200 transition-all duration-200 hover:shadow-lg"
-                    style={
-                      {
-                        '--hover-border-color': data.color,
-                      } as React.CSSProperties
-                    }
+                    className="group flex flex-col items-center p-6 bg-muted hover:bg-card rounded-xl border-2 border-transparent hover:border-border transition-all duration-200 hover:shadow-lg"
                   >
                     <span className="text-4xl mb-3 group-hover:scale-110 transition-transform duration-200">
                       {data.emoji}
                     </span>
-                    <span className="font-medium text-gray-900 text-sm text-center">
+                    <span className="font-medium text-foreground text-sm text-center">
                       {data.leaderboardLabel}
                     </span>
                   </Link>

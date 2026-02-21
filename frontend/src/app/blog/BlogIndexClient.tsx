@@ -37,7 +37,7 @@ function CategoryFilter({
           className={`px-4 py-2 rounded-full text-sm font-medium transition-all duration-200 ${
             activeCategory === cat.value
               ? 'bg-purple-600 text-white shadow-md'
-              : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+              : 'bg-muted text-muted-foreground hover:bg-muted/80'
           }`}
         >
           {cat.label}
@@ -61,9 +61,9 @@ function MostReadSidebar({ posts }: { posts: BlogPost[] }) {
   }
 
   return (
-    <div className="bg-gray-50 rounded-xl p-6">
-      <h2 className="text-lg font-bold text-gray-900 mb-4 flex items-center gap-2">
-        <svg className="w-5 h-5 text-purple-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+    <div className="bg-muted rounded-xl p-6">
+      <h2 className="text-lg font-bold text-foreground mb-4 flex items-center gap-2">
+        <svg className="w-5 h-5 text-purple-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
         </svg>
         Most Read
@@ -75,14 +75,14 @@ function MostReadSidebar({ posts }: { posts: BlogPost[] }) {
             href={`/blog/${post.slug}`}
             className="group flex gap-3 items-start"
           >
-            <span className="flex-shrink-0 w-6 h-6 bg-purple-100 text-purple-600 rounded-full flex items-center justify-center text-sm font-bold">
+            <span className="flex-shrink-0 w-6 h-6 bg-purple-900/30 text-purple-400 rounded-full flex items-center justify-center text-sm font-bold">
               {index + 1}
             </span>
             <div className="flex-1 min-w-0">
-              <h3 className="text-sm font-medium text-gray-900 line-clamp-2 group-hover:text-purple-600 transition-colors">
+              <h3 className="text-sm font-medium text-foreground line-clamp-2 group-hover:text-purple-400 transition-colors">
                 {post.title}
               </h3>
-              <p className="text-xs text-gray-500 mt-1">
+              <p className="text-xs text-muted-foreground mt-1">
                 {post.views ? `${post.views.toLocaleString()} views` : 'New'}
               </p>
             </div>
@@ -97,15 +97,15 @@ function MostReadSidebar({ posts }: { posts: BlogPost[] }) {
 function EmptyState({ category }: { category: BlogCategory | 'all' }) {
   return (
     <div className="text-center py-16">
-      <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
-        <svg className="w-8 h-8 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <div className="w-16 h-16 bg-muted rounded-full flex items-center justify-center mx-auto mb-4">
+        <svg className="w-8 h-8 text-muted-foreground" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z" />
         </svg>
       </div>
-      <h3 className="text-lg font-semibold text-gray-900 mb-2">
+      <h3 className="text-lg font-semibold text-foreground mb-2">
         No posts yet
       </h3>
-      <p className="text-gray-600 max-w-md mx-auto">
+      <p className="text-muted-foreground max-w-md mx-auto">
         {category === 'all'
           ? 'Check back soon for the latest insights from YouTube comments.'
           : `No ${category} posts available yet. Check back soon!`}
@@ -126,18 +126,18 @@ export default function BlogIndexClient({ initialPosts }: BlogIndexClientProps) 
   }, [initialPosts, activeCategory]);
 
   return (
-    <div className="bg-gradient-to-b from-gray-50 to-white min-h-screen">
+    <div className="bg-background min-h-screen">
       {/* Hero Section */}
       <section className="py-12 md:py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-3xl mx-auto">
-            <h1 className="text-4xl md:text-5xl font-bold text-gray-900 mb-4">
-              <span className="bg-gradient-to-r from-purple-600 via-pink-500 to-orange-400 bg-clip-text text-transparent">
+            <h1 className="text-4xl md:text-5xl font-bold text-foreground mb-4">
+              <span className="bg-gradient-to-r from-purple-400 via-pink-400 to-orange-400 bg-clip-text text-transparent">
                 CommentPulse
               </span>{' '}
               Blog
             </h1>
-            <p className="text-lg text-gray-600">
+            <p className="text-lg text-muted-foreground">
               Discover the latest drama, funniest moments, and trending insights from YouTube comments.
               Our AI-powered analysis reveals what viewers really think.
             </p>
@@ -219,16 +219,16 @@ export default function BlogIndexClient({ initialPosts }: BlogIndexClientProps) 
 // Export loading skeleton for Suspense
 export function BlogIndexSkeleton() {
   return (
-    <div className="bg-gradient-to-b from-gray-50 to-white min-h-screen">
+    <div className="bg-background min-h-screen">
       <section className="py-12 md:py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-3xl mx-auto">
-            <div className="h-12 bg-gray-200 rounded-lg animate-pulse w-3/4 mx-auto mb-4" />
-            <div className="h-6 bg-gray-200 rounded animate-pulse w-full" />
+            <div className="h-12 bg-muted rounded-lg animate-pulse w-3/4 mx-auto mb-4" />
+            <div className="h-6 bg-muted rounded animate-pulse w-full" />
           </div>
           <div className="mt-8 flex justify-center gap-2">
             {[1, 2, 3, 4, 5].map((i) => (
-              <div key={i} className="h-10 w-24 bg-gray-200 rounded-full animate-pulse" />
+              <div key={i} className="h-10 w-24 bg-muted rounded-full animate-pulse" />
             ))}
           </div>
         </div>
@@ -245,15 +245,15 @@ export function BlogIndexSkeleton() {
               </div>
             </div>
             <aside className="lg:w-80 flex-shrink-0">
-              <div className="bg-gray-100 rounded-xl p-6 animate-pulse">
-                <div className="h-6 bg-gray-200 rounded w-1/2 mb-4" />
+              <div className="bg-muted rounded-xl p-6 animate-pulse">
+                <div className="h-6 bg-muted rounded w-1/2 mb-4" />
                 <div className="space-y-4">
                   {[1, 2, 3, 4, 5].map((i) => (
                     <div key={i} className="flex gap-3">
-                      <div className="w-6 h-6 bg-gray-200 rounded-full" />
+                      <div className="w-6 h-6 bg-muted rounded-full" />
                       <div className="flex-1 space-y-2">
-                        <div className="h-4 bg-gray-200 rounded w-full" />
-                        <div className="h-3 bg-gray-200 rounded w-1/3" />
+                        <div className="h-4 bg-muted rounded w-full" />
+                        <div className="h-3 bg-muted rounded w-1/3" />
                       </div>
                     </div>
                   ))}

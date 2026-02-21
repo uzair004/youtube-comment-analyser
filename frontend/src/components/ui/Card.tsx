@@ -11,7 +11,7 @@ const Card = forwardRef<HTMLDivElement, CardProps>(
       <div
         ref={ref}
         className={`
-          bg-white dark:bg-card
+          bg-card
           rounded-xl
           shadow-md
           ${hover ? 'card-hover cursor-pointer' : ''}

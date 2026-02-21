@@ -71,7 +71,7 @@ const BlogCard: React.FC<BlogCardProps> = ({
         className="group overflow-hidden h-full flex flex-col"
       >
         {/* Featured Image */}
-        <div className="relative aspect-[16/9] bg-gray-100 overflow-hidden">
+        <div className="relative aspect-[16/9] bg-muted overflow-hidden">
           <Image
             src={featuredImage}
             alt={title}
@@ -90,16 +90,16 @@ const BlogCard: React.FC<BlogCardProps> = ({
 
         {/* Content */}
         <div className="p-5 flex flex-col flex-1">
-          <h3 className="font-semibold text-gray-900 text-lg line-clamp-2 group-hover:text-purple-600 transition-colors">
+          <h3 className="font-semibold text-foreground text-lg line-clamp-2 group-hover:text-purple-400 transition-colors">
             {title}
           </h3>
 
-          <p className="text-gray-600 text-sm mt-2 line-clamp-3 flex-1">
+          <p className="text-muted-foreground text-sm mt-2 line-clamp-3 flex-1">
             {excerpt}
           </p>
 
           {/* Meta info */}
-          <div className="flex items-center gap-3 mt-4 text-xs text-gray-400">
+          <div className="flex items-center gap-3 mt-4 text-xs text-muted-foreground">
             <time dateTime={publishedAt}>{formatDate(publishedAt)}</time>
             {readTime && (
               <>
@@ -119,14 +119,14 @@ export default BlogCard;
 // Export skeleton component for loading states
 export function BlogCardSkeleton() {
   return (
-    <div className="bg-white rounded-xl shadow-md overflow-hidden">
-      <div className="aspect-[16/9] w-full bg-gray-200 animate-pulse" />
+    <div className="bg-card rounded-xl shadow-md overflow-hidden">
+      <div className="aspect-[16/9] w-full bg-muted animate-pulse" />
       <div className="p-5 space-y-3">
-        <div className="h-5 bg-gray-200 rounded animate-pulse w-3/4" />
-        <div className="h-5 bg-gray-200 rounded animate-pulse w-full" />
-        <div className="h-4 bg-gray-200 rounded animate-pulse w-full" />
-        <div className="h-4 bg-gray-200 rounded animate-pulse w-2/3" />
-        <div className="h-3 bg-gray-200 rounded animate-pulse w-1/3 mt-4" />
+        <div className="h-5 bg-muted rounded animate-pulse w-3/4" />
+        <div className="h-5 bg-muted rounded animate-pulse w-full" />
+        <div className="h-4 bg-muted rounded animate-pulse w-full" />
+        <div className="h-4 bg-muted rounded animate-pulse w-2/3" />
+        <div className="h-3 bg-muted rounded animate-pulse w-1/3 mt-4" />
       </div>
     </div>
   );

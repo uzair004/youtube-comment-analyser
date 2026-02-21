@@ -53,20 +53,20 @@ export default function EmailCapture({ variant = 'default' }: EmailCaptureProps)
       className={`py-16 px-4 ${
         isGradient
           ? 'bg-gradient-to-r from-purple-600 via-purple-700 to-indigo-800'
-          : 'bg-gray-50'
+          : 'bg-muted'
       }`}
     >
       <div className="mx-auto max-w-2xl text-center">
         <h2
           className={`text-3xl font-bold mb-4 ${
-            isGradient ? 'text-white' : 'text-gray-900'
+            isGradient ? 'text-white' : 'text-foreground'
           }`}
         >
           Get the Weekly Drama Report
         </h2>
         <p
           className={`text-lg mb-8 ${
-            isGradient ? 'text-purple-100' : 'text-gray-600'
+            isGradient ? 'text-purple-100' : 'text-muted-foreground'
           }`}
         >
           Every week, we analyze the most controversial videos and deliver insights
@@ -89,7 +89,7 @@ export default function EmailCapture({ variant = 'default' }: EmailCaptureProps)
               className={`w-full px-4 py-3 rounded-lg border focus:outline-none focus:ring-2 focus:ring-purple-500 focus:ring-offset-2 ${
                 isGradient
                   ? 'bg-white/10 border-white/20 text-white placeholder-white/60 focus:ring-offset-purple-700'
-                  : 'bg-white border-gray-300 text-gray-900 placeholder-gray-500 focus:ring-offset-white'
+                  : 'bg-card border-border text-foreground placeholder-muted-foreground focus:ring-offset-background'
               }`}
               disabled={status === 'loading'}
             />
@@ -99,8 +99,8 @@ export default function EmailCapture({ variant = 'default' }: EmailCaptureProps)
             disabled={status === 'loading'}
             className={`px-6 py-3 rounded-lg font-semibold transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-purple-500 focus:ring-offset-2 ${
               isGradient
-                ? 'bg-white text-purple-700 hover:bg-gray-100 focus:ring-offset-purple-700'
-                : 'bg-purple-600 text-white hover:bg-purple-700 focus:ring-offset-white'
+                ? 'bg-white text-purple-700 hover:bg-purple-50 focus:ring-offset-purple-700'
+                : 'bg-purple-600 text-white hover:bg-purple-700 focus:ring-offset-background'
             }`}
           >
             {status === 'loading' ? (
@@ -146,10 +146,10 @@ export default function EmailCapture({ variant = 'default' }: EmailCaptureProps)
                 status === 'success'
                   ? isGradient
                     ? 'text-green-300'
-                    : 'text-green-600'
+                    : 'text-green-400'
                   : isGradient
                   ? 'text-red-300'
-                  : 'text-red-600'
+                  : 'text-red-400'
               }`}
             >
               {message}
@@ -159,7 +159,7 @@ export default function EmailCapture({ variant = 'default' }: EmailCaptureProps)
 
         <p
           className={`mt-4 text-xs ${
-            isGradient ? 'text-purple-200' : 'text-gray-500'
+            isGradient ? 'text-purple-200' : 'text-muted-foreground'
           }`}
         >
           No spam, unsubscribe anytime. We respect your privacy.

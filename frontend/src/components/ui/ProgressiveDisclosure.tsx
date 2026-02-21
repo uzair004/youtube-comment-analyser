@@ -32,7 +32,7 @@ const ProgressiveDisclosure = forwardRef<HTMLDivElement, ProgressiveDisclosurePr
         <button
           type="button"
           onClick={() => setIsExpanded(!isExpanded)}
-          className="mt-2 text-sm text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 underline underline-offset-2 transition-colors"
+          className="mt-2 text-sm text-muted-foreground hover:text-foreground underline underline-offset-2 transition-colors"
           aria-expanded={isExpanded}
         >
           {isExpanded ? collapseLabel : expandLabel}

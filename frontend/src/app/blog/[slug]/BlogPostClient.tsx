@@ -76,16 +76,16 @@ function ShareButtons({ title, url }: { title: string; url: string }) {
 
   return (
     <div className="flex items-center gap-3">
-      <span className="text-sm text-gray-500">Share:</span>
+      <span className="text-sm text-muted-foreground">Share:</span>
 
       {/* Twitter/X Share Button */}
       <button
         onClick={handleTwitterShare}
-        className="p-2 rounded-full bg-gray-100 hover:bg-gray-200 transition-colors group"
+        className="p-2 rounded-full bg-muted hover:bg-muted/80 transition-colors group"
         aria-label="Share on Twitter"
       >
         <svg
-          className="w-5 h-5 text-gray-600 group-hover:text-gray-900"
+          className="w-5 h-5 text-muted-foreground group-hover:text-foreground"
           fill="currentColor"
           viewBox="0 0 24 24"
         >
@@ -98,8 +98,8 @@ function ShareButtons({ title, url }: { title: string; url: string }) {
         onClick={handleCopyLink}
         className={`p-2 rounded-full transition-colors ${
           copied
-            ? 'bg-green-100 text-green-600'
-            : 'bg-gray-100 hover:bg-gray-200 text-gray-600 hover:text-gray-900'
+            ? 'bg-green-900/30 text-green-400'
+            : 'bg-muted hover:bg-muted/80 text-muted-foreground hover:text-foreground'
         }`}
         aria-label="Copy link"
       >
@@ -132,9 +132,9 @@ function renderMarkdown(content: string): string {
   let html = content;
 
   // Headers
-  html = html.replace(/^### (.*$)/gim, '<h3 class="text-xl font-bold text-gray-900 mt-8 mb-4">$1</h3>');
-  html = html.replace(/^## (.*$)/gim, '<h2 class="text-2xl font-bold text-gray-900 mt-10 mb-4">$1</h2>');
-  html = html.replace(/^# (.*$)/gim, '<h1 class="text-3xl font-bold text-gray-900 mt-10 mb-4">$1</h1>');
+  html = html.replace(/^### (.*$)/gim, '<h3 class="text-xl font-bold text-foreground mt-8 mb-4">$1</h3>');
+  html = html.replace(/^## (.*$)/gim, '<h2 class="text-2xl font-bold text-foreground mt-10 mb-4">$1</h2>');
+  html = html.replace(/^# (.*$)/gim, '<h1 class="text-3xl font-bold text-foreground mt-10 mb-4">$1</h1>');
 
   // Bold and italic
   html = html.replace(/\*\*\*(.*?)\*\*\*/g, '<strong class="font-bold"><em>$1</em></strong>');
@@ -144,22 +144,22 @@ function renderMarkdown(content: string): string {
   // Links
   html = html.replace(
     /\[([^\]]+)\]\(([^)]+)\)/g,
-    '<a href="$2" class="text-purple-600 hover:text-purple-800 underline" target="_blank" rel="noopener noreferrer">$1</a>'
+    '<a href="$2" class="text-purple-400 hover:text-purple-300 underline" target="_blank" rel="noopener noreferrer">$1</a>'
   );
 
   // Code blocks
   html = html.replace(
     /```([\s\S]*?)```/g,
-    '<pre class="bg-gray-100 rounded-lg p-4 overflow-x-auto my-4"><code class="text-sm text-gray-800">$1</code></pre>'
+    '<pre class="bg-muted rounded-lg p-4 overflow-x-auto my-4"><code class="text-sm text-foreground">$1</code></pre>'
   );
 
   // Inline code
-  html = html.replace(/`([^`]+)`/g, '<code class="bg-gray-100 px-1.5 py-0.5 rounded text-sm text-purple-600">$1</code>');
+  html = html.replace(/`([^`]+)`/g, '<code class="bg-muted px-1.5 py-0.5 rounded text-sm text-purple-400">$1</code>');
 
   // Blockquotes
   html = html.replace(
     /^> (.*$)/gim,
-    '<blockquote class="border-l-4 border-purple-500 pl-4 my-4 italic text-gray-700">$1</blockquote>'
+    '<blockquote class="border-l-4 border-purple-500 pl-4 my-4 italic text-muted-foreground">$1</blockquote>'
   );
 
   // Unordered lists
@@ -192,7 +192,7 @@ function renderMarkdown(content: string): string {
         !trimmed.startsWith('<blockquote') &&
         !trimmed.startsWith('<pre')
       ) {
-        return `<p class="text-gray-700 leading-relaxed my-4">${trimmed}</p>`;
+        return `<p class="text-muted-foreground leading-relaxed my-4">${trimmed}</p>`;
       }
       return trimmed;
     })
@@ -211,8 +211,8 @@ function RelatedPosts({ posts }: { posts: RelatedPost[] }) {
   }
 
   return (
-    <section className="mt-16 pt-12 border-t border-gray-200">
-      <h2 className="text-2xl font-bold text-gray-900 mb-8">Related Posts</h2>
+    <section className="mt-16 pt-12 border-t border-border">
+      <h2 className="text-2xl font-bold text-foreground mb-8">Related Posts</h2>
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
         {posts.map((post) => (
           <BlogCard
@@ -235,7 +235,7 @@ export default function BlogPostClient({ post, relatedPosts }: BlogPostClientPro
   const siteUrl = typeof window !== 'undefined' ? window.location.origin : '';
 
   return (
-    <article className="bg-white">
+    <article className="bg-background">
       {/* Hero Section */}
       <div className="relative bg-gray-900">
         {/* Featured Image */}
@@ -289,10 +289,10 @@ export default function BlogPostClient({ post, relatedPosts }: BlogPostClientPro
       {/* Content Section */}
       <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 py-12">
         {/* Share Buttons */}
-        <div className="flex justify-between items-center mb-8 pb-8 border-b border-gray-200">
+        <div className="flex justify-between items-center mb-8 pb-8 border-b border-border">
           <ShareButtons title={post.title} url={`${siteUrl}/blog/${post.slug}`} />
           {post.views && (
-            <span className="text-sm text-gray-500">
+            <span className="text-sm text-muted-foreground">
               {post.views.toLocaleString()} views
             </span>
           )}
@@ -300,21 +300,21 @@ export default function BlogPostClient({ post, relatedPosts }: BlogPostClientPro
 
         {/* Article Content */}
         <div
-          className="prose prose-lg max-w-none"
+          className="prose prose-lg prose-invert max-w-none"
           dangerouslySetInnerHTML={{ __html: renderMarkdown(post.content) }}
         />
 
         {/* Tags */}
         {post.tags && post.tags.length > 0 && (
-          <div className="mt-12 pt-8 border-t border-gray-200">
-            <h3 className="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-4">
+          <div className="mt-12 pt-8 border-t border-border">
+            <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider mb-4">
               Tags
             </h3>
             <div className="flex flex-wrap gap-2">
               {post.tags.map((tag) => (
                 <span
                   key={tag}
-                  className="px-3 py-1 bg-gray-100 text-gray-700 rounded-full text-sm hover:bg-gray-200 transition-colors"
+                  className="px-3 py-1 bg-muted text-muted-foreground rounded-full text-sm hover:bg-muted/80 transition-colors"
                 >
                   {tag}
                 </span>
@@ -324,8 +324,8 @@ export default function BlogPostClient({ post, relatedPosts }: BlogPostClientPro
         )}
 
         {/* Bottom Share Buttons */}
-        <div className="mt-12 pt-8 border-t border-gray-200">
-          <p className="text-gray-600 mb-4">Enjoyed this article? Share it with others!</p>
+        <div className="mt-12 pt-8 border-t border-border">
+          <p className="text-muted-foreground mb-4">Enjoyed this article? Share it with others!</p>
           <ShareButtons title={post.title} url={`${siteUrl}/blog/${post.slug}`} />
         </div>
 
@@ -333,10 +333,10 @@ export default function BlogPostClient({ post, relatedPosts }: BlogPostClientPro
         <RelatedPosts posts={relatedPosts} />
 
         {/* Back to Blog Link */}
-        <div className="mt-12 pt-8 border-t border-gray-200">
+        <div className="mt-12 pt-8 border-t border-border">
           <Link
             href="/blog"
-            className="inline-flex items-center gap-2 text-purple-600 hover:text-purple-800 font-medium transition-colors"
+            className="inline-flex items-center gap-2 text-purple-400 hover:text-purple-300 font-medium transition-colors"
           >
             <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path

@@ -61,11 +61,11 @@ export const DownloadButton: React.FC<DownloadButtonProps> = ({
         className={`
           inline-flex items-center gap-2
           px-4 py-2
-          bg-gray-900 dark:bg-white
-          text-white dark:text-gray-900
+          bg-foreground
+          text-background
           font-medium text-sm
           rounded-lg
-          hover:bg-gray-800 dark:hover:bg-gray-100
+          hover:bg-foreground/90
           transition-colors
           disabled:opacity-50 disabled:cursor-not-allowed
           ${className}
