@@ -92,7 +92,7 @@ Requirements for initial release. Each maps to roadmap phases.
 - [ ] **PREM-03**: Tone analysis section (overall tone label, tone segments over time with timestamps) — unlocked for paid users
 - [ ] **PREM-04**: Creator CTAs section (subscribe prompts, link mentions, engagement asks extracted from transcript) — unlocked for paid users
 - [ ] **PREM-05**: Topic segments / auto-chapters (logical video sections with timestamps and descriptions) — unlocked for paid users
-- [ ] **PREM-06**: API-level access control — premium data not returned to free-tier users, no client-side-only gating
+- [x] **PREM-06**: API-level access control — premium data not returned to free-tier users, no client-side-only gating
 
 ## v2 Requirements
 
@@ -192,7 +192,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | PREM-03 | Phase 7 | Pending |
 | PREM-04 | Phase 7 | Pending |
 | PREM-05 | Phase 7 | Pending |
-| PREM-06 | Phase 7 | Pending |
+| PREM-06 | Phase 7 | Complete |
 
 **Coverage:**
 - v1 requirements: 51 total
