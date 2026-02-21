@@ -1,12 +1,12 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
+import { useInView } from '@/hooks/use-in-view';
 import {
   getEmotionColor,
   getEmotionEmoji,
   getEmotionLabel,
   EMOTION_KEYS,
-  EMOTION_GROUPS,
   EMOTION_GROUP_KEYS,
   groupEmotionScores,
   type EmotionGroupKey,
@@ -43,7 +43,7 @@ const EmotionChart: React.FC<EmotionChartProps> = ({
   maxBars = 8,
   simplified = true,
 }) => {
-  const [animationProgress, setAnimationProgress] = useState(animated ? 0 : 1);
+  const { ref: chartRef, isInView } = useInView({ threshold: 0.2 });
   const [expanded, setExpanded] = useState(false);
 
   // Calculate total
@@ -78,30 +78,9 @@ const EmotionChart: React.FC<EmotionChartProps> = ({
 
   const bars = showGrouped ? groupedBars : detailedBars;
 
-  // Animation effect
-  useEffect(() => {
-    if (!animated) {
-      setAnimationProgress(1);
-      return;
-    }
-
-    const duration = 800;
-    const startTime = Date.now();
-
-    const animate = () => {
-      const elapsed = Date.now() - startTime;
-      const progress = Math.min(elapsed / duration, 1);
-      // Easing function for smooth animation
-      const eased = 1 - Math.pow(1 - progress, 3);
-      setAnimationProgress(eased);
-
-      if (progress < 1) {
-        requestAnimationFrame(animate);
-      }
-    };
-
-    requestAnimationFrame(animate);
-  }, [animated, emotionScores]);
+  // Whether bars should be expanded (no animation, or animation triggered)
+  const shouldAnimate = animated && isInView;
+  const showBars = !animated || isInView;
 
   if (bars.length === 0) {
     return (
@@ -115,7 +94,7 @@ const EmotionChart: React.FC<EmotionChartProps> = ({
   const emotionCount = EMOTION_KEYS.filter(e => emotionScores[e] > 0).length;
 
   return (
-    <div className={`space-y-3 ${className}`}>
+    <div ref={chartRef as React.RefObject<HTMLDivElement>} className={`space-y-3 ${className}`}>
       {/* Toggle button for simplified mode */}
       {simplified && (
         <button
@@ -141,7 +120,7 @@ const EmotionChart: React.FC<EmotionChartProps> = ({
       )}
 
       {/* Render bars */}
-      {bars.map((bar) => (
+      {bars.map((bar, index) => (
         <div key={'key' in bar ? bar.key : bar.emotion} className="group">
           <div className="flex items-center justify-between mb-1">
             <div className="flex items-center gap-2">
@@ -160,11 +139,12 @@ const EmotionChart: React.FC<EmotionChartProps> = ({
           </div>
           <div className="relative h-6 bg-muted rounded-full overflow-hidden">
             <div
-              className="absolute inset-y-0 left-0 rounded-full transition-all duration-300 ease-out"
+              className="absolute inset-y-0 left-0 rounded-full transition-all duration-700 ease-out"
               style={{
-                width: `${(bar.percentage / maxPercentage) * 100 * animationProgress}%`,
+                width: showBars ? `${(bar.percentage / maxPercentage) * 100}%` : '0%',
                 backgroundColor: bar.color,
-                minWidth: bar.percentage > 0 ? '8px' : '0',
+                minWidth: bar.percentage > 0 && showBars ? '8px' : '0',
+                transitionDelay: shouldAnimate ? `${index * 80}ms` : '0ms',
               }}
             />
             {/* Hover effect overlay */}

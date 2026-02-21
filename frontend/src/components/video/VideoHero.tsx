@@ -3,7 +3,7 @@
 import React from 'react';
 import { Video, formatCount, formatDate } from '@/lib/api';
 import { getEmotionColor, getEmotionEmoji, getEmotionLabel } from '@/lib/emotions';
-import { ShareMenu } from '@/components/share';
+import { ShareMenu, DownloadDropdown } from '@/components/share';
 import { Eye, ThumbsUp, MessageCircle } from 'lucide-react';
 
 export interface VideoHeroProps {
@@ -110,8 +110,9 @@ const VideoHero: React.FC<VideoHeroProps> = ({ video }) => {
           </p>
 
           {/* Share & download controls */}
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2">
             <ShareMenu video={video} />
+            <DownloadDropdown video={video} />
           </div>
         </div>
       </div>
