@@ -19,7 +19,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [x] **Phase 5: Explore, Compare, and Blog Pages** - Redesigned secondary pages reusing components from earlier phases (completed 2026-02-21)
 - [x] **Phase 6: Auth Pages and Responsive Polish** - Auth page redesign and cross-page responsive verification (completed 2026-02-21)
 - [x] **Phase 7: Premium Features and Access Gating** - Advanced analysis sections (transcript insights, tone analysis, creator CTAs) locked behind paid tier (completed 2026-02-21)
-- [ ] **Phase 8: Auth Flow Polish and Verification Cleanup** - Gap closure: auth redirect fix, Phase 2 verification, ROADMAP cleanup
+- [x] **Phase 8: Auth Flow Polish and Verification Cleanup** - Gap closure: auth redirect fix, Phase 2 verification, ROADMAP cleanup (completed 2026-02-21)
 
 ## Phase Details
 
@@ -150,10 +150,10 @@ Plans:
 **Plans:** 4 plans
 
 Plans:
-- [ ] 08-01-PLAN.md -- Backend auth hardening (rate limiting, access token cookies, email verification)
-- [ ] 08-02-PLAN.md -- Frontend auth flow polish (returnTo redirect, controlled tabs, password strength, rate limit UI)
-- [ ] 08-03-PLAN.md -- Auth context, nav auth state, and silent token refresh
-- [ ] 08-04-PLAN.md -- Phase 2 VERIFICATION.md and ROADMAP progress cleanup
+- [x] 08-01-PLAN.md -- Backend auth hardening (rate limiting, access token cookies, email verification)
+- [x] 08-02-PLAN.md -- Frontend auth flow polish (returnTo redirect, controlled tabs, password strength, rate limit UI)
+- [x] 08-03-PLAN.md -- Auth context, nav auth state, and silent token refresh
+- [x] 08-04-PLAN.md -- Phase 2 VERIFICATION.md and ROADMAP progress cleanup
 
 ## Progress
 
@@ -169,4 +169,4 @@ Phases execute in numeric order: 1 --> 2 --> 3 --> 4 --> 5 --> 6 --> 7 --> 8
 | 5. Explore, Compare, and Blog Pages | 3/3 | Complete    | 2026-02-21 |
 | 6. Auth Pages and Responsive Polish | 3/3 | Complete    | 2026-02-21 |
 | 7. Premium Features and Access Gating | 2/2 | Complete    | 2026-02-21 |
-| 8. Auth Flow Polish and Verification Cleanup | 3/4 | In Progress | - |
+| 8. Auth Flow Polish and Verification Cleanup | 4/4 | Complete | 2026-02-21 |
