@@ -105,6 +105,49 @@ export interface HomeLeaderboardData {
   };
 }
 
+// Premium transcript insights types
+
+export interface KeyPoint {
+  text: string
+  timestamp: number
+}
+
+export interface ToneSegment {
+  start: number
+  end: number
+  tone: string
+}
+
+export interface TopicSegment {
+  start: number
+  end: number
+  topic: string
+}
+
+export interface TranscriptInsightsData {
+  // Full data (premium)
+  keyPoints?: KeyPoint[]
+  creatorCTAs?: string[]
+  viewerTakeaways?: string[]
+  references?: string[]
+  overallTone?: string
+  toneSegments?: ToneSegment[]
+  topicSegments?: TopicSegment[]
+  analyzedAt?: string
+
+  // Teaser data (free)
+  keyPointCount?: number
+  creatorCTACount?: number
+  referenceCount?: number
+  toneSegmentCount?: number
+  topicSegmentCount?: number
+  hasInsights?: boolean
+
+  // Access level
+  premium: boolean
+  teaser?: boolean
+}
+
 // API Configuration
 // Both SSR and client-side use absolute URLs to the backend
 // NEXT_PUBLIC_API_URL is set at build time for client-side
@@ -408,4 +451,38 @@ export function formatDate(dateString: string): string {
     month: 'short',
     day: 'numeric',
   });
+}
+
+/**
+ * Fetch transcript insights for a video
+ * Returns full data for premium users, teaser for free users
+ * @param videoId - The YouTube video ID
+ * @param accessToken - Optional access token for server-side cookie forwarding
+ * @returns Promise resolving to TranscriptInsightsData or null
+ */
+export async function fetchTranscriptInsights(
+  videoId: string,
+  accessToken?: string
+): Promise<TranscriptInsightsData | null> {
+  const headers: Record<string, string> = { 'Content-Type': 'application/json' }
+  if (accessToken) {
+    headers['Authorization'] = `Bearer ${accessToken}`
+  }
+
+  const apiUrl = getApiBaseUrl()
+  const res = await fetch(`${apiUrl}/videos/${videoId}/transcript-insights`, {
+    headers,
+    next: { revalidate: 60 },
+  })
+
+  if (!res.ok) return null
+
+  const json = await res.json()
+  if (!json.success || !json.data) return null
+
+  return {
+    ...json.data,
+    premium: json.premium ?? false,
+    teaser: json.teaser ?? false,
+  }
 }
