@@ -61,8 +61,8 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Auth Pages
 
-- [ ] **AUTH-01**: Redesigned login page with dark-mode styling
-- [ ] **AUTH-02**: Redesigned signup page with dark-mode styling
+- [x] **AUTH-01**: Redesigned login page with dark-mode styling
+- [x] **AUTH-02**: Redesigned signup page with dark-mode styling
 - [ ] **AUTH-03**: Redesigned user profile page with dark-mode styling
 - [ ] **AUTH-04**: API key management page with dark-mode styling
 
@@ -173,8 +173,8 @@ Which phases cover which requirements. Updated during roadmap creation.
 | BLOG-01 | Phase 5 | Complete |
 | BLOG-02 | Phase 5 | Complete |
 | BLOG-03 | Phase 5 | Complete |
-| AUTH-01 | Phase 6 | Pending |
-| AUTH-02 | Phase 6 | Pending |
+| AUTH-01 | Phase 6 | Complete |
+| AUTH-02 | Phase 6 | Complete |
 | AUTH-03 | Phase 6 | Pending |
 | AUTH-04 | Phase 6 | Pending |
 | UX-01 | Phase 3 | Complete |

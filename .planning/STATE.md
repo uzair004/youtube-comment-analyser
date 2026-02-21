@@ -5,23 +5,23 @@
 See: .planning/PROJECT.md (updated 2026-02-21)
 
 **Core value:** Users can instantly understand the emotional landscape of any YouTube video's comments
-**Current focus:** Phase 5: Explore, Compare, and Blog Pages
+**Current focus:** Phase 6: Auth Pages and Responsive Polish
 
 ## Current Position
 
-Phase: 5 of 6 (Explore, Compare, and Blog Pages)
-Plan: 3 of 3 in current phase
-Status: Phase 5 Complete
-Last activity: 2026-02-21 -- Completed 05-03-PLAN.md (Blog pages restyling with dark-mode tokens)
+Phase: 6 of 6 (Auth Pages and Responsive Polish)
+Plan: 1 of 3 in current phase
+Status: Executing Phase 6
+Last activity: 2026-02-21 -- Completed 06-01-PLAN.md (Auth page with split-screen layout and forms)
 
-Progress: [██████████] 92%
+Progress: [███████████] 95%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 10
-- Average duration: 11 min
-- Total execution time: 1.9 hours
+- Total plans completed: 11
+- Average duration: 10 min
+- Total execution time: 2.0 hours
 
 **By Phase:**
 
@@ -32,9 +32,10 @@ Progress: [██████████] 92%
 | 03 | 2 | 22 min | 11 min |
 | 04 | 2 | 16 min | 8 min |
 | 05 | 3 | 10 min | 3 min |
+| 06 | 1 | 4 min | 4 min |
 
 **Recent Trend:**
-- Last 5 plans: 04-02 (12 min), 05-01 (3 min), 05-02 (3 min), 05-03 (4 min)
+- Last 5 plans: 05-01 (3 min), 05-02 (3 min), 05-03 (4 min), 06-01 (4 min)
 - Trend: Accelerating
 
 *Updated after each plan completion*
@@ -92,6 +93,10 @@ Recent decisions affecting current work:
 - [05-03]: Kept Twitter/X custom SVG as lucide has no X logo equivalent
 - [05-03]: Used leading-7 (1.75) for body text line-height on dark backgrounds for readability
 - [05-03]: No TopNavbar changes needed -- blog navigation already fully integrated
+- [06-01]: Hardcoded dark theme in Sonner instead of next-themes (dark-only app, no theme switching)
+- [06-01]: Kept TopNavbar conditional in component (early return) vs route group reorganization for simplicity
+- [06-01]: Used native React state + onBlur for form validation (no form library for simple forms)
+- [06-01]: Re-validate confirmPassword when password changes for real-time match feedback
 
 ### Pending Todos
 
@@ -104,5 +109,5 @@ None active. (Resolved: Phase 4 chart library decision -- stayed with custom CSS
 ## Session Continuity
 
 Last session: 2026-02-21
-Stopped at: Completed 05-03-PLAN.md (Blog pages restyling with dark-mode tokens)
+Stopped at: Completed 06-01-PLAN.md (Auth page with split-screen layout and forms)
 Resume file: None
