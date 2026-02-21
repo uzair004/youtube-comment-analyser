@@ -665,7 +665,7 @@ function ComparePageContent() {
             <div className="flex md:hidden bg-card rounded-lg p-1 mb-6">
               <button
                 onClick={() => setActiveTab('A')}
-                className={`flex-1 py-2 rounded-md text-sm font-medium transition-colors ${
+                className={`flex-1 py-3 rounded-md text-sm font-medium transition-colors touch-target ${
                   activeTab === 'A'
                     ? 'text-white'
                     : 'text-muted-foreground'
@@ -676,7 +676,7 @@ function ComparePageContent() {
               </button>
               <button
                 onClick={() => setActiveTab('B')}
-                className={`flex-1 py-2 rounded-md text-sm font-medium transition-colors ${
+                className={`flex-1 py-3 rounded-md text-sm font-medium transition-colors touch-target ${
                   activeTab === 'B'
                     ? 'text-white'
                     : 'text-muted-foreground'

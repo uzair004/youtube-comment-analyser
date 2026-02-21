@@ -315,3 +315,17 @@ body {
   filter: brightness(1.15);
   transition: filter 0.15s ease;
 }
+
+/* Touch-friendly targets for mobile/touch devices */
+@media (pointer: coarse) {
+  .touch-target {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}
+
+/* Horizontal scroll container for charts/tables on mobile */
+.scroll-container {
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+}

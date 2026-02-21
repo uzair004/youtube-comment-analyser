@@ -149,7 +149,7 @@ export function TopNavbar() {
         {/* Mobile Hamburger */}
         <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
           <SheetTrigger asChild>
-            <Button variant="ghost" size="icon" className="md:hidden">
+            <Button variant="ghost" size="icon" className="md:hidden touch-target">
               <Menu className="size-5" />
               <span className="sr-only">Open menu</span>
             </Button>

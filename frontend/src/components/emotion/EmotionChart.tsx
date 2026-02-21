@@ -96,12 +96,12 @@ const EmotionChart: React.FC<EmotionChartProps> = ({
   const emotionCount = EMOTION_KEYS.filter(e => emotionScores[e] > 0).length;
 
   return (
-    <div ref={chartRef as React.RefObject<HTMLDivElement>} className={`space-y-3 ${className}`}>
+    <div ref={chartRef as React.RefObject<HTMLDivElement>} className={className}>
       {/* Toggle button for simplified mode */}
       {simplified && (
         <button
           onClick={() => setExpanded(!expanded)}
-          className="text-sm text-primary hover:text-primary/80 flex items-center gap-1"
+          className="text-sm text-primary hover:text-primary/80 flex items-center gap-1 touch-target mb-3"
         >
           {expanded ? (
             <>
@@ -121,55 +121,60 @@ const EmotionChart: React.FC<EmotionChartProps> = ({
         </button>
       )}
 
-      {/* Render bars */}
-      {bars.map((bar, index) => (
-        <div key={'key' in bar ? bar.key : bar.emotion} className="group">
-          <div className="flex items-center justify-between mb-1">
-            <div className="flex items-center gap-2">
-              <span className="text-lg" role="img" aria-label={bar.label}>
-                {bar.emoji}
-              </span>
-              {showLabels && (
-                <span className="text-sm font-medium text-muted-foreground">
-                  {bar.label}
+      {/* Horizontal scroll container for mobile */}
+      <div className="overflow-x-auto -mx-4 px-4 sm:mx-0 sm:px-0 scroll-container">
+        <div className="min-w-[320px] space-y-3">
+          {/* Render bars */}
+          {bars.map((bar, index) => (
+            <div key={'key' in bar ? bar.key : bar.emotion} className="group">
+              <div className="flex items-center justify-between mb-1">
+                <div className="flex items-center gap-2">
+                  <span className="text-lg" role="img" aria-label={bar.label}>
+                    {bar.emoji}
+                  </span>
+                  {showLabels && (
+                    <span className="text-sm font-medium text-muted-foreground">
+                      {bar.label}
+                    </span>
+                  )}
+                </div>
+                <span className="text-sm font-semibold text-muted-foreground">
+                  {bar.percentage.toFixed(1)}%
                 </span>
+              </div>
+              <div className="relative h-6 bg-muted rounded-full overflow-hidden">
+                <div
+                  className="absolute inset-y-0 left-0 rounded-full transition-all duration-700 ease-out"
+                  style={{
+                    width: showBars ? `${(bar.percentage / maxPercentage) * 100}%` : '0%',
+                    backgroundColor: bar.color,
+                    minWidth: bar.percentage > 0 && showBars ? '8px' : '0',
+                    transitionDelay: shouldAnimate ? `${index * 80}ms` : '0ms',
+                  }}
+                />
+                {/* Hover effect overlay */}
+                <div
+                  className="absolute inset-y-0 left-0 rounded-full opacity-0 group-hover:opacity-20 transition-opacity"
+                  style={{
+                    width: `${(bar.percentage / maxPercentage) * 100}%`,
+                    backgroundColor: bar.color,
+                  }}
+                />
+              </div>
+              {/* Show breakdown on hover for grouped bars */}
+              {'breakdown' in bar && bar.breakdown.length > 1 && (
+                <div className="mt-1 pl-8 text-xs text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity">
+                  {bar.breakdown.map((b) => (
+                    <span key={b.emotion} className="mr-2">
+                      {b.emoji} {b.label}: {((b.score / total) * 100).toFixed(1)}%
+                    </span>
+                  ))}
+                </div>
               )}
             </div>
-            <span className="text-sm font-semibold text-muted-foreground">
-              {bar.percentage.toFixed(1)}%
-            </span>
-          </div>
-          <div className="relative h-6 bg-muted rounded-full overflow-hidden">
-            <div
-              className="absolute inset-y-0 left-0 rounded-full transition-all duration-700 ease-out"
-              style={{
-                width: showBars ? `${(bar.percentage / maxPercentage) * 100}%` : '0%',
-                backgroundColor: bar.color,
-                minWidth: bar.percentage > 0 && showBars ? '8px' : '0',
-                transitionDelay: shouldAnimate ? `${index * 80}ms` : '0ms',
-              }}
-            />
-            {/* Hover effect overlay */}
-            <div
-              className="absolute inset-y-0 left-0 rounded-full opacity-0 group-hover:opacity-20 transition-opacity"
-              style={{
-                width: `${(bar.percentage / maxPercentage) * 100}%`,
-                backgroundColor: bar.color,
-              }}
-            />
-          </div>
-          {/* Show breakdown on hover for grouped bars */}
-          {'breakdown' in bar && bar.breakdown.length > 1 && (
-            <div className="mt-1 pl-8 text-xs text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity">
-              {bar.breakdown.map((b) => (
-                <span key={b.emotion} className="mr-2">
-                  {b.emoji} {b.label}: {((b.score / total) * 100).toFixed(1)}%
-                </span>
-              ))}
-            </div>
-          )}
+          ))}
         </div>
-      ))}
+      </div>
     </div>
   );
 };

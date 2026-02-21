@@ -82,7 +82,7 @@ function ShareButtons({ title, url }: { title: string; url: string }) {
       {/* Twitter/X Share Button */}
       <button
         onClick={handleTwitterShare}
-        className="p-2 rounded-full bg-muted hover:bg-muted/80 transition-colors group"
+        className="p-2.5 rounded-full bg-muted hover:bg-muted/80 transition-colors group touch-target"
         aria-label="Share on Twitter"
       >
         <svg
@@ -97,7 +97,7 @@ function ShareButtons({ title, url }: { title: string; url: string }) {
       {/* Copy Link Button */}
       <button
         onClick={handleCopyLink}
-        className={`p-2 rounded-full transition-colors ${
+        className={`p-2.5 rounded-full transition-colors touch-target ${
           copied
             ? 'bg-green-900/30 text-green-400'
             : 'bg-muted hover:bg-muted/80 text-muted-foreground hover:text-foreground'

@@ -37,7 +37,7 @@ function CategoryFilter({
         <button
           key={cat.value}
           onClick={() => onCategoryChange(cat.value)}
-          className={`px-4 py-2 rounded-full text-sm font-medium transition-all duration-200 ${
+          className={`px-4 py-2 rounded-full text-sm font-medium transition-all duration-200 touch-target ${
             activeCategory === cat.value
               ? 'bg-purple-600 text-white shadow-md'
               : 'bg-muted text-muted-foreground hover:bg-muted/80'

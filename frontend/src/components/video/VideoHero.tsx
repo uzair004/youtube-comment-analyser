@@ -110,7 +110,7 @@ const VideoHero: React.FC<VideoHeroProps> = ({ video }) => {
           </p>
 
           {/* Share & download controls */}
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <ShareMenu video={video} />
             <DownloadDropdown video={video} />
           </div>

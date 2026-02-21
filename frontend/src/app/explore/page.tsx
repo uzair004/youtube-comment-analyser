@@ -85,7 +85,7 @@ function AllTab({
       onClick={onClick}
       className={`
         flex items-center gap-2 px-4 py-2.5 rounded-full whitespace-nowrap font-medium
-        transition-all duration-200 text-sm
+        transition-all duration-200 text-sm touch-target
         ${
           isActive
             ? 'text-white shadow-lg scale-105 bg-gradient-to-r from-purple-500 to-pink-500'
@@ -123,7 +123,7 @@ function EmotionTab({
       onClick={onClick}
       className={`
         flex items-center gap-2 px-4 py-2.5 rounded-full whitespace-nowrap font-medium
-        transition-all duration-200 text-sm
+        transition-all duration-200 text-sm touch-target
         ${
           isActive
             ? 'text-white shadow-lg scale-105'
