@@ -85,6 +85,15 @@ Requirements for initial release. Each maps to roadmap phases.
 - [x] **ANIM-03**: Smooth sidebar collapse/expand animation
 - [x] **ANIM-04**: Skeleton-to-content reveal transitions
 
+### Premium Features & Access Gating
+
+- [ ] **PREM-01**: Locked preview cards on video detail page for premium sections — free users see blurred/teaser content with upgrade CTA
+- [ ] **PREM-02**: Transcript insights section (key points with timestamps, viewer takeaways, references mentioned) — unlocked for paid users
+- [ ] **PREM-03**: Tone analysis section (overall tone label, tone segments over time with timestamps) — unlocked for paid users
+- [ ] **PREM-04**: Creator CTAs section (subscribe prompts, link mentions, engagement asks extracted from transcript) — unlocked for paid users
+- [ ] **PREM-05**: Topic segments / auto-chapters (logical video sections with timestamps and descriptions) — unlocked for paid users
+- [ ] **PREM-06**: API-level access control — premium data not returned to free-tier users, no client-side-only gating
+
 ## v2 Requirements
 
 Deferred to future release. Tracked but not in current roadmap.
@@ -178,10 +187,16 @@ Which phases cover which requirements. Updated during roadmap creation.
 | ANIM-02 | Phase 3 | Complete |
 | ANIM-03 | Phase 2 | Complete |
 | ANIM-04 | Phase 3 | Complete |
+| PREM-01 | Phase 7 | Pending |
+| PREM-02 | Phase 7 | Pending |
+| PREM-03 | Phase 7 | Pending |
+| PREM-04 | Phase 7 | Pending |
+| PREM-05 | Phase 7 | Pending |
+| PREM-06 | Phase 7 | Pending |
 
 **Coverage:**
-- v1 requirements: 45 total
-- Mapped to phases: 45
+- v1 requirements: 51 total
+- Mapped to phases: 51
 - Unmapped: 0
 
 ---

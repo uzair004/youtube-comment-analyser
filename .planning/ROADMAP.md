@@ -18,6 +18,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [x] **Phase 4: Video Detail Page** - Redesigned video detail with emotion charts, comment list, and share functionality (completed 2026-02-21)
 - [ ] **Phase 5: Explore, Compare, and Blog Pages** - Redesigned secondary pages reusing components from earlier phases
 - [ ] **Phase 6: Auth Pages and Responsive Polish** - Auth page redesign and cross-page responsive verification
+- [ ] **Phase 7: Premium Features and Access Gating** - Advanced analysis sections (transcript insights, tone analysis, creator CTAs) locked behind paid tier
 
 ## Phase Details
 
@@ -116,10 +117,27 @@ Plans:
 - [ ] 06-01: TBD
 - [ ] 06-02: TBD
 
+### Phase 7: Premium Features and Access Gating
+**Goal**: Power users and creators can access advanced analysis features — transcript insights, tone analysis, creator CTAs, references, and topic segments — displayed as locked preview cards on the video detail page that unlock with a paid subscription
+**Depends on**: Phase 6
+**Requirements**: PREM-01, PREM-02, PREM-03, PREM-04, PREM-05, PREM-06
+**Success Criteria** (what must be TRUE):
+  1. Free users see locked preview cards for premium sections on the video detail page with a clear upgrade CTA
+  2. Paid users see fully unlocked transcript insights (key points, viewer takeaways, references) on the video detail page
+  3. Tone analysis section shows overall tone and tone segments over time for paid users
+  4. Creator CTAs section surfaces calls-to-action extracted from the transcript for paid users
+  5. Topic segments / auto-chapters section shows logical video sections with timestamps for paid users
+  6. Access control correctly gates premium content — no data leaks to free users via API
+**Plans**: TBD
+
+Plans:
+- [ ] 07-01: TBD
+- [ ] 07-02: TBD
+
 ## Progress
 
 **Execution Order:**
-Phases execute in numeric order: 1 --> 2 --> 3 --> 4 --> 5 --> 6
+Phases execute in numeric order: 1 --> 2 --> 3 --> 4 --> 5 --> 6 --> 7
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
@@ -129,3 +147,4 @@ Phases execute in numeric order: 1 --> 2 --> 3 --> 4 --> 5 --> 6
 | 4. Video Detail Page | 2/2 | Complete | 2026-02-21 |
 | 5. Explore, Compare, and Blog Pages | 0/0 | Not started | - |
 | 6. Auth Pages and Responsive Polish | 0/0 | Not started | - |
+| 7. Premium Features and Access Gating | 0/0 | Not started | - |
