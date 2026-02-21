@@ -3,7 +3,7 @@
 import { useState, useEffect, useCallback, Suspense } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import Image from 'next/image';
-import { Header, Footer, Container } from '@/components/layout';
+import { Container } from '@/components/layout';
 import { Button, Card, Input, Skeleton, Badge } from '@/components/ui';
 import { EmotionChart } from '@/components/emotion';
 import { fetchVideo, Video, extractVideoId } from '@/lib/api';
@@ -451,10 +451,7 @@ function ComparePageContent() {
   const isLoading = loadingA || loadingB || isComparing;
 
   return (
-    <div className="min-h-screen flex flex-col bg-background">
-      <Header />
-
-      <main className="flex-1 py-8">
+    <div className="py-8">
         <Container>
           {/* Page Header */}
           <div className="text-center mb-8">
@@ -655,9 +652,6 @@ function ComparePageContent() {
             </Card>
           )}
         </Container>
-      </main>
-
-      <Footer />
     </div>
   );
 }
@@ -665,19 +659,15 @@ function ComparePageContent() {
 // Loading fallback for Suspense
 function ComparePageLoading() {
   return (
-    <div className="min-h-screen flex flex-col bg-background">
-      <Header />
-      <main className="flex-1 py-8">
-        <Container>
-          <div className="text-center mb-8">
-            <h1 className="text-3xl sm:text-4xl font-bold text-foreground mb-3">
-              Compare Videos
-            </h1>
-            <p className="text-muted-foreground">Loading...</p>
-          </div>
-        </Container>
-      </main>
-      <Footer />
+    <div className="py-8">
+      <Container>
+        <div className="text-center mb-8">
+          <h1 className="text-3xl sm:text-4xl font-bold text-foreground mb-3">
+            Compare Videos
+          </h1>
+          <p className="text-muted-foreground">Loading...</p>
+        </div>
+      </Container>
     </div>
   );
 }

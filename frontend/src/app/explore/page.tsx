@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { Header, Footer, Container } from '@/components/layout';
+import { Container } from '@/components/layout';
 import VideoCard, { VideoCardSkeleton, VideoCardProps } from '@/components/video/VideoCard';
 import {
   EMOTIONS,
@@ -231,10 +231,7 @@ export default function ExplorePage() {
   const activeLabel = activeEmotionData.leaderboardLabel;
 
   return (
-    <div className="min-h-screen flex flex-col bg-background">
-      <Header />
-
-      <main className="flex-1">
+    <>
         {/* Hero section with smooth color transition */}
         <section className="py-12 lg:py-16 relative overflow-hidden">
           {/* Background with smooth transition */}
@@ -345,9 +342,6 @@ export default function ExplorePage() {
             </div>
           </Container>
         </section>
-      </main>
-
-      <Footer />
-    </div>
+    </>
   );
 }

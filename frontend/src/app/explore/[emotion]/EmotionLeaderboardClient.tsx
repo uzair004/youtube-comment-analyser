@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import Link from 'next/link';
-import { Header, Footer, Container } from '@/components/layout';
+import { Container } from '@/components/layout';
 import VideoCard, { VideoCardSkeleton } from '@/components/video/VideoCard';
 import {
   EMOTIONS,
@@ -285,10 +285,7 @@ export default function EmotionLeaderboardClient({
   const label = emotionData.leaderboardLabel;
 
   return (
-    <div className="min-h-screen flex flex-col bg-background">
-      <Header />
-
-      <main className="flex-1">
+    <>
         {/* Hero section */}
         <section
           className="py-12 lg:py-16 bg-card border-b border-border"
@@ -423,9 +420,6 @@ export default function EmotionLeaderboardClient({
             </div>
           </Container>
         </section>
-      </main>
-
-      <Footer />
-    </div>
+    </>
   );
 }

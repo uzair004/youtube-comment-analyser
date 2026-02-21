@@ -3,8 +3,9 @@
 import { useState, useEffect, useRef, FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import Image from 'next/image';
-import { Header, Footer, EmailCapture, Container } from '@/components/layout';
+import { EmailCapture, Container } from '@/components/layout';
 import { Button, Card, Badge, Skeleton } from '@/components/ui';
+import { extractVideoId } from '@/lib/api';
 import { getEmotionEmoji, getEmotionLabel } from '@/lib/emotions';
 
 // Types for the leaderboard API response
@@ -85,22 +86,6 @@ function formatNumber(num: number): string {
     return (num / 1000).toFixed(1) + 'K';
   }
   return num.toLocaleString();
-}
-
-// Extract video ID from YouTube URL
-function extractVideoId(url: string): string | null {
-  const patterns = [
-    /(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([a-zA-Z0-9_-]{11})/,
-    /^([a-zA-Z0-9_-]{11})$/,
-  ];
-
-  for (const pattern of patterns) {
-    const match = url.match(pattern);
-    if (match) {
-      return match[1];
-    }
-  }
-  return null;
 }
 
 // Video Card Component for Trending/Favorites sections
@@ -416,10 +401,7 @@ export default function Home() {
     : 'Unknown';
 
   return (
-    <div className="min-h-screen flex flex-col bg-background">
-      <Header />
-
-      <main className="flex-1">
+    <>
         {/* Hero Section */}
         <section className="relative overflow-hidden bg-gradient-to-br from-purple-900/20 via-background to-orange-900/10 py-20 lg:py-28">
           {/* Background decoration */}
@@ -603,11 +585,8 @@ export default function Home() {
           </Container>
         </section>
 
-        {/* Email Capture Section */}
-        <EmailCapture variant="gradient" />
-      </main>
-
-      <Footer />
-    </div>
+      {/* Email Capture Section */}
+      <EmailCapture variant="gradient" />
+    </>
   );
 }
