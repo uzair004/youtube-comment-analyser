@@ -10,6 +10,7 @@ const jwt = require('jsonwebtoken')
 const crypto = require('crypto')
 const { prisma } = require('../../db')
 const response = require('../utils/response')
+const { authLogger } = require('../lib/logger')
 
 const JWT_SECRET = process.env.JWT_SECRET
 const JWT_EXPIRES_IN = process.env.JWT_EXPIRES_IN || '15m'
@@ -135,18 +136,22 @@ async function requireAuth(req, res, next) {
       })
 
       if (!apiKey) {
+        authLogger.warn({ event: 'auth_rejected', reason: 'invalid_api_key', ip: req.ip, userAgent: req.headers['user-agent'], path: req.path, method: req.method }, 'Authentication rejected')
         return response.unauthorized(res, 'Invalid API key')
       }
 
       if (!apiKey.isActive) {
+        authLogger.warn({ event: 'auth_rejected', reason: 'revoked_api_key', ip: req.ip, userAgent: req.headers['user-agent'], path: req.path, method: req.method }, 'Authentication rejected')
         return response.unauthorized(res, 'API key has been revoked')
       }
 
       if (apiKey.expiresAt && apiKey.expiresAt < new Date()) {
+        authLogger.warn({ event: 'auth_rejected', reason: 'expired_api_key', ip: req.ip, userAgent: req.headers['user-agent'], path: req.path, method: req.method }, 'Authentication rejected')
         return response.unauthorized(res, 'API key has expired')
       }
 
       if (!apiKey.user.isActive) {
+        authLogger.warn({ event: 'auth_rejected', reason: 'account_disabled', ip: req.ip, userAgent: req.headers['user-agent'], path: req.path, method: req.method }, 'Authentication rejected')
         return response.forbidden(res, 'Account has been disabled')
       }
 
@@ -171,10 +176,12 @@ async function requireAuth(req, res, next) {
     const payload = verifyToken(token)
 
     if (!payload) {
+      authLogger.warn({ event: 'auth_rejected', reason: 'invalid_or_expired_token', ip: req.ip, userAgent: req.headers['user-agent'], path: req.path, method: req.method }, 'Authentication rejected')
       return response.unauthorized(res, 'Invalid or expired token')
     }
 
     if (payload.type !== 'access') {
+      authLogger.warn({ event: 'auth_rejected', reason: 'invalid_token_type', ip: req.ip, userAgent: req.headers['user-agent'], path: req.path, method: req.method }, 'Authentication rejected')
       return response.unauthorized(res, 'Invalid token type')
     }
 
@@ -184,10 +191,12 @@ async function requireAuth(req, res, next) {
       })
 
       if (!user) {
+        authLogger.warn({ event: 'auth_rejected', reason: 'user_not_found', ip: req.ip, userAgent: req.headers['user-agent'], path: req.path, method: req.method }, 'Authentication rejected')
         return response.unauthorized(res, 'User not found')
       }
 
       if (!user.isActive) {
+        authLogger.warn({ event: 'auth_rejected', reason: 'account_disabled', ip: req.ip, userAgent: req.headers['user-agent'], path: req.path, method: req.method }, 'Authentication rejected')
         return response.forbidden(res, 'Account has been disabled')
       }
 
@@ -199,6 +208,7 @@ async function requireAuth(req, res, next) {
     }
   }
 
+  authLogger.warn({ event: 'auth_rejected', reason: 'missing_token', ip: req.ip, userAgent: req.headers['user-agent'], path: req.path, method: req.method }, 'Authentication rejected')
   return response.unauthorized(res, 'Authentication required')
 }
 

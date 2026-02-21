@@ -15,6 +15,7 @@ const {
   generateVerificationToken,
   sendVerificationEmail,
 } = require('./emailService')
+const { authLogger } = require('../../api/lib/logger')
 
 const BCRYPT_ROUNDS = 12
 
@@ -25,13 +26,16 @@ const BCRYPT_ROUNDS = 12
  * @param {Object} data - { email, password, name }
  * @returns {Object} { user, accessToken, refreshToken }
  */
-async function register({ email, password, name }) {
+async function register({ email, password, name }, context = {}) {
+  const { ip, userAgent, requestId } = context
+
   // Check if email already exists
   const existing = await prisma.user.findUnique({
     where: { email: email.toLowerCase() },
   })
 
   if (existing) {
+    authLogger.warn({ event: 'signup_failure', email, reason: 'duplicate_email', ip, requestId }, 'Signup attempt failed')
     throw new AuthError('EMAIL_EXISTS', 'Email already registered')
   }
 
@@ -62,6 +66,8 @@ async function register({ email, password, name }) {
   const accessToken = generateAccessToken(user)
   const refreshToken = generateRefreshToken(user)
 
+  authLogger.info({ event: 'signup', userId: user.id, email: user.email, ip, requestId }, 'New user registered')
+
   return {
     user: sanitizeUser(user),
     accessToken,
@@ -76,26 +82,32 @@ async function register({ email, password, name }) {
  * @param {Object} data - { email, password }
  * @returns {Object} { user, accessToken, refreshToken }
  */
-async function login({ email, password }) {
+async function login({ email, password }, context = {}) {
+  const { ip, userAgent, requestId } = context
+
   const user = await prisma.user.findUnique({
     where: { email: email.toLowerCase() },
   })
 
   if (!user) {
+    authLogger.warn({ event: 'login_failure', email, reason: 'account_not_found', ip, userAgent, requestId }, 'Login attempt failed')
     throw new AuthError('INVALID_CREDENTIALS', 'Invalid email or password')
   }
 
   if (!user.isActive) {
+    authLogger.warn({ event: 'login_failure', email, reason: 'account_disabled', ip, userAgent, requestId }, 'Login attempt failed')
     throw new AuthError('ACCOUNT_DISABLED', 'Account has been disabled')
   }
 
   const validPassword = await bcrypt.compare(password, user.passwordHash)
   if (!validPassword) {
+    authLogger.warn({ event: 'login_failure', email, reason: 'invalid_credentials', ip, userAgent, requestId }, 'Login attempt failed')
     throw new AuthError('INVALID_CREDENTIALS', 'Invalid email or password')
   }
 
   // Enforce email verification
   if (!user.emailVerified) {
+    authLogger.warn({ event: 'login_failure', email, reason: 'email_not_verified', ip, userAgent, requestId }, 'Login attempt failed')
     throw new AuthError('EMAIL_NOT_VERIFIED', 'Please verify your email before logging in. Check your inbox.')
   }
 
@@ -108,6 +120,8 @@ async function login({ email, password }) {
   // Generate tokens
   const accessToken = generateAccessToken(user)
   const refreshToken = generateRefreshToken(user)
+
+  authLogger.info({ event: 'login_success', userId: user.id, email: user.email, ip, userAgent, requestId }, 'User logged in')
 
   return {
     user: sanitizeUser(user),
@@ -123,14 +137,18 @@ async function login({ email, password }) {
  * @param {string} refreshToken
  * @returns {Object} { accessToken, refreshToken }
  */
-async function refreshTokens(refreshToken) {
+async function refreshTokens(refreshToken, context = {}) {
+  const { ip, requestId } = context
+
   const payload = verifyToken(refreshToken)
 
   if (!payload) {
+    authLogger.warn({ event: 'token_refresh_failure', reason: 'invalid_or_expired_token', ip, requestId }, 'Token refresh failed')
     throw new AuthError('INVALID_TOKEN', 'Invalid or expired refresh token')
   }
 
   if (payload.type !== 'refresh') {
+    authLogger.warn({ event: 'token_refresh_failure', reason: 'invalid_token_type', ip, requestId }, 'Token refresh failed')
     throw new AuthError('INVALID_TOKEN', 'Invalid token type')
   }
 
@@ -139,16 +157,20 @@ async function refreshTokens(refreshToken) {
   })
 
   if (!user) {
+    authLogger.warn({ event: 'token_refresh_failure', reason: 'user_not_found', ip, requestId }, 'Token refresh failed')
     throw new AuthError('USER_NOT_FOUND', 'User not found')
   }
 
   if (!user.isActive) {
+    authLogger.warn({ event: 'token_refresh_failure', reason: 'account_disabled', ip, requestId }, 'Token refresh failed')
     throw new AuthError('ACCOUNT_DISABLED', 'Account has been disabled')
   }
 
   // Generate new tokens
   const newAccessToken = generateAccessToken(user)
   const newRefreshToken = generateRefreshToken(user)
+
+  authLogger.info({ event: 'token_refresh', userId: user.id, ip, requestId }, 'Access token refreshed')
 
   return {
     accessToken: newAccessToken,

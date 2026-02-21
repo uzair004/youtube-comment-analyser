@@ -65,7 +65,12 @@ const resendVerificationSchema = z.object({
 router.post('/register', validate(registerSchema), async (req, res) => {
   try {
     const { email, password, name } = req.body
-    const result = await authService.register({ email, password, name })
+    const context = {
+      ip: req.ip,
+      userAgent: req.headers['user-agent'],
+      requestId: req.requestId,
+    }
+    const result = await authService.register({ email, password, name }, context)
 
     // Set tokens in httpOnly cookies
     setRefreshTokenCookie(res, result.refreshToken)
@@ -87,7 +92,12 @@ router.post('/register', validate(registerSchema), async (req, res) => {
 router.post('/login', validate(loginSchema), async (req, res) => {
   try {
     const { email, password } = req.body
-    const result = await authService.login({ email, password })
+    const context = {
+      ip: req.ip,
+      userAgent: req.headers['user-agent'],
+      requestId: req.requestId,
+    }
+    const result = await authService.login({ email, password }, context)
 
     // Set tokens in httpOnly cookies
     setRefreshTokenCookie(res, result.refreshToken)
@@ -135,7 +145,12 @@ router.post('/refresh', validate(refreshSchema), async (req, res) => {
       return response.unauthorized(res, 'Refresh token required')
     }
 
-    const result = await authService.refreshTokens(refreshToken)
+    const context = {
+      ip: req.ip,
+      userAgent: req.headers['user-agent'],
+      requestId: req.requestId,
+    }
+    const result = await authService.refreshTokens(refreshToken, context)
 
     // Set new tokens in cookies
     setRefreshTokenCookie(res, result.refreshToken)
