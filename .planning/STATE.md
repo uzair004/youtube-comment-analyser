@@ -10,18 +10,18 @@ See: .planning/PROJECT.md (updated 2026-02-21)
 ## Current Position
 
 Phase: 6 of 6 (Auth Pages and Responsive Polish)
-Plan: 1 of 3 in current phase
+Plan: 2 of 3 in current phase
 Status: Executing Phase 6
-Last activity: 2026-02-21 -- Completed 06-01-PLAN.md (Auth page with split-screen layout and forms)
+Last activity: 2026-02-21 -- Completed 06-02-PLAN.md (Profile page and API key management)
 
 Progress: [███████████] 95%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 11
+- Total plans completed: 12
 - Average duration: 10 min
-- Total execution time: 2.0 hours
+- Total execution time: 2.1 hours
 
 **By Phase:**
 
@@ -32,10 +32,10 @@ Progress: [███████████] 95%
 | 03 | 2 | 22 min | 11 min |
 | 04 | 2 | 16 min | 8 min |
 | 05 | 3 | 10 min | 3 min |
-| 06 | 1 | 4 min | 4 min |
+| 06 | 2 | 9 min | 5 min |
 
 **Recent Trend:**
-- Last 5 plans: 05-01 (3 min), 05-02 (3 min), 05-03 (4 min), 06-01 (4 min)
+- Last 5 plans: 05-02 (3 min), 05-03 (4 min), 06-01 (4 min), 06-02 (5 min)
 - Trend: Accelerating
 
 *Updated after each plan completion*
@@ -97,6 +97,10 @@ Recent decisions affecting current work:
 - [06-01]: Kept TopNavbar conditional in component (early return) vs route group reorganization for simplicity
 - [06-01]: Used native React state + onBlur for form validation (no form library for simple forms)
 - [06-01]: Re-validate confirmPassword when password changes for real-time match feedback
+- [06-02]: Profile info (name, email) is read-only display — no PATCH endpoint exists
+- [06-02]: CreateKeyDialog prevents accidental dismissal via onInteractOutside and onEscapeKeyDown prevention
+- [06-02]: API calls use credentials: include for cookie-based auth
+- [06-02]: Handles both { data: ... } and direct response shapes for API flexibility
 
 ### Pending Todos
 
@@ -109,5 +113,5 @@ None active. (Resolved: Phase 4 chart library decision -- stayed with custom CSS
 ## Session Continuity
 
 Last session: 2026-02-21
-Stopped at: Completed 06-01-PLAN.md (Auth page with split-screen layout and forms)
+Stopped at: Completed 06-02-PLAN.md (Profile page and API key management)
 Resume file: None
