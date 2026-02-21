@@ -1,4 +1,7 @@
-export { default as Header } from './Header';
-export { default as Footer } from './Footer';
-export { default as EmailCapture } from './EmailCapture';
-export { default as Container } from './Container';
+export { default as Header } from './Header'
+export { default as Footer } from './Footer'
+export { default as EmailCapture } from './EmailCapture'
+export { default as Container } from './Container'
+export { AppSidebar } from './AppSidebar'
+export { TopBar } from './TopBar'
+export { NavUser } from './NavUser'
