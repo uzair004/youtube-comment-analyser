@@ -34,10 +34,10 @@ Requirements for initial release. Each maps to roadmap phases.
 ### Video Detail Page
 
 - [x] **VID-01**: Redesigned video detail page with clear visual hierarchy — dominant emotion is most prominent
-- [ ] **VID-02**: Emotion breakdown charts using WCAG AA compliant colors on dark background
+- [x] **VID-02**: Emotion breakdown charts using WCAG AA compliant colors on dark background
 - [x] **VID-03**: Comment list with emotion badges and filtering by emotion category
 - [x] **VID-04**: Video metadata display (title, thumbnail, channel, view count, publish date)
-- [ ] **VID-05**: Share and download functionality preserved with updated dark-mode styling
+- [x] **VID-05**: Share and download functionality preserved with updated dark-mode styling
 - [x] **VID-06**: Transcript insights section with dark-mode styling
 
 ### Explore/Leaderboard Pages
@@ -80,7 +80,7 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Animation & Micro-Interactions
 
-- [ ] **ANIM-01**: Charts animate on load (bars grow, slices expand) and between state changes
+- [x] **ANIM-01**: Charts animate on load (bars grow, slices expand) and between state changes
 - [x] **ANIM-02**: Hover effects on interactive elements (cards lift, buttons scale, badges highlight)
 - [x] **ANIM-03**: Smooth sidebar collapse/expand animation
 - [x] **ANIM-04**: Skeleton-to-content reveal transitions
@@ -149,10 +149,10 @@ Which phases cover which requirements. Updated during roadmap creation.
 | HOME-03 | Phase 3 | Complete |
 | HOME-04 | Phase 3 | Complete |
 | VID-01 | Phase 4 | Complete |
-| VID-02 | Phase 4 | Pending |
+| VID-02 | Phase 4 | Complete |
 | VID-03 | Phase 4 | Complete |
 | VID-04 | Phase 4 | Complete |
-| VID-05 | Phase 4 | Pending |
+| VID-05 | Phase 4 | Complete |
 | VID-06 | Phase 4 | Complete |
 | EXP-01 | Phase 5 | Pending |
 | EXP-02 | Phase 5 | Pending |
@@ -174,7 +174,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | RESP-01 | Phase 6 | Pending |
 | RESP-02 | Phase 6 | Pending |
 | RESP-03 | Phase 6 | Pending |
-| ANIM-01 | Phase 4 | Pending |
+| ANIM-01 | Phase 4 | Complete |
 | ANIM-02 | Phase 3 | Complete |
 | ANIM-03 | Phase 2 | Complete |
 | ANIM-04 | Phase 3 | Complete |

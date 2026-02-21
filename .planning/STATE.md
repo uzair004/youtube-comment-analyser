@@ -5,23 +5,23 @@
 See: .planning/PROJECT.md (updated 2026-02-21)
 
 **Core value:** Users can instantly understand the emotional landscape of any YouTube video's comments
-**Current focus:** Phase 4: Video Detail Page
+**Current focus:** Phase 4: Video Detail Page (Complete)
 
 ## Current Position
 
 Phase: 4 of 6 (Video Detail Page)
-Plan: 1 of 2 in current phase
-Status: Phase 4 In Progress
-Last activity: 2026-02-21 -- Completed 04-01-PLAN.md (Video detail page layout restructure)
+Plan: 2 of 2 in current phase
+Status: Phase 4 Complete
+Last activity: 2026-02-21 -- Completed 04-02-PLAN.md (Chart animation polish and download dropdown)
 
-Progress: [██████▓░░░] 60%
+Progress: [████████░░] 75%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 6
-- Average duration: 15 min
-- Total execution time: 1.5 hours
+- Total plans completed: 7
+- Average duration: 14 min
+- Total execution time: 1.7 hours
 
 **By Phase:**
 
@@ -30,10 +30,10 @@ Progress: [██████▓░░░] 60%
 | 01 | 2 | 48 min | 24 min |
 | 02 | 1 | 11 min | 11 min |
 | 03 | 2 | 22 min | 11 min |
-| 04 | 1 | 4 min | 4 min |
+| 04 | 2 | 16 min | 8 min |
 
 **Recent Trend:**
-- Last 5 plans: 02-01 (11 min), 03-01 (4 min), 03-02 (18 min), 04-01 (4 min)
+- Last 5 plans: 03-01 (4 min), 03-02 (18 min), 04-01 (4 min), 04-02 (12 min)
 - Trend: Accelerating
 
 *Updated after each plan completion*
@@ -75,6 +75,11 @@ Recent decisions affecting current work:
 - [04-01]: CommentList maxHeight set to 480px for 5-6 visible comments in scrollable container
 - [04-01]: Stats row uses lucide-react icons replacing inline SVGs
 - [04-01]: TranscriptInsights uses lucide-react FileText icon replacing inline SVG
+- [04-02]: Replaced rAF animation with CSS transitions + IntersectionObserver for GPU-accelerated chart animation
+- [04-02]: 80ms staggered delay per bar for visual wave effect on emotion chart
+- [04-02]: Added PDF export via jspdf after user verification requested it (originally deferred)
+- [04-02]: Used video.thumbnailUrl directly in VideoHero (backend already provides best quality)
+- [04-02]: Removed overflow-hidden from hero section to allow dropdown to float above sections
 
 ### Pending Todos
 
@@ -82,10 +87,10 @@ None yet.
 
 ### Blockers/Concerns
 
-- Research flags Phase 4 chart library decision (Recharts vs custom vs Nivo) as needing spike work during planning
+None active. (Resolved: Phase 4 chart library decision -- stayed with custom CSS transitions, no library needed)
 
 ## Session Continuity
 
 Last session: 2026-02-21
-Stopped at: Completed 04-01-PLAN.md (Video detail page layout restructure)
+Stopped at: Completed 04-02-PLAN.md (Chart animation polish and download dropdown)
 Resume file: None
