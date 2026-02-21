@@ -134,8 +134,8 @@ Plans:
 **Plans:** 2 plans
 
 Plans:
-- [ ] 07-01-PLAN.md -- Backend premium gating: User plan field, requirePremium middleware, conditional transcript-insights API response (teaser vs full)
-- [ ] 07-02-PLAN.md -- Frontend premium UI: LockedPreviewCard, TranscriptKeyPoints, ToneAnalysis, CreatorCTAs, TopicSegments components, video detail page integration with SSR auth
+- [x] 07-01-PLAN.md -- Backend premium gating: User plan field, requirePremium middleware, conditional transcript-insights API response (teaser vs full)
+- [x] 07-02-PLAN.md -- Frontend premium UI: LockedPreviewCard, TranscriptKeyPoints, ToneAnalysis, CreatorCTAs, TopicSegments components, video detail page integration with SSR auth
 
 ### Phase 8: Auth Flow Polish and Verification Cleanup
 **Goal**: Close audit gaps — login/signup redirects users after success, Phase 2 navigation has formal verification, and ROADMAP/planning artifacts are clean
@@ -147,10 +147,13 @@ Plans:
   2. After successful signup, user is switched to login tab or redirected appropriately
   3. Phase 2 (Layout Shell and Navigation) has a VERIFICATION.md confirming NAV-01–06 and ANIM-03
   4. ROADMAP progress table accurately reflects all phase completion states
-**Plans**: TBD
+**Plans:** 4 plans
 
 Plans:
-- [ ] 08-01: TBD
+- [ ] 08-01-PLAN.md -- Backend auth hardening (rate limiting, access token cookies, email verification)
+- [ ] 08-02-PLAN.md -- Frontend auth flow polish (returnTo redirect, controlled tabs, password strength, rate limit UI)
+- [ ] 08-03-PLAN.md -- Auth context, nav auth state, and silent token refresh
+- [ ] 08-04-PLAN.md -- Phase 2 VERIFICATION.md and ROADMAP progress cleanup
 
 ## Progress
 
@@ -165,5 +168,5 @@ Phases execute in numeric order: 1 --> 2 --> 3 --> 4 --> 5 --> 6 --> 7 --> 8
 | 4. Video Detail Page | 2/2 | Complete    | 2026-02-21 |
 | 5. Explore, Compare, and Blog Pages | 3/3 | Complete    | 2026-02-21 |
 | 6. Auth Pages and Responsive Polish | 3/3 | Complete    | 2026-02-21 |
-| 7. Premium Features and Access Gating | 0/0 | Not started | - |
-| 8. Auth Flow Polish and Verification Cleanup | 0/0 | Not started | - |
+| 7. Premium Features and Access Gating | 2/2 | Complete    | 2026-02-21 |
+| 8. Auth Flow Polish and Verification Cleanup | 0/4 | In Progress | - |
