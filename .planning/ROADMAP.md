@@ -63,11 +63,11 @@ Plans:
   3. While data is loading, user sees skeleton placeholders that match the shape of the content they replace (not a blank screen or generic spinner)
   4. When there is no data (no search results, no analyzed videos, empty leaderboard), user sees a helpful empty state with guidance on what to do next
   5. Interactive elements (cards, buttons, badges) respond to hover with visible feedback (lift, scale, or highlight)
-**Plans**: TBD
+**Plans:** 2 plans
 
 Plans:
-- [ ] 03-01: TBD
-- [ ] 03-02: TBD
+- [ ] 03-01-PLAN.md -- Extract reusable UX patterns (EmptyState, SkeletonTransition, hover CSS) and decompose page.tsx sub-components
+- [ ] 03-02-PLAN.md -- Redesign home page sections with gradient treatments, skeletons, empty states, and new Features/Recent sections
 
 ### Phase 4: Video Detail Page
 **Goal**: Users can view a complete emotion analysis of any video with clear visual hierarchy, animated charts, filterable comments, and working share/download -- the most data-rich page in the app rendered beautifully on dark backgrounds
