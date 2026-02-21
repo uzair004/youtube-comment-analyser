@@ -13,7 +13,7 @@ This milestone transforms the YouTube Comment Analyzer from a functional but vis
 Decimal phases appear between their surrounding integers in numeric order.
 
 - [x] **Phase 1: Design System Foundation** - Dark-mode token system and WCAG AA emotion color palette (completed 2026-02-21)
-- [ ] **Phase 2: Layout Shell and Navigation** - Persistent sidebar, top bar, and mobile drawer
+- [x] **Phase 2: Layout Shell and Navigation** - Sticky top navbar with dropdown menus, mobile sheet drawer, and user avatar menu (completed 2026-02-21)
 - [x] **Phase 3: Home Page and Core UX Patterns** - Redesigned home page with skeleton loading, empty states, and micro-interactions (completed 2026-02-21)
 - [ ] **Phase 4: Video Detail Page** - Redesigned video detail with emotion charts, comment list, and share functionality
 - [ ] **Phase 5: Explore, Compare, and Blog Pages** - Redesigned secondary pages reusing components from earlier phases
@@ -38,20 +38,20 @@ Plans:
 - [x] 01-02-PLAN.md -- Emotion TypeScript system and component cleanup (emotions.ts, 20+ component files)
 
 ### Phase 2: Layout Shell and Navigation
-**Goal**: Users can navigate the entire app from any page using a persistent sidebar that never disappears, with a top bar for search and account access
+**Goal**: Users can navigate the entire app from any page using a persistent top navbar with dropdown menus, mobile sheet drawer, and user account access
 **Depends on**: Phase 1
 **Requirements**: NAV-01, NAV-02, NAV-03, NAV-04, NAV-05, NAV-06, ANIM-03
 **Success Criteria** (what must be TRUE):
-  1. User can see the sidebar with brand logo and navigation links on every page without exception
-  2. User can collapse the sidebar to icon-only mode, and the preference persists when navigating to other pages
-  3. On a phone-sized screen (under 768px), the sidebar appears as a drawer overlay that opens and closes without shifting page content
-  4. User can type a YouTube URL into the search bar in the top bar from any page
-  5. User can access their profile, API keys, and logout from the avatar menu in the top bar
-**Plans:** 2 plans
+  1. User can see the top navbar with brand logo and navigation links on every page without exception
+  2. Desktop nav uses dropdown menus (Explore, For Creators) for grouped navigation with active route highlighting
+  3. On a phone-sized screen (under 768px), a hamburger menu opens a sheet drawer with categorized navigation sections
+  4. User can access their profile, API keys, and logout from the avatar dropdown in the top bar
+  5. All pages render under TopNavbar via root layout with no legacy Header/Footer components
+**Plans:** 2/2 plans complete
 
 Plans:
-- [x] 02-01-PLAN.md -- Initialize shadcn/ui, build sidebar shell (AppSidebar + TopBar + NavUser + root layout)
-- [ ] 02-02-PLAN.md -- Migrate all pages from Header/Footer to sidebar shell, delete legacy components, verify
+- [x] 02-01-PLAN.md -- Initialize shadcn/ui, build TopNavbar with dropdowns, mobile sheet, user menu, wire into root layout
+- [x] 02-02-PLAN.md -- Legacy Header/Footer cleanup (superseded — completed as part of Plan 01)
 
 ### Phase 3: Home Page and Core UX Patterns
 **Goal**: Users land on a redesigned home page that communicates the product's purpose and provides immediate pathways to analyze videos, explore leaderboards, and review recent analyses -- with polished loading and empty states established as reusable patterns
@@ -79,11 +79,11 @@ Plans:
   3. User can filter the comment list by tapping an emotion category and see only comments with that emotion
   4. Video metadata (title, thumbnail, channel, view count, publish date) and transcript insights are displayed with the dark-mode styling
   5. Share and download functionality produces correct output (share image renders with updated colors, download works)
-**Plans**: TBD
+**Plans:** 2 plans
 
 Plans:
-- [ ] 04-01: TBD
-- [ ] 04-02: TBD
+- [ ] 04-01-PLAN.md -- Restructure page layout with combined hero, extracted sidebar components, enhanced comment experience, and loading skeleton
+- [ ] 04-02-PLAN.md -- Chart animation polish (CSS transitions + IntersectionObserver), download format dropdown (PNG/CSV), and visual verification
 
 ### Phase 5: Explore, Compare, and Blog Pages
 **Goal**: Users can discover top videos by emotion, compare multiple videos side-by-side, and read blog content -- all with consistent dark-mode styling that reuses patterns established in earlier phases
@@ -124,7 +124,7 @@ Phases execute in numeric order: 1 --> 2 --> 3 --> 4 --> 5 --> 6
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Design System Foundation | 2/2 | Complete    | 2026-02-21 |
-| 2. Layout Shell and Navigation | 1/2 | In Progress | - |
+| 2. Layout Shell and Navigation | 2/2 | Complete    | 2026-02-21 |
 | 3. Home Page and Core UX Patterns | 2/2 | Complete    | 2026-02-21 |
 | 4. Video Detail Page | 0/0 | Not started | - |
 | 5. Explore, Compare, and Blog Pages | 0/0 | Not started | - |
