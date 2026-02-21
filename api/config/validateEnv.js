@@ -9,7 +9,7 @@ const requiredVars = {
     'POSTGRES_PASSWORD',
   ],
   always: [
-    // At least one Gemini key must be present
+    'JWT_SECRET',
   ],
 }
 
@@ -28,10 +28,18 @@ function validateEnv() {
   const warnings = []
   const isProduction = process.env.NODE_ENV === 'production'
 
-  // Check required vars
+  // Check always-required vars (critical for security, enforced in all environments)
+  const criticalErrors = []
+  for (const varName of requiredVars.always) {
+    if (!process.env[varName]) {
+      criticalErrors.push(`Missing required environment variable: ${varName}. Set it in your .env file.`)
+    }
+  }
+
+  // Check production-only required vars
   const required = isProduction
-    ? [...requiredVars.always, ...requiredVars.production]
-    : requiredVars.always
+    ? requiredVars.production
+    : []
 
   for (const varName of required) {
     if (!process.env[varName]) {
@@ -79,7 +87,18 @@ function validateEnv() {
     console.warn(`\x1b[33m${warning}\x1b[0m`)
   }
 
-  // Print errors and exit if any
+  // Critical errors cause immediate exit in ALL environments (security-critical vars)
+  if (criticalErrors.length > 0) {
+    console.error('\x1b[31m=== Critical Environment Validation Failed ===\x1b[0m')
+    for (const error of criticalErrors) {
+      console.error(`\x1b[31m  - ${error}\x1b[0m`)
+    }
+    console.error('\x1b[31m===============================================\x1b[0m')
+    console.error('See .env.example for required variables')
+    process.exit(1)
+  }
+
+  // Print non-critical errors and exit in production
   if (errors.length > 0) {
     console.error('\x1b[31m=== Environment Validation Failed ===\x1b[0m')
     for (const error of errors) {

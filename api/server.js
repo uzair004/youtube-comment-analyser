@@ -135,7 +135,7 @@ app.use(cors({
     }
   },
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
-  allowedHeaders: ['Content-Type', 'Authorization'],
+  allowedHeaders: ['Content-Type', 'Authorization', 'X-API-Key'],
   credentials: true,
   maxAge: 86400, // Cache preflight for 24 hours
 }))
@@ -143,6 +143,9 @@ app.use(cors({
 // Body parsing with size limits
 app.use(express.json({ limit: '1mb' }))
 app.use(express.urlencoded({ extended: true, limit: '1mb' }))
+
+// Cookie parsing (must be before auth middleware reads req.cookies)
+app.use(cookieParser())
 
 // Request ID for error tracking
 app.use(requestIdMiddleware)
