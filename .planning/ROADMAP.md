@@ -112,11 +112,12 @@ Plans:
   2. Every page in the app renders correctly at 360px (mobile), 768px (tablet), and 1366px+ (desktop) without horizontal overflow or broken layouts
   3. Charts and data visualizations adapt for mobile screens (simplified views or horizontal scroll where the full chart does not fit)
   4. All interactive elements (buttons, links, tabs, cards) have touch targets of at least 44x44px on mobile
-**Plans**: TBD
+**Plans:** 3 plans
 
 Plans:
-- [ ] 06-01: TBD
-- [ ] 06-02: TBD
+- [ ] 06-01-PLAN.md -- Install shadcn deps (Tabs, Dialog, AlertDialog, Sonner, Label), build /auth page with split-screen layout, tabbed login/signup, on-blur validation, password toggle, conditional TopNavbar
+- [ ] 06-02-PLAN.md -- Build /profile page with user info display and password change form, /api-keys page with key table, create dialog, and revoke confirmation
+- [ ] 06-03-PLAN.md -- Cross-page responsive audit and fixes (horizontal scroll for charts/tables, touch targets, overflow fixes), Playwright screenshot tests at 3 breakpoints
 
 ### Phase 7: Premium Features and Access Gating
 **Goal**: Power users and creators can access advanced analysis features — transcript insights, tone analysis, creator CTAs, references, and topic segments — displayed as locked preview cards on the video detail page that unlock with a paid subscription
