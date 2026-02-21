@@ -45,11 +45,11 @@ Plans:
   1. Two simultaneous analysis requests against the same account cannot overdraw the credit balance below zero
   2. Retrying a failed analysis request (same idempotency key) does not result in a second credit deduction
   3. Signup with a disposable/throwaway email domain is rejected with a clear error message
-**Plans**: TBD
+**Plans**: 2 plans
 
 Plans:
-- [ ] 10-01: TBD
-- [ ] 10-02: TBD
+- [ ] 10-01-PLAN.md — Atomic credit deductions with optimistic locking, schema migration, and disposable email blocking
+- [ ] 10-02-PLAN.md — Idempotency key middleware for credit-consuming endpoints with cleanup scheduling
 
 ### Phase 11: API Protection
 **Goal**: API keys have enforced rate limits and abusive usage patterns are automatically detected and throttled
@@ -87,7 +87,7 @@ Phases execute in numeric order: 9 -> 10 -> 11 -> 12
 | Phase | Milestone | Plans Complete | Status | Completed |
 |-------|-----------|----------------|--------|-----------|
 | 9. Foundation & Security Logging | v1.1 | Complete    | 2026-02-21 | - |
-| 10. Credit System Integrity | v1.1 | 0/? | Not started | - |
+| 10. Credit System Integrity | v1.1 | 0/2 | Not started | - |
 | 11. API Protection | v1.1 | 0/? | Not started | - |
 | 12. OWASP Hardening & Token Security | v1.1 | 0/? | Not started | - |
 
