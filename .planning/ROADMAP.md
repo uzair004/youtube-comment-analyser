@@ -96,11 +96,12 @@ Plans:
   3. On mobile, the compare view switches to a tabbed or swipeable layout instead of side-by-side
   4. Blog listing page shows styled blog cards and the blog detail page has readable typography on the dark background
   5. Blog navigation is accessible from the sidebar
-**Plans**: TBD
+**Plans:** 3 plans
 
 Plans:
-- [ ] 05-01: TBD
-- [ ] 05-02: TBD
+- [ ] 05-01-PLAN.md -- Explore page redesign with "All" default view, pill bar, and rich video grid
+- [ ] 05-02-PLAN.md -- Compare page redesign with synced chart scales and mobile tabbed view
+- [ ] 05-03-PLAN.md -- Blog listing and detail page restyle with dark-mode typography
 
 ### Phase 6: Auth Pages and Responsive Polish
 **Goal**: Users can log in, sign up, manage their profile, and view API keys on redesigned dark-mode pages, and every page in the app works correctly at mobile, tablet, and desktop breakpoints
