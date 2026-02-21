@@ -20,6 +20,7 @@ export interface EmotionChartProps {
   showLabels?: boolean;
   maxBars?: number;
   simplified?: boolean;
+  syncMax?: number;  // When provided, use this as the max percentage for bar width normalization
 }
 
 interface EmotionBar {
@@ -42,6 +43,7 @@ const EmotionChart: React.FC<EmotionChartProps> = ({
   showLabels = true,
   maxBars = 8,
   simplified = true,
+  syncMax,
 }) => {
   const { ref: chartRef, isInView } = useInView({ threshold: 0.2 });
   const [expanded, setExpanded] = useState(false);
@@ -90,7 +92,7 @@ const EmotionChart: React.FC<EmotionChartProps> = ({
     );
   }
 
-  const maxPercentage = Math.max(...bars.map((b) => b.percentage));
+  const maxPercentage = syncMax ?? Math.max(...bars.map((b) => b.percentage));
   const emotionCount = EMOTION_KEYS.filter(e => emotionScores[e] > 0).length;
 
   return (

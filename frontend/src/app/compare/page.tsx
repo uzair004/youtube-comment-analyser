@@ -3,8 +3,10 @@
 import { useState, useEffect, useCallback, Suspense } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import Image from 'next/image';
+import { Share2, BarChart3, CheckCircle } from 'lucide-react';
 import { Container } from '@/components/layout';
 import { Button, Card, Input, Skeleton, Badge } from '@/components/ui';
+import { EmptyState } from '@/components/ui/empty-state';
 import { EmotionChart } from '@/components/emotion';
 import { fetchVideo, Video, extractVideoId } from '@/lib/api';
 import {
@@ -12,11 +14,16 @@ import {
   getEmotionEmoji,
   getEmotionColor,
   EMOTION_KEYS,
-  EmotionKey
+  EmotionKey,
 } from '@/lib/emotions';
 
-// SEO metadata is handled in layout or via generateMetadata in Next.js 13+
-// For client components, we'll set document title dynamically
+// Brand colors for comparison feature
+const VIDEO_A_COLOR = '#8B5CF6';
+const VIDEO_B_COLOR = '#F97316';
+
+// Positive and negative emotion sets for sentiment score
+const POSITIVE_EMOTIONS: EmotionKey[] = ['JOY', 'LOVE', 'FUNNY', 'INSPIRING', 'EDUCATIONAL'];
+const NEGATIVE_EMOTIONS: EmotionKey[] = ['ANGER', 'SADNESS', 'FEAR'];
 
 interface ComparisonDifference {
   emotion: string;
@@ -45,6 +52,29 @@ function calculateTotal(scores: Record<string, number>): number {
 function getPercentage(scores: Record<string, number>, emotion: string): number {
   const total = calculateTotal(scores);
   return total > 0 ? ((scores[emotion] || 0) / total) * 100 : 0;
+}
+
+// Calculate sentiment score (weighted positive vs negative ratio)
+function calculateSentimentScore(scores: Record<string, number>): number {
+  const total = calculateTotal(scores);
+  if (total === 0) return 50;
+
+  const positiveSum = POSITIVE_EMOTIONS.reduce((sum, e) => sum + (scores[e] || 0), 0);
+  const negativeSum = NEGATIVE_EMOTIONS.reduce((sum, e) => sum + (scores[e] || 0), 0);
+  const sentimentTotal = positiveSum + negativeSum;
+
+  if (sentimentTotal === 0) return 50;
+  return Math.round((positiveSum / sentimentTotal) * 100);
+}
+
+// Get top 3 emotions for a video
+function getTopEmotions(scores: Record<string, number>): Array<{ emotion: EmotionKey; percentage: number }> {
+  const total = calculateTotal(scores);
+  return EMOTION_KEYS
+    .filter((e) => scores[e] > 0)
+    .map((e) => ({ emotion: e, percentage: total > 0 ? ((scores[e] || 0) / total) * 100 : 0 }))
+    .sort((a, b) => b.percentage - a.percentage)
+    .slice(0, 3);
 }
 
 // Find key differences between two videos
@@ -80,7 +110,6 @@ function findKeyDifferences(
 function findStrengths(videoA: Video, videoB: Video): Strength[] {
   const strengths: Strength[] = [];
 
-  // Positive emotions to highlight as strengths
   const positiveEmotions: EmotionKey[] = ['JOY', 'LOVE', 'FUNNY', 'INSPIRING', 'EDUCATIONAL'];
   const engagementEmotions: EmotionKey[] = ['SURPRISE', 'QUESTIONS', 'SUGGESTIONS'];
 
@@ -154,16 +183,22 @@ function VideoCardSkeleton() {
   );
 }
 
-// Video comparison card
+// Video comparison card with full breakdown
 function VideoComparisonCard({
   video,
   label,
   accentColor,
+  syncMax,
 }: {
   video: Video;
   label: string;
   accentColor: string;
+  syncMax?: number;
 }) {
+  const topEmotions = getTopEmotions(video.emotionScores);
+  const sentimentScore = calculateSentimentScore(video.emotionScores);
+  const dominantPercentage = getPercentage(video.emotionScores, video.dominantEmotion);
+
   return (
     <Card className="overflow-hidden">
       {/* Label banner */}
@@ -189,22 +224,78 @@ function VideoComparisonCard({
       </div>
 
       {/* Content */}
-      <div className="p-4">
-        <h3 className="font-semibold text-foreground line-clamp-2 mb-1">
-          {video.title}
-        </h3>
-        <p className="text-sm text-muted-foreground mb-4">
-          {video.channelTitle}
-        </p>
-
-        {/* Stats */}
-        <div className="flex gap-4 text-sm text-muted-foreground mb-4">
-          <span>{video.stats.commentCount.toLocaleString()} comments</span>
-          <span>{video.stats.viewCount.toLocaleString()} views</span>
+      <div className="p-4 space-y-4">
+        <div>
+          <h3 className="font-semibold text-foreground line-clamp-2 mb-1">
+            {video.title}
+          </h3>
+          <p className="text-sm text-muted-foreground">
+            {video.channelTitle}
+          </p>
         </div>
 
-        {/* Emotion Chart */}
-        <EmotionChart emotionScores={video.emotionScores} maxBars={6} />
+        {/* Comment count */}
+        <div className="text-sm text-muted-foreground">
+          {video.stats.commentCount.toLocaleString()} comments analyzed
+        </div>
+
+        {/* Dominant emotion */}
+        <div className="flex items-center gap-3 p-3 rounded-lg bg-muted/50">
+          <span className="text-3xl">{getEmotionEmoji(video.dominantEmotion)}</span>
+          <div>
+            <p className="text-sm text-muted-foreground">Dominant Emotion</p>
+            <p className="font-semibold text-foreground">
+              {getEmotionLabel(video.dominantEmotion)}{' '}
+              <span className="text-muted-foreground font-normal">
+                ({dominantPercentage.toFixed(1)}%)
+              </span>
+            </p>
+          </div>
+        </div>
+
+        {/* Top 3 emotions as pills */}
+        <div>
+          <p className="text-xs text-muted-foreground mb-2">Top Emotions</p>
+          <div className="flex flex-wrap gap-2">
+            {topEmotions.map(({ emotion, percentage }) => (
+              <span
+                key={emotion}
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium"
+                style={{
+                  backgroundColor: `color-mix(in srgb, ${getEmotionColor(emotion)} 20%, transparent)`,
+                  color: getEmotionColor(emotion),
+                }}
+              >
+                {getEmotionEmoji(emotion)} {getEmotionLabel(emotion)} {percentage.toFixed(1)}%
+              </span>
+            ))}
+          </div>
+        </div>
+
+        {/* Sentiment score */}
+        <div className="flex items-center justify-between p-3 rounded-lg bg-muted/50">
+          <span className="text-sm text-muted-foreground">Sentiment Score</span>
+          <div className="flex items-center gap-2">
+            <div className="w-24 h-2 rounded-full bg-muted overflow-hidden">
+              <div
+                className="h-full rounded-full transition-all duration-500"
+                style={{
+                  width: `${sentimentScore}%`,
+                  backgroundColor: sentimentScore >= 60 ? 'var(--color-emotion-joy)' : sentimentScore >= 40 ? 'var(--color-emotion-surprise)' : 'var(--color-emotion-anger)',
+                }}
+              />
+            </div>
+            <span className="text-sm font-semibold text-foreground">{sentimentScore}%</span>
+          </div>
+        </div>
+
+        {/* Synced emotion bar chart */}
+        <EmotionChart
+          emotionScores={video.emotionScores}
+          syncMax={syncMax}
+          simplified={false}
+          maxBars={8}
+        />
       </div>
     </Card>
   );
@@ -212,7 +303,7 @@ function VideoComparisonCard({
 
 // Difference bar component
 function DifferenceBar({ difference }: { difference: ComparisonDifference }) {
-  const maxBarWidth = 40; // percentage of total width for each side
+  const maxBarWidth = 40;
   const barWidthA = Math.min((difference.videoAPercentage / 50) * maxBarWidth, maxBarWidth);
   const barWidthB = Math.min((difference.videoBPercentage / 50) * maxBarWidth, maxBarWidth);
 
@@ -233,7 +324,7 @@ function DifferenceBar({ difference }: { difference: ComparisonDifference }) {
             className="h-full rounded-l-full transition-all duration-500"
             style={{
               width: `${barWidthA}%`,
-              backgroundColor: '#8B5CF6', // Purple for Video A
+              backgroundColor: VIDEO_A_COLOR,
               minWidth: difference.videoAPercentage > 0 ? '4px' : '0',
             }}
           />
@@ -248,7 +339,7 @@ function DifferenceBar({ difference }: { difference: ComparisonDifference }) {
             className="h-full rounded-r-full transition-all duration-500"
             style={{
               width: `${barWidthB}%`,
-              backgroundColor: '#F97316', // Orange for Video B
+              backgroundColor: VIDEO_B_COLOR,
               minWidth: difference.videoBPercentage > 0 ? '4px' : '0',
             }}
           />
@@ -267,7 +358,7 @@ function StrengthCard({ strength }: { strength: Strength }) {
   return (
     <div className={`p-4 rounded-xl border ${bgColor} ${borderColor}`}>
       <div className="flex items-start gap-3">
-        <span className="text-2xl">{strength.emoji}</span>
+        <CheckCircle className="w-5 h-5 mt-0.5 text-green-500 flex-shrink-0" />
         <div>
           <p className={`font-medium ${textColor}`}>
             Video {strength.video}: {strength.title.slice(0, 40)}...
@@ -304,6 +395,9 @@ function ComparePageContent() {
 
   // Share state
   const [shareMessage, setShareMessage] = useState('');
+
+  // Mobile tab state
+  const [activeTab, setActiveTab] = useState<'A' | 'B'>('A');
 
   // Update document title
   useEffect(() => {
@@ -450,208 +544,260 @@ function ComparePageContent() {
   const hasVideos = videoA && videoB;
   const isLoading = loadingA || loadingB || isComparing;
 
+  // Compute synced max percentage for both charts
+  const syncMax = hasVideos
+    ? (() => {
+        const totalA = calculateTotal(videoA.emotionScores);
+        const totalB = calculateTotal(videoB.emotionScores);
+        const allPercentagesA = EMOTION_KEYS.map((e) =>
+          totalA > 0 ? ((videoA.emotionScores[e] || 0) / totalA) * 100 : 0
+        );
+        const allPercentagesB = EMOTION_KEYS.map((e) =>
+          totalB > 0 ? ((videoB.emotionScores[e] || 0) / totalB) * 100 : 0
+        );
+        return Math.max(...allPercentagesA, ...allPercentagesB);
+      })()
+    : undefined;
+
   return (
     <div className="py-8">
-        <Container>
-          {/* Page Header */}
-          <div className="text-center mb-8">
-            <h1 className="text-3xl sm:text-4xl font-bold text-foreground mb-3">
-              Compare Videos
-            </h1>
-            <p className="text-muted-foreground max-w-2xl mx-auto">
-              See how audience emotions differ between two videos. Perfect for comparing your content
-              to competitors or tracking how your audience sentiment has changed over time.
-            </p>
-          </div>
+      <Container>
+        {/* Page Header */}
+        <div className="text-center mb-8">
+          <h1 className="text-3xl sm:text-4xl font-bold text-foreground mb-3">
+            Compare Videos
+          </h1>
+          <p className="text-muted-foreground max-w-2xl mx-auto">
+            See how audience emotions differ between two videos. Perfect for comparing your content
+            to competitors or tracking how your audience sentiment has changed over time.
+          </p>
+        </div>
 
-          {/* Input Section */}
-          <Card className="p-6 mb-8">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {/* Video A Input */}
-              <div>
-                <label className="block text-sm font-medium text-muted-foreground mb-2">
-                  <span
-                    className="inline-block w-6 h-6 rounded-full text-white text-center leading-6 mr-2"
-                    style={{ backgroundColor: '#8B5CF6' }}
-                  >
-                    A
-                  </span>
-                  Video A
-                </label>
-                <Input
-                  placeholder="Paste YouTube URL or video ID..."
-                  value={urlA}
-                  onChange={(e) => handleUrlAChange(e.target.value)}
-                  error={errorA}
-                  disabled={isLoading}
-                />
-              </div>
-
-              {/* Video B Input */}
-              <div>
-                <label className="block text-sm font-medium text-muted-foreground mb-2">
-                  <span
-                    className="inline-block w-6 h-6 rounded-full text-white text-center leading-6 mr-2"
-                    style={{ backgroundColor: '#F97316' }}
-                  >
-                    B
-                  </span>
-                  Video B
-                </label>
-                <Input
-                  placeholder="Paste YouTube URL or video ID..."
-                  value={urlB}
-                  onChange={(e) => handleUrlBChange(e.target.value)}
-                  error={errorB}
-                  disabled={isLoading}
-                />
-              </div>
+        {/* Input Section */}
+        <Card className="p-6 mb-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {/* Video A Input */}
+            <div>
+              <label className="block text-sm font-medium text-muted-foreground mb-2">
+                <span
+                  className="inline-block w-6 h-6 rounded-full text-white text-center leading-6 mr-2"
+                  style={{ backgroundColor: VIDEO_A_COLOR }}
+                >
+                  A
+                </span>
+                Video A
+              </label>
+              <Input
+                placeholder="Paste YouTube URL or video ID..."
+                value={urlA}
+                onChange={(e) => handleUrlAChange(e.target.value)}
+                error={errorA}
+                disabled={isLoading}
+              />
             </div>
 
-            {/* Compare Button */}
-            <div className="mt-6 flex flex-col sm:flex-row justify-center gap-4">
+            {/* Video B Input */}
+            <div>
+              <label className="block text-sm font-medium text-muted-foreground mb-2">
+                <span
+                  className="inline-block w-6 h-6 rounded-full text-white text-center leading-6 mr-2"
+                  style={{ backgroundColor: VIDEO_B_COLOR }}
+                >
+                  B
+                </span>
+                Video B
+              </label>
+              <Input
+                placeholder="Paste YouTube URL or video ID..."
+                value={urlB}
+                onChange={(e) => handleUrlBChange(e.target.value)}
+                error={errorB}
+                disabled={isLoading}
+              />
+            </div>
+          </div>
+
+          {/* Compare Button */}
+          <div className="mt-6 flex flex-col sm:flex-row justify-center gap-4">
+            <Button
+              onClick={handleCompare}
+              loading={isLoading}
+              disabled={!urlA || !urlB}
+              size="lg"
+              className="px-8"
+            >
+              {isLoading ? 'Loading...' : 'Compare Videos'}
+            </Button>
+
+            {hasVideos && (
               <Button
-                onClick={handleCompare}
-                loading={isLoading}
-                disabled={!urlA || !urlB}
+                onClick={handleShare}
+                variant="outline"
                 size="lg"
                 className="px-8"
               >
-                {isLoading ? 'Loading...' : 'Compare Videos'}
+                <Share2 className="w-5 h-5 mr-2" />
+                Share Comparison
               </Button>
-
-              {hasVideos && (
-                <Button
-                  onClick={handleShare}
-                  variant="outline"
-                  size="lg"
-                  className="px-8"
-                >
-                  <svg className="w-5 h-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
-                  </svg>
-                  Share Comparison
-                </Button>
-              )}
-            </div>
-
-            {/* Share message */}
-            {shareMessage && (
-              <p className="text-center mt-4 text-sm text-green-400">
-                {shareMessage}
-              </p>
             )}
-          </Card>
+          </div>
 
-          {/* Loading State */}
-          {isLoading && !hasVideos && (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
-              <VideoCardSkeleton />
-              <VideoCardSkeleton />
-            </div>
+          {/* Share message */}
+          {shareMessage && (
+            <p className="text-center mt-4 text-sm text-green-400">
+              {shareMessage}
+            </p>
           )}
+        </Card>
 
-          {/* Comparison Results */}
-          {hasVideos && (
-            <>
-              {/* Side-by-side video cards */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+        {/* Loading State */}
+        {isLoading && !hasVideos && (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+            <VideoCardSkeleton />
+            <VideoCardSkeleton />
+          </div>
+        )}
+
+        {/* Comparison Results */}
+        {hasVideos && (
+          <>
+            {/* Mobile tab bar */}
+            <div className="flex md:hidden bg-card rounded-lg p-1 mb-6">
+              <button
+                onClick={() => setActiveTab('A')}
+                className={`flex-1 py-2 rounded-md text-sm font-medium transition-colors ${
+                  activeTab === 'A'
+                    ? 'text-white'
+                    : 'text-muted-foreground'
+                }`}
+                style={activeTab === 'A' ? { backgroundColor: VIDEO_A_COLOR } : undefined}
+              >
+                Video A
+              </button>
+              <button
+                onClick={() => setActiveTab('B')}
+                className={`flex-1 py-2 rounded-md text-sm font-medium transition-colors ${
+                  activeTab === 'B'
+                    ? 'text-white'
+                    : 'text-muted-foreground'
+                }`}
+                style={activeTab === 'B' ? { backgroundColor: VIDEO_B_COLOR } : undefined}
+              >
+                Video B
+              </button>
+            </div>
+
+            {/* Desktop: side-by-side video cards */}
+            <div className="hidden md:grid md:grid-cols-2 gap-6 mb-8">
+              <VideoComparisonCard
+                video={videoA}
+                label="Video A"
+                accentColor={VIDEO_A_COLOR}
+                syncMax={syncMax}
+              />
+              <VideoComparisonCard
+                video={videoB}
+                label="Video B"
+                accentColor={VIDEO_B_COLOR}
+                syncMax={syncMax}
+              />
+            </div>
+
+            {/* Mobile: tabbed single view (both mounted, toggle visibility) */}
+            <div className="md:hidden mb-8">
+              <div className={activeTab === 'A' ? '' : 'hidden'}>
                 <VideoComparisonCard
                   video={videoA}
                   label="Video A"
-                  accentColor="#8B5CF6"
+                  accentColor={VIDEO_A_COLOR}
+                  syncMax={syncMax}
                 />
+              </div>
+              <div className={activeTab === 'B' ? '' : 'hidden'}>
                 <VideoComparisonCard
                   video={videoB}
                   label="Video B"
-                  accentColor="#F97316"
+                  accentColor={VIDEO_B_COLOR}
+                  syncMax={syncMax}
                 />
               </div>
+            </div>
 
-              {/* Key Differences Section */}
-              {differences.length > 0 && (
-                <Card className="p-6 mb-8">
-                  <h2 className="text-xl font-bold text-foreground mb-4 flex items-center gap-2">
-                    <svg className="w-6 h-6 text-yellow-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-                    </svg>
-                    Key Differences
-                  </h2>
-                  <p className="text-muted-foreground text-sm mb-4">
-                    Emotions where audience reactions differ by 5% or more
-                  </p>
+            {/* Key Differences Section */}
+            {differences.length > 0 && (
+              <Card className="p-6 mb-8">
+                <h2 className="text-xl font-bold text-foreground mb-4 flex items-center gap-2">
+                  <BarChart3 className="w-6 h-6 text-yellow-500" />
+                  Key Differences
+                </h2>
+                <p className="text-muted-foreground text-sm mb-4">
+                  Emotions where audience reactions differ by 5% or more
+                </p>
 
-                  {/* Legend */}
-                  <div className="flex justify-center gap-6 mb-4 text-sm">
-                    <div className="flex items-center gap-2">
-                      <div className="w-4 h-4 rounded" style={{ backgroundColor: '#8B5CF6' }} />
-                      <span className="text-muted-foreground">Video A</span>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <div className="w-4 h-4 rounded" style={{ backgroundColor: '#F97316' }} />
-                      <span className="text-muted-foreground">Video B</span>
-                    </div>
+                {/* Legend */}
+                <div className="flex justify-center gap-6 mb-4 text-sm">
+                  <div className="flex items-center gap-2">
+                    <div className="w-4 h-4 rounded" style={{ backgroundColor: VIDEO_A_COLOR }} />
+                    <span className="text-muted-foreground">Video A</span>
                   </div>
-
-                  <div className="divide-y divide-border">
-                    {differences.map((diff) => (
-                      <DifferenceBar key={diff.emotion} difference={diff} />
-                    ))}
+                  <div className="flex items-center gap-2">
+                    <div className="w-4 h-4 rounded" style={{ backgroundColor: VIDEO_B_COLOR }} />
+                    <span className="text-muted-foreground">Video B</span>
                   </div>
-                </Card>
-              )}
+                </div>
 
-              {/* No significant differences */}
-              {differences.length === 0 && (
-                <Card className="p-6 mb-8 text-center">
-                  <div className="text-4xl mb-2">🤝</div>
-                  <h3 className="text-lg font-semibold text-foreground mb-2">
-                    Similar Audience Reactions
-                  </h3>
-                  <p className="text-muted-foreground">
-                    These videos have remarkably similar emotional responses from viewers.
-                    No significant differences detected (threshold: 5%).
-                  </p>
-                </Card>
-              )}
+                <div className="divide-y divide-border">
+                  {differences.map((diff) => (
+                    <DifferenceBar key={diff.emotion} difference={diff} />
+                  ))}
+                </div>
+              </Card>
+            )}
 
-              {/* Strengths Section */}
-              {strengths.length > 0 && (
-                <Card className="p-6">
-                  <h2 className="text-xl font-bold text-foreground mb-4 flex items-center gap-2">
-                    <svg className="w-6 h-6 text-green-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                    </svg>
-                    Your Strengths
-                  </h2>
-                  <p className="text-muted-foreground text-sm mb-4">
-                    Positive audience reactions that stand out for each video
-                  </p>
+            {/* No significant differences */}
+            {differences.length === 0 && (
+              <Card className="p-6 mb-8 text-center">
+                <div className="text-4xl mb-2">🤝</div>
+                <h3 className="text-lg font-semibold text-foreground mb-2">
+                  Similar Audience Reactions
+                </h3>
+                <p className="text-muted-foreground">
+                  These videos have remarkably similar emotional responses from viewers.
+                  No significant differences detected (threshold: 5%).
+                </p>
+              </Card>
+            )}
 
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    {strengths.map((strength, index) => (
-                      <StrengthCard key={index} strength={strength} />
-                    ))}
-                  </div>
-                </Card>
-              )}
-            </>
-          )}
+            {/* Strengths Section */}
+            {strengths.length > 0 && (
+              <Card className="p-6">
+                <h2 className="text-xl font-bold text-foreground mb-4 flex items-center gap-2">
+                  <CheckCircle className="w-6 h-6 text-green-500" />
+                  Your Strengths
+                </h2>
+                <p className="text-muted-foreground text-sm mb-4">
+                  Positive audience reactions that stand out for each video
+                </p>
 
-          {/* Empty State */}
-          {!hasVideos && !isLoading && (
-            <Card className="p-12 text-center">
-              <div className="text-6xl mb-4">🔍</div>
-              <h3 className="text-xl font-semibold text-foreground mb-2">
-                Ready to Compare
-              </h3>
-              <p className="text-muted-foreground max-w-md mx-auto">
-                Enter two YouTube video URLs above to see how their audience emotions compare.
-                Videos must be analyzed first before comparing.
-              </p>
-            </Card>
-          )}
-        </Container>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {strengths.map((strength, index) => (
+                    <StrengthCard key={index} strength={strength} />
+                  ))}
+                </div>
+              </Card>
+            )}
+          </>
+        )}
+
+        {/* Empty State */}
+        {!hasVideos && !isLoading && (
+          <EmptyState
+            icon={<span className="text-5xl">🔍</span>}
+            title="Ready to Compare"
+            description="Enter two YouTube video URLs above to see how their audience emotions compare. Videos must be analyzed first."
+          />
+        )}
+      </Container>
     </div>
   );
 }
