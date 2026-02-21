@@ -141,6 +141,7 @@ model User {
   passwordHash  String    @map("password_hash")
   name          String?
   role          String    @default("user") // user, admin
+  plan          String    @default("free") // "free" or "premium"
   isActive      Boolean   @default(true) @map("is_active")
   emailVerified Boolean   @default(false) @map("email_verified")
   createdAt     DateTime  @default(now()) @map("created_at")

@@ -270,6 +270,32 @@ function requirePermission(...permissions) {
 }
 
 /**
+ * Check if request user has premium access
+ * Premium access is granted to users with plan "premium" or role "admin"
+ * @param {Object} req - Express request object
+ * @returns {boolean}
+ */
+function isPremiumUser(req) {
+  return req.user && (req.user.plan === 'premium' || req.user.role === 'admin')
+}
+
+/**
+ * Middleware that blocks non-premium users
+ * Returns 403 with upgrade hint for free-tier users
+ */
+function requirePremium(req, res, next) {
+  if (!req.user) {
+    return response.unauthorized(res, 'Authentication required for premium features')
+  }
+  if (req.user.plan !== 'premium' && req.user.role !== 'admin') {
+    return response.error(res, 'PREMIUM_REQUIRED', 'Premium subscription required', 403, {
+      upgrade: true,
+    })
+  }
+  next()
+}
+
+/**
  * Rate limit middleware that respects per-key rate limits
  */
 function apiKeyRateLimit(req, res, next) {
@@ -297,7 +323,11 @@ module.exports = {
   optionalAuth,
   requireRole,
   requirePermission,
+  requirePremium,
   apiKeyRateLimit,
+
+  // Premium helpers
+  isPremiumUser,
 
   // Helpers
   extractToken,
