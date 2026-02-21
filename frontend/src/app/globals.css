@@ -299,5 +299,19 @@ body {
 
 .card-hover:hover {
   transform: translateY(-2px);
-  box-shadow: 0 8px 25px -5px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 8px 25px -5px rgba(0, 0, 0, 0.3);
+}
+
+/* Button scale on hover */
+.btn-hover-scale {
+  transition: transform 0.15s ease;
+}
+.btn-hover-scale:hover {
+  transform: scale(1.02);
+}
+
+/* Badge highlight on hover */
+.badge-hover:hover {
+  filter: brightness(1.15);
+  transition: filter 0.15s ease;
 }
