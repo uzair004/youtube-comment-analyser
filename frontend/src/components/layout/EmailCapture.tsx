@@ -50,7 +50,7 @@ export default function EmailCapture({ variant = 'default' }: EmailCaptureProps)
 
   return (
     <section
-      className={`py-16 px-4 ${
+      className={`py-16 px-4 overflow-hidden ${
         isGradient
           ? 'bg-gradient-to-r from-purple-600 via-purple-700 to-indigo-800'
           : 'bg-muted'
