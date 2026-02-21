@@ -1,0 +1,100 @@
+# Requirements: YouTube Comment Analyzer
+
+**Defined:** 2026-02-22
+**Core Value:** Users can instantly understand the emotional landscape of any YouTube video's comments
+
+## v1.1 Requirements
+
+Requirements for security hardening milestone. Each maps to roadmap phases.
+
+### Auth & Bug Fixes
+
+- [ ] **AUTH-01**: cookieParser middleware is registered so cookie-based JWT auth functions correctly
+- [ ] **AUTH-02**: JWT secret fallback is removed — app refuses to start without explicit JWT_SECRET env var
+- [ ] **AUTH-03**: CORS configuration allows X-API-Key header for browser-based API key auth
+- [ ] **AUTH-04**: Access, refresh, and email verification tokens use separate JWT secrets
+- [ ] **AUTH-05**: Refresh tokens are rotated on each use and old tokens are revoked
+
+### Credit Integrity
+
+- [ ] **CRED-01**: Credit deductions use atomic database transactions (Prisma $transaction) preventing race conditions
+- [ ] **CRED-02**: Analysis requests include idempotency keys preventing duplicate charges from retries
+- [ ] **CRED-03**: Signup blocks disposable/throwaway email providers to prevent credit farming
+
+### API Protection
+
+- [ ] **API-01**: Per-API-key rate limits are enforced using the existing rateLimit field in the database
+- [ ] **API-02**: Abuse detection identifies burst patterns and anomalous usage, auto-throttling offenders
+
+### Input Validation & CSRF
+
+- [ ] **OWASP-01**: All API endpoints have Zod validation schemas with the zod dependency properly declared
+- [ ] **OWASP-02**: User-generated content is sanitized against XSS via sanitize-html
+- [ ] **OWASP-03**: Cookie-authenticated requests are protected by CSRF tokens (csrf-csrf Double Submit Cookie)
+
+### Security Logging
+
+- [ ] **LOG-01**: Credit operations (deductions, balance changes) produce audit log entries
+- [ ] **LOG-02**: Auth events (login, signup, token refresh, failed attempts) are logged with metadata
+- [ ] **LOG-03**: Rate limit violations and abuse detection triggers are logged for review
+
+## Future Requirements
+
+Deferred to future milestones.
+
+### API Key Scoping
+
+- **SCOPE-01**: API keys can be restricted to specific endpoints/permissions (read-only, analyze, admin)
+- **SCOPE-02**: API key permissions are validated per-request against allowed operations
+
+### Security Headers
+
+- **HDR-01**: Helmet CSP directives are tightened beyond defaults
+- **HDR-02**: HSTS, X-Content-Type-Options, X-Frame-Options are configured for production
+
+### Duplicate Account Detection
+
+- **DUP-01**: Server-side fingerprinting detects multi-account abuse patterns
+- **DUP-02**: Account creation rate limits per IP address
+
+## Out of Scope
+
+| Feature | Reason |
+|---------|--------|
+| Redis-backed rate limiting | In-memory sufficient for single-instance deployment; add when scaling |
+| Client-side fingerprinting (FingerprintJS) | Adds third-party dependency, server-side sufficient for launch |
+| WAF / cloud-level protection | Infrastructure concern, not app-level security |
+| Penetration testing | Manual activity, not code deliverable |
+| csurf package | Deprecated since 2022; using csrf-csrf instead |
+
+## Traceability
+
+Which phases cover which requirements. Updated during roadmap creation.
+
+| Requirement | Phase | Status |
+|-------------|-------|--------|
+| AUTH-01 | — | Pending |
+| AUTH-02 | — | Pending |
+| AUTH-03 | — | Pending |
+| AUTH-04 | — | Pending |
+| AUTH-05 | — | Pending |
+| CRED-01 | — | Pending |
+| CRED-02 | — | Pending |
+| CRED-03 | — | Pending |
+| API-01 | — | Pending |
+| API-02 | — | Pending |
+| OWASP-01 | — | Pending |
+| OWASP-02 | — | Pending |
+| OWASP-03 | — | Pending |
+| LOG-01 | — | Pending |
+| LOG-02 | — | Pending |
+| LOG-03 | — | Pending |
+
+**Coverage:**
+- v1.1 requirements: 16 total
+- Mapped to phases: 0
+- Unmapped: 16 ⚠️
+
+---
+*Requirements defined: 2026-02-22*
+*Last updated: 2026-02-22 after initial definition*
