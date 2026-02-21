@@ -1,376 +1,413 @@
-# Pitfalls: UI/UX Overhaul to Dark-Mode Data Dashboard
+# Pitfalls Research
 
-**Research Date:** 2026-02-21
-**Milestone:** UI/UX/Branding Overhaul
-**Dimensions:** Full UI overhaul on brownfield app, dark-mode-only interfaces, WCAG AA on dark backgrounds, retrofitting a design system, data dashboard charts, mobile responsive analytics
+**Domain:** Security hardening for Express.js + Prisma + JWT credit-based API system
+**Researched:** 2026-02-22
+**Confidence:** HIGH (based on codebase audit + OWASP + Prisma docs + community patterns)
 
----
+## Critical Pitfalls
 
-## P-01: Emotion Colors Fail Contrast on Dark Backgrounds (Carried Forward)
+### Pitfall 1: Credit Deduction Race Condition (TOCTOU)
 
-**Domain:** WCAG AA accessibility / dark-mode-only color palette
-**Severity:** Critical
+**What goes wrong:**
+The current `deductCredits()` in `services/credits/creditService.js` performs a classic Time-Of-Check-Time-Of-Use (TOCTOU) race condition. It reads the balance with `getOrCreateBalance()`, checks sufficiency, then does a separate `prisma.creditBalance.update()` with `{ increment }` / `{ decrement }`. If two concurrent requests arrive (e.g., user rapidly clicks "Analyze" twice), both read the same balance, both pass the check, and both deduct -- potentially driving the balance negative.
 
-**The Pitfall:** The current emotion color palette (defined in `frontend/src/lib/emotions.ts` and `frontend/src/app/globals.css`) was designed for light backgrounds. The `textColor` values (e.g., JOY `#2E7D32`, LOVE `#AD1457`, FEAR `#6A1B9A`) claim WCAG AA compliance but were tuned for white backgrounds, not dark surfaces like `#0a0a0a` or `#171717`. Simply inverting to use `bgDark` values as text on dark backgrounds does not guarantee 4.5:1 contrast. Additionally, the FUNNY emotion uses `#FDD835` / `#FFEB3B` (yellow) which is notoriously difficult to make accessible on any background, and EDUCATIONAL uses `#607D8B` (muted blue-gray) which will vanish against dark surfaces.
+The `creditDeductionMiddleware` compounds this: it checks credits in middleware, then deducts later when `res.json()` fires. The gap between check and deduction can be hundreds of milliseconds during which another request sneaks through.
 
-**Warning Signs:**
-- Emotion badges or chart labels appear "washed out" or unreadable on dark cards
-- Automated contrast checkers (axe, Lighthouse) flag emotion-colored text
-- The FUNNY yellow and SPAM gray emotions are indistinguishable from each other or the background
-- Users squint at small percentage labels on the EmotionChart bar overlays
+Confirmed by codebase audit: zero `$transaction` calls exist anywhere in `services/credits/creditService.js`.
 
-**Prevention Strategy:**
-1. Before any component work, create a new dark-surface-only emotion color palette. For each of the 12 emotions, pick a color that achieves 4.5:1 against `#121212` (dark surface) and 3:1 against `#1E1E1E` (card surface). Use WebAIM Contrast Checker to validate every pairing.
-2. Replace the dual `bgLight`/`bgDark` approach with a single dark-only token set. Remove light-mode colors entirely since this is dark-mode-only.
-3. Test the full palette against deuteranopia, protanopia, and tritanopia simulations. Ensure no two adjacent emotions in charts rely solely on red/green differentiation. Add secondary visual cues (patterns, labels, shapes) to chart segments.
-4. Add automated contrast regression: integrate `jest-axe` or `@axe-core/playwright` to CI to catch future contrast violations.
+**Why it happens:**
+Prisma's `update({ increment })` is atomic at the database level, but the check-then-act pattern across separate queries is not. Developers assume that because Node.js is single-threaded, concurrent database operations cannot interleave -- but they absolutely can when `await` yields to the event loop between the read and the write.
 
-**Phase:** Design system foundation phase (before any component redesign). Every downstream component inherits these tokens.
+**How to avoid:**
+Use Prisma interactive transactions with `$transaction` and serializable isolation, or use raw SQL `SELECT ... FOR UPDATE` within an interactive transaction to acquire a row-level lock before checking and deducting:
 
----
+```javascript
+await prisma.$transaction(async (tx) => {
+  // Lock the row
+  const [balance] = await tx.$queryRaw`
+    SELECT * FROM credit_balances
+    WHERE user_id = ${userId}
+    FOR UPDATE
+  `;
 
-## P-02: "Just Reskin It" -- Underestimating Structural Layout Changes
+  const available = (balance.free_credits - balance.free_used) + balance.balance;
+  if (available < amount) throw new CreditError('INSUFFICIENT_CREDITS', '...');
 
-**Domain:** Full UI overhaul on brownfield app
-**Severity:** Critical
+  await tx.creditBalance.update({
+    where: { id: balance.id },
+    data: { /* deductions */ }
+  });
 
-**The Pitfall:** The overhaul requires adding a persistent sidebar navigation, which fundamentally changes the page layout model. The current app has a top Header + Footer with full-width content (`frontend/src/app/layout.tsx` has a simple `<body>` wrapper with no sidebar). Every page (`page.tsx`, `VideoPageClient.tsx`, `EmotionLeaderboardClient.tsx`, `BlogIndexClient.tsx`, the compare page) assumes a full-width viewport. Adding a sidebar means every page's width assumptions, padding, breakpoints, and scroll behavior must change simultaneously. Teams commonly underestimate this and try to "just add a sidebar" which causes layout overflow, double scrollbars, and broken responsive behavior.
+  await tx.creditTransaction.create({ data: { /* ... */ } });
+});
+```
 
-**Warning Signs:**
-- Content overflows horizontally when sidebar is open on desktop
-- Pages have inconsistent left margins (some account for sidebar, some do not)
-- Mobile view shows sidebar and content simultaneously, creating a squished layout
-- Scroll position jumps when navigating between pages because some pages have the sidebar and some do not
+Additionally, add a database-level `CHECK` constraint on the `balance` column (`balance >= 0`) as a safety net so the database rejects any update that would go negative.
 
-**Prevention Strategy:**
-1. Implement the sidebar + main content shell layout in `layout.tsx` first, before touching any page content. Use a flex or grid container: `sidebar (fixed/collapsible) + main (scrollable content area)`.
-2. Convert all pages to use a shared `<PageShell>` or `<DashboardLayout>` wrapper that handles sidebar offset, scroll containment, and responsive collapse.
-3. On mobile, use an off-canvas drawer pattern (sidebar hidden by default, triggered by hamburger). Do not try to show a mini-sidebar on small screens -- it wastes too much horizontal space for a data dashboard.
-4. Build and validate the layout shell with placeholder content on every route before redesigning individual pages.
+**Warning signs:**
+- `CreditTransaction` records showing negative `balanceAfter` values
+- Total deductions exceeding what the user ever had
+- No `$transaction` calls in `creditService.js` (currently zero -- confirmed by grep)
 
-**Phase:** First implementation phase (layout shell). Must be completed before any page-level redesign begins.
-
----
-
-## P-03: Tailwind CSS 4 `@theme` Dark Mode Misconfiguration
-
-**Domain:** Design system retrofit / Tailwind CSS 4 migration
-**Severity:** High
-
-**The Pitfall:** The codebase already uses Tailwind CSS 4's `@theme` directive in `globals.css` for brand and emotion colors, plus `:root` / `@media (prefers-color-scheme: dark)` for semantic tokens. Switching to dark-mode-only creates a conflict: the existing `@media (prefers-color-scheme: dark)` block means colors depend on the user's OS setting, but the app should always be dark. Developers commonly make the mistake of leaving `prefers-color-scheme` media queries in place and then wondering why the app looks wrong in light-mode OS settings. Additionally, Tailwind v4 changed how `dark:` variant works -- it no longer uses a `.dark` class by default but relies on `prefers-color-scheme`, and the override mechanism differs from v3.
-
-**Warning Signs:**
-- App appears in light mode when user's OS is set to light mode
-- `dark:` prefixed Tailwind classes stop working or behave inconsistently
-- CSS variables resolve to light-mode values in certain OS/browser combinations
-- Existing `dark:text-gray-300` and `dark:bg-gray-800` classes in components (like in `EmotionChart.tsx`) behave differently after the switch
-
-**Prevention Strategy:**
-1. Remove the `@media (prefers-color-scheme: dark)` block entirely. Set dark-only values directly in `:root`.
-2. In Tailwind v4, configure dark mode to use a selector strategy if needed: `@variant dark (&:where(.dark, .dark *))` in CSS, or simply remove all `dark:` prefixed classes since there is only one mode.
-3. Audit every component that uses `dark:` prefix classes. The codebase has them in `EmotionChart.tsx` (`dark:text-gray-300`, `dark:bg-gray-800`, `dark:text-gray-400`, `dark:text-blue-400`). These become unnecessary -- replace with the single-mode value.
-4. Define all semantic tokens (background, foreground, card, muted, border) as dark-mode values only. No conditional logic.
-
-**Phase:** Design system foundation phase, immediately after color palette definition.
+**Phase to address:**
+Phase 1: Credit System Tamper-Proofing -- this must be the first hardening target because the existing system is actively exploitable.
 
 ---
 
-## P-04: Inline Style Colors Bypass the Design System
+### Pitfall 2: Credit Check and Deduction Are Decoupled (Middleware vs. Response Interception)
 
-**Domain:** Retrofitting design system onto existing codebase
-**Severity:** High
+**What goes wrong:**
+The `creditDeductionMiddleware` checks credits in the middleware phase, stores the cost on `req.creditCost`, then monkey-patches `res.json()` to intercept the response and deduct credits on success. This pattern has multiple failure modes:
+1. **Race window:** Hundreds of milliseconds between check and deduction.
+2. **Silent failure:** The deduction uses `.catch(() => {})` to swallow errors, meaning failed deductions are silently ignored -- the user gets the analysis for free.
+3. **Response patching fragility:** If the route handler uses `res.send()`, `res.end()`, or streaming instead of `res.json()`, no deduction occurs.
+4. **Double-deduction risk:** If middleware is applied twice on a route (misconfiguration), the check passes twice and the response interceptor deducts twice.
 
-**The Pitfall:** The current codebase uses `style={{ backgroundColor: bar.color }}` with dynamic hex values from the `EMOTIONS` object throughout chart components (see `EmotionChart.tsx` lines 164-167, 174-175). These inline styles bypass Tailwind's utility system and any CSS variable-based design tokens. When the design system updates emotion colors, inline styles will not update unless the TypeScript constant is also changed. This creates two sources of truth: CSS custom properties (`--color-emotion-joy`) in `globals.css` and hardcoded hex values in `emotions.ts`. Teams commonly retrofit a design system via CSS variables but forget about inline styles, leading to color mismatches.
+**Why it happens:**
+The pattern tries to be clever -- only charge on success. But the separation between the check (middleware) and the deduction (response interception) creates a fragile, hard-to-reason-about flow.
 
-**Warning Signs:**
-- Chart bars show different colors than badges or text for the same emotion
-- Updating a CSS variable changes badge colors but not chart colors (or vice versa)
-- Color values are duplicated: once in `globals.css` `@theme` block and again in `emotions.ts`
-- Recharts or other chart library components render colors that do not match the rest of the UI
+**How to avoid:**
+Move to an atomic check-and-reserve pattern: reserve credits in a single transaction at the start (mark them as "pending"), then confirm or rollback based on operation success. This eliminates the race window and removes the need for response monkey-patching.
 
-**Prevention Strategy:**
-1. Establish a single source of truth: define emotion colors as CSS custom properties in `@theme`, then read them in TypeScript via `getComputedStyle()` or a shared constant that both CSS and TS reference.
-2. For chart libraries that require hex values (Recharts does), create a utility that resolves CSS variables to hex at runtime, or maintain a single `EMOTION_COLORS` object in TypeScript that `globals.css` also references (generated or imported).
-3. Audit all uses of `getEmotionColor()` and inline `style=` attributes in components. Replace with design token references where possible.
-4. For Recharts specifically, use the `var()` function in SVG fill/stroke where supported, or create a hook that resolves CSS variables on mount.
+```
+1. BEGIN TRANSACTION
+2. SELECT balance FOR UPDATE
+3. Deduct and mark transaction as "pending"
+4. COMMIT
+5. Do the work
+6. If work fails: create refund transaction
+7. If work succeeds: update transaction status to "confirmed"
+```
 
-**Phase:** Design system foundation phase (token architecture), with cleanup during component redesign phases.
+**Warning signs:**
+- `deductCreditsOnSuccess` has a `.catch(() => {})` that swallows all errors
+- `res.json` is overridden in middleware (fragile monkey-patching)
+- No "pending" state in `CreditTransaction` types
+- Route handlers using `res.send()` instead of `res.json()` bypass deduction entirely
 
----
-
-## P-05: Big-Bang Redesign Breaks Working Features
-
-**Domain:** Full UI overhaul on brownfield app
-**Severity:** Critical
-
-**The Pitfall:** Attempting to redesign all pages simultaneously (home, video detail, leaderboard, compare, blog, auth) introduces a long period where nothing works. The video detail page has complex interactions (emotion chart animations, comment filtering, share/download functionality with `html-to-image`, receipt card generation). The compare page has multi-video state management. The blog has server-side rendering with slug routing. Rewriting all of these at once means no working app for weeks, regression bugs compound, and the PR becomes unreviewable. WorkOS documented this exact issue when migrating their Next.js app -- doing it page by page caused UX disruptions between old and new pages.
-
-**Warning Signs:**
-- A single branch with 50+ changed files and no deployable checkpoint
-- Features that worked before (share image download, compare page, blog SEO) break silently
-- Manual QA becomes impossible because every page is half-done
-- Merge conflicts pile up if any other work happens in parallel
-
-**Prevention Strategy:**
-1. Redesign page by page in this order: (a) layout shell + navigation, (b) home page, (c) video detail page, (d) explore/leaderboard, (e) compare, (f) blog, (g) auth pages. Each page is a deployable increment.
-2. Use a feature flag or route-level approach: new pages can coexist with old pages during transition. Since this is a solo project, branch-per-page with frequent merges to main works too.
-3. After each page redesign, run a manual smoke test: can you paste a URL, get results, view the detail page, share it, compare videos, read the blog? The critical path (URL -> analysis -> detail page) should never be broken.
-4. Write the share/download image generation tests before redesigning, so you catch regressions in `ReceiptCard.tsx` and `DownloadButton.tsx` which depend on exact DOM structure.
-
-**Phase:** Applies across all implementation phases. Plan phases as page-by-page increments, not "all components then all pages."
+**Phase to address:**
+Phase 1: Credit System Tamper-Proofing -- must be redesigned alongside the race condition fix.
 
 ---
 
-## P-06: Chart Library Rendering Failures in Dark Containers
+### Pitfall 3: Missing `cookieParser()` Middleware (Pre-existing Bug)
 
-**Domain:** Data dashboard with chart libraries
-**Severity:** High
+**What goes wrong:**
+The server imports `cookieParser` on line 9 of `api/server.js` but never calls `app.use(cookieParser())`. This means `req.cookies` is always `undefined`. The auth middleware (`auth.js` line 108) checks `req.cookies.accessToken` and the refresh route (`auth.js` line 132) checks `req.cookies?.refreshToken` -- both silently fail. Cookie-based authentication, the primary auth mechanism for the web UI (httpOnly cookies set on login), is broken unless the frontend sends tokens via `Authorization` headers instead.
 
-**The Pitfall:** The current `EmotionChart.tsx` is a custom bar chart built with divs and inline styles. If the overhaul moves to a proper chart library (Recharts, Nivo, Chart.js), these libraries have specific dark-mode pitfalls: (a) Recharts' `ResponsiveContainer` fails to render if its parent has no explicit dimensions, which happens often in flex/grid dashboard layouts. (b) Default axis labels, grid lines, and tooltips render in dark-on-dark (black text on dark background) because libraries default to light theme. (c) SVG-based charts do not inherit CSS custom properties the same way HTML elements do -- `fill: var(--color-text)` works in modern browsers but tooltip overlays and legend items may not pick it up. (d) Chart animations cause layout shifts in the sidebar + content layout.
+**Why it happens:**
+The middleware was imported during initial development but the `app.use()` line was either accidentally deleted or never added. Since the frontend may fall back to `Authorization` headers or body-based refresh tokens, this could go unnoticed in development.
 
-**Warning Signs:**
-- Charts render as 0x0 pixels (blank space) in the dashboard
-- Axis labels and grid lines are invisible (dark on dark)
-- Tooltips appear with white background and white text, or disappear behind other elements
-- Charts do not resize when sidebar collapses/expands
-- Console warnings: "ResponsiveContainer needs explicit width and height"
+**How to avoid:**
+Add `app.use(cookieParser())` before any route handlers in `server.js`. Add an integration test that verifies cookie-based auth actually works end-to-end. This is a single-line fix that must happen before any security hardening work.
 
-**Prevention Strategy:**
-1. If adopting Recharts, always wrap charts in a container div with explicit `width: 100%` and `height` set (e.g., `h-[300px]`). Do not rely on flex-grow alone for chart containers.
-2. Create a shared chart theme configuration that sets `tick`, `axisLine`, `grid`, `label`, and `tooltip` colors to match the dark design system. Apply this theme to every chart instance.
-3. Test chart rendering after sidebar toggle. Use a `ResizeObserver` or listen for sidebar transition-end events to trigger chart reflow.
-4. If sticking with custom div-based charts (current approach), ensure the bar colors, background tracks, and text colors all use design tokens, and test at multiple viewport widths.
+**Warning signs:**
+- Cookie-based silent token refresh failing on the frontend
+- Users getting logged out after 15-minute access token expiry
+- `req.cookies` being `undefined` in auth middleware
 
-**Phase:** Component redesign phase (video detail page and explore/leaderboard pages).
+**Phase to address:**
+Pre-hardening bugfix -- fix before Phase 1 begins, as it affects the auth foundation everything else builds on.
 
 ---
 
-## P-07: Mobile Dashboard Layout That Is Unusable, Not Just Responsive
+### Pitfall 4: Rate Limiting Only by IP, Trivially Bypassed
 
-**Domain:** Mobile responsive analytics dashboard
-**Severity:** High
+**What goes wrong:**
+All current rate limiters in `server.js` use `express-rate-limit`'s default `keyGenerator` which is `req.ip`. This means:
+1. Users behind the same NAT/corporate proxy share a rate limit (innocent users blocked).
+2. An attacker with multiple IPs (VPN, proxy rotation, cloud instances) trivially bypasses all limits.
+3. Authenticated users with API keys are rate-limited by IP, not by their account/key -- a user with two IPs gets double the rate limit.
+4. The `apiKeyRateLimit` middleware in `auth.js` is a no-op stub (literally just calls `next()` with a TODO comment).
+5. All rate limit counters are stored in-memory and reset on server restart.
 
-**The Pitfall:** Making a data dashboard "responsive" by simply stacking desktop columns vertically on mobile creates an unusable experience. A video detail page with emotion chart + comment list + transcript insights + share tools becomes a 10-screen scroll on mobile. Leaderboard pages with 11 emotion categories become an infinite scroll. The compare page (multiple videos side by side) has no sensible mobile layout if you just stack them. Teams commonly add `@media` breakpoints to shrink and stack, but the result is technically responsive and practically useless.
+**Why it happens:**
+IP-based rate limiting is the default and simplest to implement. Per-user or per-key rate limiting requires a custom `keyGenerator` that inspects auth state, which adds complexity. The `apiKeyRateLimit` stub was left as a placeholder during initial implementation.
 
-**Warning Signs:**
-- Mobile users must scroll 10+ screen heights to reach key content
-- Chart bars are too thin to tap or read on mobile (especially with 12 emotions)
-- Compare page shows one video at a time with no way to see the comparison
-- Sidebar navigation covers the entire mobile screen when opened, with no content visible
+**How to avoid:**
+Implement layered rate limiting:
+- **Unauthenticated:** Keep IP-based as the primary key, but use sliding window (not fixed window) to prevent boundary exploitation.
+- **Authenticated (JWT):** Rate limit by `req.user.id` as the key, with limits based on their plan tier.
+- **API Key:** Rate limit by `req.apiKey.id` using the per-key `rateLimit` field already in the database schema.
+- Use `express-rate-limit`'s `keyGenerator` option: `keyGenerator: (req) => req.user?.id?.toString() || req.apiKey?.id?.toString() || req.ip`.
+- For persistence across restarts and multi-process setups, use `rate-limit-redis` or `rate-limit-postgresql` stores.
 
-**Prevention Strategy:**
-1. Design mobile-first for each page with specific content prioritization: on video detail mobile, show the grouped emotion chart (4 groups, not 12 individual), top 3 comments, and a "View All" expansion. Do not show everything by default.
-2. For the compare page on mobile, use a tabbed or swipeable card interface (video 1 / video 2) instead of side-by-side columns.
-3. For leaderboard/explore on mobile, use horizontal scroll cards or a category picker dropdown instead of 11 visible tabs.
-4. Set minimum touch target sizes of 44x44px per WCAG 2.5.5. Test with actual thumb navigation, not just Chrome DevTools device mode.
-5. Consider removing or collapsing less-critical sections on mobile (transcript insights, blog sidebar) behind expandable sections.
+**Warning signs:**
+- The `apiKeyRateLimit` function body is literally `next()` with no logic
+- All rate limiters use default `keyGenerator` (req.ip)
+- No per-user or per-key rate limit enforcement
+- Rate limit counters reset on server restart (in-memory store)
 
-**Phase:** Each page's redesign phase must include mobile layout design before implementation. Mobile wireframes should be approved before coding.
-
----
-
-## P-08: Design System Tokens Without Semantic Naming
-
-**Domain:** Retrofitting design system onto existing codebase
-**Severity:** Medium
-
-**The Pitfall:** The current `globals.css` has two token layers: Tailwind `@theme` tokens (generic: `--color-primary-500`) and `:root` CSS variables (semi-semantic: `--background`, `--foreground`, `--card`). Components use a mix of both: `Button.tsx` uses `bg-primary-500` (scale-based), while `body` uses `var(--background)` (semantic). When retrofitting a design system, teams commonly create color scales (50-900) without semantic aliases, then every component references a specific shade. Later, when the overall tone needs adjustment (e.g., surface should be slightly lighter), every usage of `gray-900` across dozens of components must be found and updated. The result is a "design system" that is just a shared color palette with no semantic abstraction.
-
-**Warning Signs:**
-- Components reference `bg-gray-800` and `bg-gray-900` interchangeably for surfaces
-- Changing the card background color requires updating 15+ files
-- New team members do not know whether to use `--card` or `bg-gray-800` for card backgrounds
-- Visual inconsistency: some cards are slightly different shades because different developers picked different grays
-
-**Prevention Strategy:**
-1. Define a complete semantic token set before starting component work: `--surface-primary`, `--surface-secondary`, `--surface-elevated`, `--text-primary`, `--text-secondary`, `--text-muted`, `--border-default`, `--border-subtle`, plus emotion-specific tokens.
-2. Map these semantic tokens to the underlying scale values in one place (globals.css). Components only ever use semantic tokens, never raw scale values.
-3. Create a Tailwind v4 `@theme` configuration that exposes semantic tokens as utilities: `bg-surface-primary`, `text-content-primary`, etc.
-4. Document the token hierarchy: when to use `surface-primary` vs `surface-elevated` vs `surface-secondary`. Include a visual reference in the planning docs.
-
-**Phase:** Design system foundation phase. This is the first technical deliverable, before any component work.
+**Phase to address:**
+Phase 2: API Protection -- this is core to the granular rate limiting requirement.
 
 ---
 
-## P-09: Share Image / OG Image Generation Breaks After Redesign
+### Pitfall 5: Free Tier Abuse via Disposable Emails and Duplicate Accounts
 
-**Domain:** Full UI overhaul on brownfield app (regression)
-**Severity:** Medium
+**What goes wrong:**
+The registration system only checks email uniqueness (`email.toLowerCase()`) and requires email verification. But disposable email services (Mailinator, Guerrilla Mail, etc.) provide unlimited throwaway addresses that pass verification. An abuser can create hundreds of accounts, each getting 100 free credits per month. Gmail "+" addressing (`user+1@gmail.com`, `user+2@gmail.com`) and dot-addressing (`u.ser@gmail.com`) create functionally duplicate accounts that bypass the uniqueness check.
 
-**The Pitfall:** The app has share image generation (`ReceiptCard.tsx`, `DownloadButton.tsx`, `ShareMenu.tsx`) using `html-to-image` library, plus OG image generation (`opengraph-image.tsx`, `twitter-image.tsx`) for social cards. These features depend on exact DOM structure, specific CSS classes, and hardcoded color values. A UI overhaul that changes component structure, class names, or color tokens will silently break image generation. The generated images may have wrong colors, missing elements, broken layouts, or render as blank. Since these features are not part of the normal browsing flow, they are easily missed in testing.
+Industry data shows that about 33% of freemium accounts use disposable email domains, with a 99.99% correlation between temporary email usage and abusive behavior.
 
-**Warning Signs:**
-- Share images appear blank or have missing elements
-- OG images show old branding or wrong colors when shared on social media
-- `html-to-image` throws errors about missing DOM nodes
-- Share preview on Twitter/LinkedIn shows broken card layout
-- Download button generates a PNG but it looks nothing like the on-screen card
+**Why it happens:**
+Email-based uniqueness is the simplest anti-abuse measure and works against casual abuse. But it provides zero protection against even moderately motivated attackers. The 100 free credits/month per account makes this economically worthwhile to exploit if the service has value.
 
-**Prevention Strategy:**
-1. Before redesigning the video detail page, manually generate a share image and OG image and save them as reference screenshots.
-2. After redesigning, verify share image generation works by testing the download flow. Compare against the reference.
-3. The OG image route (`opengraph-image.tsx`) uses Next.js image generation which runs on the server -- it will not automatically inherit client-side CSS changes. This must be updated separately with matching dark-mode colors.
-4. Consider moving share image styling to inline styles or a dedicated CSS scope that is decoupled from the main app theme, so future style changes do not break it.
+**How to avoid:**
+Layer defenses:
+1. **Disposable email blocking:** Use a library like `disposable-email-domains` (npm) to reject known throwaway domains at registration.
+2. **Email normalization:** Strip Gmail dots and plus-addressing before uniqueness check. Normalize to canonical form.
+3. **IP-based registration limits:** Limit new account creation to N per IP per day (e.g., 3 accounts per IP per 24 hours).
+4. **Behavioral signals:** Flag accounts that immediately consume all free credits and never return.
+5. **Phone verification (heavy):** Only if the above measures prove insufficient.
 
-**Phase:** Video detail page redesign phase. Test share/download as an explicit acceptance criterion for that phase.
+**Warning signs:**
+- Spike in new account registrations from similar IPs
+- Accounts with disposable email domains in the database
+- Accounts that consume all free credits within minutes of registration
+- Multiple accounts with the same normalized email prefix
 
----
-
-## P-10: Focus Indicators and Keyboard Navigation Invisible on Dark Backgrounds
-
-**Domain:** WCAG AA accessibility on dark backgrounds
-**Severity:** Medium
-
-**The Pitfall:** The current codebase has a `.focus-ring` class that uses `outline: 2px solid var(--color-primary-500)` (purple `#8B5CF6`) for focus indicators. On a dark background (`#0a0a0a`), this purple outline is visible but may not meet 3:1 contrast against the element's own background if the element is also dark purple. Beyond focus rings, keyboard navigation through the sidebar, emotion tabs, chart interactions, and comment lists needs explicit focus management. Dark dashboards commonly have focus indicators that blend into dark surfaces or colored elements.
-
-**Warning Signs:**
-- Tab navigation shows no visible focus indicator on dark cards
-- Focus ring blends into emotion-colored elements (e.g., purple focus ring on purple badge)
-- Skip-to-content link is missing or invisible
-- Sidebar navigation cannot be fully operated via keyboard
-- Screen reader announces elements but visual focus indicator is absent
-
-**Prevention Strategy:**
-1. Define a high-contrast focus indicator that works universally on dark surfaces: a bright, consistent outline (e.g., white or bright cyan `#67E8F9`) with `outline-offset: 2px` that contrasts against any background.
-2. Test focus visibility on every interactive element: sidebar links, search input, emotion filter buttons, chart toggle, share buttons, comment list items, pagination.
-3. Add a skip-to-main-content link at the top of the layout, visible on focus, styled for dark background.
-4. For the sidebar, implement proper `aria-current`, `aria-expanded`, and `role="navigation"` attributes.
-
-**Phase:** Design system foundation (focus token definition) and then validated during each page redesign phase.
+**Phase to address:**
+Phase 1: Credit System Tamper-Proofing -- duplicate account detection is a listed requirement in the milestone.
 
 ---
 
-## P-11: Hardcoded Light-Mode References Scattered in Components
+### Pitfall 6: No Refresh Token Revocation or Rotation
 
-**Domain:** Dark-mode-only interface / brownfield cleanup
-**Severity:** Medium
+**What goes wrong:**
+Refresh tokens are stateless JWTs with a 7-day lifespan. There is no token blacklist, no database-stored refresh tokens, and no token rotation. If a refresh token is stolen (e.g., from a compromised device), the attacker can generate new access tokens for up to 7 days. The logout endpoint clears cookies but does not invalidate the token server-side -- a previously extracted token remains valid.
 
-**The Pitfall:** The codebase has hardcoded light-mode color references throughout components that will not automatically switch when the design system goes dark-only. Examples from the current code: `Button.tsx` uses `hover:bg-primary-50` and `active:bg-primary-100` (light pastel shades that will look wrong on dark), `EmotionChart.tsx` uses `bg-gray-100` for the bar track background, emotion `bgLight` values like `#E8F5E9` exist in the `EMOTIONS` constant. A search for `bg-white`, `text-gray-700`, `border-gray-200`, `bg-gray-100`, and similar light-mode classes across all components will reveal dozens of instances.
+Additionally, `refreshTokens()` in `authService.js` issues a new refresh token on every refresh but never invalidates the old one. Both the old and new refresh tokens remain valid simultaneously, creating an ever-growing set of valid tokens per user.
 
-**Warning Signs:**
-- Random patches of white or light gray appearing in the otherwise dark interface
-- Button hover states show jarring light pastel colors on dark surfaces
-- Badge backgrounds use `bgLight` values that are nearly white
-- Card hover shadows (`rgba(0, 0, 0, 0.1)`) are invisible on dark backgrounds
+**Why it happens:**
+Stateless JWTs are attractive precisely because they avoid server-side state. Adding revocation reintroduces state management, which developers defer. The "just use short-lived access tokens" argument obscures the refresh token problem.
 
-**Prevention Strategy:**
-1. Run a comprehensive audit before starting component work. Search for: `bg-white`, `bg-gray-50`, `bg-gray-100`, `text-gray-700`, `text-gray-800`, `text-gray-900`, `border-gray-200`, `border-gray-300`, `#fff`, `#ffffff`, `rgba(0, 0, 0`, `bgLight`, `-50`, `-100` across all `.tsx`, `.ts`, and `.css` files in `frontend/src/`.
-2. Create a find-and-replace map: `bg-gray-100` -> `bg-surface-secondary`, `text-gray-700` -> `text-content-secondary`, etc. Apply systematically per-component.
-3. Remove the `bgLight` property from the `EMOTIONS` type and constant entirely -- it has no use in a dark-mode-only app.
-4. Add a lint rule or PostCSS plugin that warns on light-mode-only utility classes to prevent regression.
+**How to avoid:**
+Store refresh tokens (or their jti/hash) in the database with a `revokedAt` column. On refresh, invalidate the old token and issue a new one (rotation). On logout, mark all user tokens as revoked. Detect reuse of revoked tokens -- this indicates theft, so invalidate all tokens for that user as a security measure.
 
-**Phase:** Design system foundation (audit and mapping), then applied during each component redesign phase.
+Schema addition needed:
+```prisma
+model RefreshToken {
+  id         Int       @id @default(autoincrement())
+  userId     Int       @map("user_id")
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash  String    @unique @map("token_hash")
+  expiresAt  DateTime  @map("expires_at")
+  revokedAt  DateTime? @map("revoked_at")
+  replacedBy Int?      @map("replaced_by")
+  createdAt  DateTime  @default(now()) @map("created_at")
 
----
+  @@index([userId])
+  @@map("refresh_tokens")
+}
+```
 
-## P-12: Server-Side Rendering Hydration Mismatch with Theme
+**Warning signs:**
+- No `RefreshToken` model in Prisma schema
+- Logout only clears cookies, no server-side invalidation
+- No mechanism to "log out all devices"
+- Refresh tokens survive password changes
+- Old and new refresh tokens both remain valid after rotation
 
-**Domain:** Next.js 15 / React 19 dark-mode-only
-**Severity:** Medium
-
-**The Pitfall:** Next.js 15 renders pages on the server where `prefers-color-scheme` is not available and `window` does not exist. If the dark-mode implementation relies on client-side JavaScript to set a `.dark` class or detect system preferences, the server-rendered HTML will be light-themed and then flash to dark on hydration. This causes a visible "flash of unstyled content" (FOUC) or hydration mismatch warnings in React 19. Since this app is dark-mode-only (no toggle), this is actually simpler to solve than dual-theme apps, but teams commonly implement `next-themes` or client-side detection out of habit, introducing unnecessary complexity and FOUC.
-
-**Warning Signs:**
-- White flash on initial page load before dark mode kicks in
-- React hydration mismatch warnings in the console
-- `next-themes` ThemeProvider causing `suppressHydrationWarning` usage
-- Different rendering between server and client (SSR HTML has white background)
-
-**Prevention Strategy:**
-1. Since this is dark-mode-only, do not use `next-themes` or any client-side theme detection. Hardcode the dark values directly in CSS without media queries or class conditions.
-2. Set CSS custom properties to dark values in `:root` unconditionally. No `@media (prefers-color-scheme)`, no `.dark` class.
-3. Optionally add `<meta name="color-scheme" content="dark">` in the `<head>` via Next.js metadata to hint browsers about the dark scheme.
-4. Test SSR output: run `curl` against the rendered page and verify the HTML has dark background inline, no flash.
-
-**Phase:** Design system foundation phase (CSS architecture). This is a one-time setup decision, not a per-component concern.
+**Phase to address:**
+Phase 3: OWASP Hardening -- token lifecycle management.
 
 ---
 
-## P-13: Sidebar Navigation State Management Across Routes
+### Pitfall 7: JWT Access and Refresh Tokens Share the Same Secret
 
-**Domain:** Dashboard navigation / Next.js App Router
-**Severity:** Medium
+**What goes wrong:**
+Both `generateAccessToken()` and `generateRefreshToken()` in `api/middleware/auth.js` use the same `JWT_SECRET`. The `verifyToken()` function also uses this single secret. If the secret is compromised, an attacker can forge both access tokens (short-lived, 15min) and refresh tokens (long-lived, 7 days). The only distinction is the `type` field in the payload -- if a type check is skipped, a refresh token could be used as a long-lived access token.
 
-**The Pitfall:** A persistent sidebar in Next.js App Router must maintain its state (open/collapsed, active item, scroll position) across route navigations. Since App Router uses React Server Components by default and the layout re-renders on navigation, sidebar state can be lost if stored in component state without proper persistence. Teams commonly build a sidebar that "resets" to default state (or re-collapses) every time the user navigates to a new page, creating a frustrating experience.
+The code also has a dangerous default: `JWT_SECRET = process.env.JWT_SECRET || 'dev-secret-change-in-production'`. If the environment variable is not set, every deployed instance uses a well-known secret.
 
-**Warning Signs:**
-- Sidebar collapses back to default state when navigating to a new page
-- Active sidebar item does not update when navigating via direct URL or back/forward buttons
-- Mobile sidebar drawer closes and re-opens with animation on every navigation
-- Sidebar scroll position resets to top when navigating between nested pages
+**Why it happens:**
+Using one secret is simpler and works in early development. Developers plan to separate later but never do. JWT best practices recommend different secrets for different token types to limit blast radius.
 
-**Prevention Strategy:**
-1. Place the sidebar in the root `layout.tsx` which persists across navigations in App Router. The sidebar component itself should be a Client Component (`'use client'`), but the layout can be a Server Component that renders it.
-2. Use `usePathname()` from `next/navigation` to determine the active route and highlight the correct sidebar item.
-3. For collapse state, use a React context or a simple state in the layout. If the user collapses the sidebar, persist that preference to `localStorage` and read it on mount.
-4. On mobile, the sidebar should be a drawer that closes after navigation but remembers the user's desktop collapse preference separately.
+**How to avoid:**
+1. Use separate secrets: `JWT_ACCESS_SECRET` and `JWT_REFRESH_SECRET`.
+2. Remove the fallback default entirely -- crash on startup if secrets are not configured.
+3. Consider asymmetric keys (RS256) where the private key signs and only the issuing service holds it.
+4. Ensure `validateEnv()` (which already exists in the codebase) enforces that both secrets are set.
 
-**Phase:** Layout shell implementation phase (first phase).
+**Warning signs:**
+- A single `JWT_SECRET` environment variable serving all purposes
+- A hardcoded fallback secret in source code
+- No `kid` (Key ID) field in token headers
+- Same `verifyToken()` function used for all token types without specifying which secret to use
 
----
-
-## P-14: Recharts / Chart Library Bundle Size Explosion
-
-**Domain:** Data dashboard with chart libraries
-**Severity:** Low-Medium
-
-**The Pitfall:** Adding a full chart library like Recharts (~500KB uncompressed) or Chart.js to a Next.js app significantly increases the client bundle. If charts are imported at the top level of pages that are Server Components, they will fail (Recharts requires browser APIs). If every page imports the chart library eagerly, the initial load time increases noticeably. The current app uses custom div-based charts in `EmotionChart.tsx` which are lightweight. Switching to a library should be done deliberately, not as a default.
-
-**Warning Signs:**
-- First Contentful Paint (FCP) regresses by 500ms+ after adding chart library
-- Lighthouse performance score drops below 80
-- Chart library imported in Server Components causes build errors
-- Users on slow connections see blank chart areas for several seconds
-
-**Prevention Strategy:**
-1. Evaluate whether the custom div-based bar chart (current `EmotionChart.tsx`) is sufficient for the redesign. For simple horizontal bars and donut/pie charts, custom implementations may be lighter.
-2. If adopting Recharts/Nivo, use `next/dynamic` with `ssr: false` for all chart components. This keeps them out of the server bundle and loads them only when needed.
-3. Import only the specific chart types used (e.g., `import { BarChart, Bar, XAxis } from 'recharts'`) rather than the entire library. Check if the library supports tree-shaking.
-4. Set a performance budget: page weight should not exceed current levels by more than 100KB compressed. Monitor with Lighthouse CI.
-
-**Phase:** Component redesign phase. Decide chart approach early (design system phase) but implement during page redesign.
+**Phase to address:**
+Phase 3: OWASP Hardening -- token security improvements.
 
 ---
 
-## Summary Matrix
+### Pitfall 8: CORS Does Not Allow `X-API-Key` Header
 
-| ID | Pitfall | Severity | Phase |
-|----|---------|----------|-------|
-| P-01 | Emotion colors fail contrast on dark backgrounds | Critical | Design system foundation |
-| P-02 | Sidebar changes every page's layout assumptions | Critical | Layout shell (first phase) |
-| P-03 | Tailwind CSS 4 dark mode misconfiguration | High | Design system foundation |
-| P-04 | Inline style colors bypass design system tokens | High | Design system foundation + component redesign |
-| P-05 | Big-bang redesign breaks working features | Critical | All phases (plan incremental) |
-| P-06 | Chart library rendering failures in dark containers | High | Component redesign (video detail + leaderboard) |
-| P-07 | Mobile dashboard layout is unusable, not just responsive | High | Each page redesign phase |
-| P-08 | Design tokens without semantic naming | Medium | Design system foundation |
-| P-09 | Share/OG image generation breaks after redesign | Medium | Video detail page redesign |
-| P-10 | Focus indicators invisible on dark backgrounds | Medium | Design system foundation + each page |
-| P-11 | Hardcoded light-mode references scattered in components | Medium | Design system foundation (audit) + each page |
-| P-12 | SSR hydration mismatch with theme | Medium | Design system foundation (one-time) |
-| P-13 | Sidebar navigation state lost across routes | Medium | Layout shell (first phase) |
-| P-14 | Chart library bundle size explosion | Low-Medium | Component redesign phase |
+**What goes wrong:**
+The CORS configuration in `server.js` line 138 only allows `['Content-Type', 'Authorization']`. API key authentication reads from `req.headers['x-api-key']` (in `auth.js` line 119). Any browser-based client trying to send `X-API-Key` in a cross-origin request will have it stripped by the browser's CORS preflight check, causing API key auth to silently fail for frontend and third-party browser consumers.
+
+**Why it happens:**
+The API key feature was added after the initial CORS setup. Developers test with tools like Postman or curl that don't enforce CORS, so the browser-only failure is never noticed during development.
+
+**How to avoid:**
+Add `'X-API-Key'` to the `allowedHeaders` array in the CORS configuration. Test API key auth from the browser, not just from curl/Postman.
+
+**Warning signs:**
+- API key authentication works in Postman but fails from the browser
+- CORS preflight errors in browser console mentioning `X-API-Key`
+- Users reporting that API keys "don't work" in browser contexts
+
+**Phase to address:**
+Phase 2: API Protection -- should be fixed as part of granular API key scoping work.
 
 ---
+
+### Pitfall 9: Adding CSRF Protection Breaks Existing Cookie Auth
+
+**What goes wrong:**
+When adding CSRF token validation to state-changing endpoints (POST, PUT, DELETE), developers often break their own frontend by not updating the client to include CSRF tokens in requests. The app uses `SameSite: 'strict'` cookies which already provides strong CSRF protection for browser-based requests -- adding explicit CSRF tokens on top can cause double-protection headaches where legitimate requests fail.
+
+Additionally, the deprecated `csurf` package is still widely referenced in Express security tutorials. Installing it introduces a known vulnerability (CVE-2020-28470). The csurf maintainers explicitly deprecated it and recommend alternatives.
+
+**Why it happens:**
+Developers follow "add CSRF protection" as a checkbox item without analyzing whether existing cookie attributes already provide adequate defense. They reach for `csurf` because it appears in every Express security tutorial, not knowing it was deprecated in 2022.
+
+**How to avoid:**
+1. Verify that `SameSite: 'strict'` is correctly set on all auth cookies (it is, confirmed in auth routes).
+2. Do NOT install `csurf` -- it is deprecated and vulnerable.
+3. For API key endpoints, CSRF is not a concern (no cookies involved).
+4. If additional CSRF protection is needed beyond SameSite (e.g., defense in depth), use the Synchronizer Token Pattern with a modern library like `csrf-csrf` or implement double-submit cookies.
+5. Document the SameSite defense explicitly so future developers understand why `csurf` is absent.
+
+Be aware of SameSite bypass techniques: GET requests with `Lax` cookies, HTTP method override (`_method=POST`), and client-side redirects. The current `strict` setting is the strongest defense against all of these.
+
+**Warning signs:**
+- `csurf` appearing in `package.json`
+- Frontend POST requests suddenly returning 403 after CSRF middleware is added
+- CSRF tokens required on API-key-authenticated endpoints (unnecessary)
+- Legitimate browser requests failing with "invalid CSRF token" after adding protection
+
+**Phase to address:**
+Phase 3: OWASP Hardening -- must be handled carefully to avoid breaking existing auth flows.
+
+---
+
+## Technical Debt Patterns
+
+| Shortcut | Immediate Benefit | Long-term Cost | When Acceptable |
+|----------|-------------------|----------------|-----------------|
+| In-memory rate limit store | Zero setup, works immediately | Resets on restart, no multi-process support, memory grows with unique IPs | Development only, never production |
+| Single JWT secret for all token types | One env var to manage | Compromised secret affects all tokens; no blast radius containment | Early MVP only, must separate before public launch |
+| Credit deduction via `res.json` monkey-patch | Only charges on success | Fragile, race conditions, silent failures, bypassed by non-json responses | Never -- use atomic transactions instead |
+| `.catch(() => {})` on credit deductions | Prevents unhandled rejection crashes | Gives away free service on DB failures; no alerting on lost revenue | Never -- log and alert on deduction failures |
+| No refresh token storage/rotation | Simpler auth, no DB table needed | Stolen tokens valid for 7 days, no revocation, no "logout all devices" | Acceptable pre-launch only if access token lifetime is very short |
+| IP-only rate limiting | Simple, no auth dependency | Bypassed by IP rotation, punishes shared IPs (NAT, corporate networks) | Acceptable for read-only endpoints, not for write/expensive operations |
+| Hardcoded `'dev-secret-change-in-production'` fallback | Convenient in development | Attackers who read source can forge tokens on misconfigured deployments | Never in production -- crash on startup if unset |
+
+## Integration Gotchas
+
+| Integration | Common Mistake | Correct Approach |
+|-------------|----------------|------------------|
+| Prisma + PostgreSQL financial operations | Using separate read/write queries assuming atomicity | Use `$transaction` with interactive mode and `SELECT FOR UPDATE` for balance mutations |
+| Prisma `increment`/`decrement` + conditional check | Assuming `increment` is safe without a transaction when there is a condition before it | Wrap the entire check + increment in a single `$transaction` with row locking |
+| express-rate-limit + reverse proxy | Rate limiting by `req.ip` behind a proxy without `trust proxy` gives everyone the same IP | `trust proxy` is set to 1 (good) -- verify the proxy chain length matches deployment architecture |
+| Cookie auth + CORS credentials | Setting cookies but missing `cookieParser()` middleware, or not including custom headers in CORS allowlist | Ensure `credentials: true` (done), `cookieParser()` applied (MISSING -- must fix), and `allowedHeaders` includes `X-API-Key` |
+| Helmet CSP + Next.js frontend | Helmet's default CSP blocks inline styles/scripts that Next.js needs for hydration | Current CSP allows `'unsafe-inline'` for styles (correct); if tightening CSP, add nonces for scripts |
+| Email verification tokens + auth JWTs | Using the same `verifyToken()` for email verification and auth without checking `purpose` field | The code correctly checks `payload.purpose` for email tokens -- maintain this pattern for all new token types |
+| express-rate-limit + authenticated users | Applying the same IP-based limiter to both anonymous and authenticated users | Use `keyGenerator` to switch between IP (anonymous) and userId/apiKeyId (authenticated) |
+
+## Performance Traps
+
+| Trap | Symptoms | Prevention | When It Breaks |
+|------|----------|------------|----------------|
+| Per-request DB lookup for API key auth | Increasing latency under load | Add a short-lived in-memory cache (60s TTL) for API key lookups, invalidate on revocation | 50+ concurrent API key requests/sec |
+| `credit_transactions` table growing unbounded | Slow balance queries, increasing storage costs | Add archival policy, partition by `created_at`, composite index on `(userId, createdAt)` | 100k+ transaction rows |
+| `usage_logs` table growing unbounded | Same as above, plus slow analytics | Archive old logs, or use time-series DB for usage data | 500k+ log entries |
+| In-memory rate limit store with many unique keys | Memory grows linearly with unique IPs per window | Use external store (Redis or PostgreSQL) for rate limit counters | 10k+ unique IPs per rate limit window |
+| Prisma `findUnique` on every authenticated request | DB hit for every request in `requireAuth` middleware | Cache user objects in-memory with short TTL (30s), invalidate on role/plan/active changes | 100+ authenticated requests/sec |
+| SELECT FOR UPDATE with long-running transactions | Database row locks held during slow operations (Gemini API calls) | Reserve credits quickly, release lock, then do expensive work; refund on failure | Any concurrent credit operations |
+
+## Security Mistakes
+
+| Mistake | Risk | Prevention |
+|---------|------|------------|
+| `JWT_SECRET` defaults to `'dev-secret-change-in-production'` in code | Attackers who read source forge tokens if env var is unset | Remove default entirely; crash on startup if `JWT_SECRET` is not set via `validateEnv` |
+| No API key permission enforcement per endpoint | `requirePermission` middleware exists but is not applied to routes | Audit all routes; add `requirePermission('analyze')`, `requirePermission('read')` where appropriate |
+| Admin endpoints lack IP allowlisting | Admin routes (`/api/v1/admin`) protected by role check only | Add IP allowlisting or require additional auth factor for admin endpoints |
+| `req.ip` spoofable via `X-Forwarded-For` if `trust proxy` misconfigured | Rate limiting and IP-based security bypassed | Verify `trust proxy: 1` matches actual proxy chain; consider `trust proxy: 'loopback'` for local proxies |
+| No request body schema validation beyond Zod on some routes | Unexpected fields passed through to business logic | Apply strict Zod schemas (`.strict()`) to all endpoints; reject unknown fields |
+| Password change does not invalidate existing sessions/tokens | Compromised account remains accessible via stolen tokens after password change | Invalidate all refresh tokens and increment a `tokenVersion` on password change |
+
+## UX Pitfalls
+
+| Pitfall | User Impact | Better Approach |
+|---------|-------------|-----------------|
+| Silent credit deduction errors (`.catch(() => {})`) | User gets free analysis but later sees confusing balance | Log failures, alert on deduction errors, show balance confirmation in response |
+| CSRF protection showing generic 403 | User gets "Forbidden" with no idea why, especially after idle sessions | Return specific error codes so frontend can re-authenticate or re-fetch tokens |
+| Rate limit hitting legitimate users behind NAT | Corporate/university users randomly blocked | Use user-based rate limiting for authenticated users; fall back to IP only for anonymous |
+| Disposable email rejection with no explanation | Legitimate user with unusual email domain gets rejected | Show specific "This email domain is not supported" message with contact alternative |
+| Security headers breaking embedded content | YouTube thumbnail images blocked by overly strict CSP | Keep current `imgSrc: ["'self'", "data:", "https:"]` and test with actual YouTube thumbnails |
+| Password change not logging out other devices | User changes password after compromise but attacker retains access | Force re-login on all devices after password change; show "logged out everywhere" confirmation |
+
+## "Looks Done But Isn't" Checklist
+
+- [ ] **Cookie Parser:** Imported but never applied via `app.use(cookieParser())` -- cookie-based auth is silently broken. Verify `req.cookies` is populated in auth middleware.
+- [ ] **API Key Rate Limiting:** `apiKeyRateLimit()` middleware exists but is a no-op (literally `next()`). Verify per-key rate limits from the DB `rateLimit` field are actually enforced.
+- [ ] **Credit Transaction Atomicity:** `deductCredits()` uses separate read/write queries. Run a concurrent deduction test and verify no negative balances.
+- [ ] **CORS Headers for API Keys:** `X-API-Key` is not in `allowedHeaders`. Verify browser-based API key authentication works cross-origin.
+- [ ] **Refresh Token Invalidation:** Logout clears cookies but tokens remain valid server-side. Extract a refresh token, call logout, then try to use the old token -- it should be rejected (currently it is not).
+- [ ] **Permission Enforcement:** `requirePermission()` middleware exists but check which routes actually apply it. Many routes may be missing permission checks.
+- [ ] **Input Validation on Analyze:** URL validation checks format but not content injection. Verify the YouTube URL regex rejects crafted inputs beyond format.
+- [ ] **Password Change Session Invalidation:** Change password and verify old tokens stop working. Currently they do not.
+- [ ] **Rate Limit Persistence:** Restart the server and verify rate limits are maintained. Currently they are not (in-memory store).
+- [ ] **Disposable Email Check:** Register with a Mailinator address and verify it is rejected. Currently it is accepted.
+
+## Recovery Strategies
+
+| Pitfall | Recovery Cost | Recovery Steps |
+|---------|---------------|----------------|
+| Negative credit balances from race conditions | LOW | Query for negative `balanceAfter` in transactions; create adjustment transactions to correct; deploy transactional fix |
+| Stolen refresh token (no revocation) | MEDIUM | Add token revocation schema; force all users to re-login by changing JWT secret (nuclear) or adding `tokenVersion` to user model and incrementing it |
+| Disposable email abuse (hundreds of free accounts) | MEDIUM | Bulk-deactivate accounts with known disposable domains; add domain blocking to registration; consider requiring re-verification for suspicious accounts |
+| Missing cookie parser causing auth failures | LOW | Add `app.use(cookieParser())` to server.js -- single line fix, zero side effects |
+| CORS blocking API key headers | LOW | Add `'X-API-Key'` to `allowedHeaders` array -- single line fix |
+| In-memory rate limit store data loss on restart | LOW | Switch to Redis/PostgreSQL store; no data migration needed, reconfigure store option |
+| JWT secret compromise (shared or default) | HIGH | Rotate to new secrets (separate access/refresh); all existing tokens immediately invalid; users must re-login; communicate the incident |
+
+## Pitfall-to-Phase Mapping
+
+| Pitfall | Prevention Phase | Verification |
+|---------|------------------|--------------|
+| Credit deduction TOCTOU race condition | Phase 1: Credit Tamper-Proofing | Concurrent deduction test; verify no negative balances; `$transaction` with `FOR UPDATE` in credit service |
+| Credit check/deduction decoupling | Phase 1: Credit Tamper-Proofing | Verify atomic reserve-confirm pattern; no `.catch(() => {})` error swallowing; test with non-JSON response handlers |
+| Missing `cookieParser()` middleware | Pre-Phase 1: Bugfix | Integration test: login via cookies, hit protected endpoint, verify auth works without Authorization header |
+| Disposable email / duplicate accounts | Phase 1: Credit Tamper-Proofing | Register with disposable email -- verify rejection; test Gmail plus-addressing normalization |
+| IP-only rate limiting | Phase 2: API Protection | Load test: same user from different IPs gets combined limit; verify per-key limits from DB; test rate limit persistence across restart |
+| CORS missing `X-API-Key` | Phase 2: API Protection | Browser test: send `X-API-Key` cross-origin; verify no preflight rejection |
+| API key permission enforcement | Phase 2: API Protection | Audit all routes for `requirePermission` usage; test API key with limited permissions against restricted endpoints |
+| No refresh token revocation | Phase 3: OWASP Hardening | Logout then attempt refresh with extracted old token; verify rejection; test password change invalidates tokens |
+| JWT shared secret / default fallback | Phase 3: OWASP Hardening | Separate env vars for access/refresh secrets; remove default; verify server crashes if secrets unset |
+| CSRF over-protection breaking auth | Phase 3: OWASP Hardening | Full auth flow test after any CSRF changes; document SameSite sufficiency; verify `csurf` is NOT installed |
 
 ## Sources
 
-- [Dark Mode Design Best Practices 2026](https://www.tech-rz.com/blog/dark-mode-design-best-practices-in-2026/)
-- [10 Dark Mode UI Best Practices & Principles 2026](https://www.designstudiouiux.com/blog/dark-mode-ui-design-best-practices/)
-- [Toptal: Principles of Dark UI Design](https://www.toptal.com/designers/ui/dark-ui-design)
-- [DubBot: Dark Mode Best Practices for Accessibility](https://dubbot.com/dubblog/2023/dark-mode-a11y.html)
-- [BOIA: Dark Mode Doesn't Satisfy WCAG Contrast](https://www.boia.org/blog/offering-a-dark-mode-doesnt-satisfy-wcag-color-contrast-requirements)
-- [WebAIM: Contrast and Color Accessibility](https://webaim.org/articles/contrast/)
-- [Color Contrast Accessibility WCAG 2026 Guide](https://www.webability.io/blog/color-contrast-for-accessibility)
-- [Mercari: Migrating Web Components to React Design System](https://engineering.mercari.com/en/blog/entry/20221207-web-design-system-migrating-web-components-to-react/)
-- [WorkOS: Migrating to Next.js App Router with Zero Downtime](https://workos.com/blog/migrating-to-next-js-app-router-with-zero-downtime)
-- [Recharts ResponsiveContainer Issues](https://github.com/recharts/recharts/issues/1423)
-- [Tailwind CSS v4: Dark Mode Configuration](https://tailwindcss.com/docs/dark-mode)
-- [Tailwind CSS v4: Missing Defaults and Broken Dark Mode](https://github.com/tailwindlabs/tailwindcss/discussions/16517)
-- [shadcn/ui: Dark Mode for Next.js](https://ui.shadcn.com/docs/dark-mode/next)
-- [Data Visualization Colors Best Practices](https://letdataspeak.com/mastering-color-in-data-visualizations/)
-- [InclusiveColors: WCAG Accessible Color Palette Creator](https://www.inclusivecolors.com/)
+- [Prisma Transactions Documentation](https://www.prisma.io/docs/orm/prisma-client/queries/transactions) -- interactive transactions, raw SQL in transactions (HIGH confidence)
+- [Prisma SELECT FOR UPDATE discussion (#1918)](https://github.com/prisma/prisma/issues/1918) -- row-level locking patterns for financial operations (HIGH confidence)
+- [10 Prisma Transaction Patterns That Avoid Deadlocks](https://medium.com/@connect.hashblock/10-prisma-transaction-patterns-that-avoid-deadlocks-4f52a174760b) -- practical transaction patterns (MEDIUM confidence)
+- [OWASP Node.js Security Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Nodejs_Security_Cheat_Sheet.html) -- input validation, session management, CSRF, cookie security (HIGH confidence)
+- [OWASP CSRF Prevention Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html) -- SameSite defense, csurf deprecation (HIGH confidence)
+- [Express Security Best Practices](https://expressjs.com/en/advanced/best-practice-security.html) -- helmet, rate limiting, CORS (HIGH confidence)
+- [JWT Security Best Practices (Curity)](https://curity.io/resources/learn/jwt-best-practices/) -- separate secrets, algorithm selection, token separation (HIGH confidence)
+- [JWT Vulnerabilities 2026 Guide (Red Sentry)](https://redsentry.com/resources/blog/jwt-vulnerabilities-list-2026-security-risks-mitigation-guide) -- six critical CVEs from 2025, signature flaws (MEDIUM confidence)
+- [API Rate Limiting Bypass Techniques](https://instatunnel.my/blog/api-rate-limiting-fails-death-by-a-thousand-legitimate-requests) -- IP rotation, multi-key abuse, fixed window exploitation (MEDIUM confidence)
+- [SameSite Cookie Bypass Techniques (PortSwigger)](https://portswigger.net/web-security/csrf/bypassing-samesite-restrictions) -- GET exploitation, method override, subdomain attacks (HIGH confidence)
+- [Refresh Tokens Are Trickier Than Developers Think](https://medium.com/node-js-cybersecurity/refresh-tokens-are-trickier-than-many-developers-think-46190800ff92) -- rotation, revocation, reuse detection (MEDIUM confidence)
+- [SaaS Free Tier Abuse Prevention](https://vindevs.com/blog/how-to-prevent-users-from-abusing-free-tiers-and-creating-multiple-accounts-p68/) -- disposable emails, fingerprinting, multi-layer defense (MEDIUM confidence)
+- [How Bots Exploit Free Tiers in AI SaaS (Security Boulevard)](https://securityboulevard.com/2025/02/how-bots-and-fraudsters-exploit-free-tiers-in-ai-saas/) -- 33% disposable email usage stat (MEDIUM confidence)
+- [express-rate-limit npm](https://www.npmjs.com/package/express-rate-limit) -- keyGenerator, store options, sliding window (HIGH confidence)
+- [MDN: Securing APIs with Express Rate Limit](https://developer.mozilla.org/en-US/blog/securing-apis-express-rate-limit-and-slow-down/) -- per-user patterns, slow-down integration (HIGH confidence)
+- Codebase audit of `api/server.js`, `api/middleware/auth.js`, `api/middleware/credits.js`, `services/credits/creditService.js`, `services/auth/authService.js`, `prisma/schema.prisma` (HIGH confidence -- direct source)
 
 ---
-
-*Research completed: 2026-02-21*
+*Pitfalls research for: YouTube Comment Analyzer v1.1 Security Hardening*
+*Researched: 2026-02-22*
