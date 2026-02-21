@@ -5,23 +5,23 @@
 See: .planning/PROJECT.md (updated 2026-02-21)
 
 **Core value:** Users can instantly understand the emotional landscape of any YouTube video's comments
-**Current focus:** Phase 7: Premium Features and Access Gating
+**Current focus:** Phase 8: Auth Flow Polish and Verification Cleanup
 
 ## Current Position
 
-Phase: 7 of 8 (Premium Features and Access Gating) -- COMPLETE
-Plan: 2 of 2 in current phase (all plans complete)
-Status: Phase 7 Complete
-Last activity: 2026-02-21 -- Completed 07-02-PLAN.md (Premium content UI components)
+Phase: 8 of 8 (Auth Flow Polish and Verification Cleanup) -- IN PROGRESS
+Plan: 2 of 4 in current phase (08-02 complete)
+Status: Phase 8 In Progress
+Last activity: 2026-02-21 -- Completed 08-02-PLAN.md (Auth flow polish: controlled tabs, returnTo, rate limit UI, password strength)
 
-Progress: [████████████░] 94%
+Progress: [█████████████] 96%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 15
-- Average duration: 10 min
-- Total execution time: 2.4 hours
+- Total plans completed: 17
+- Average duration: 9 min
+- Total execution time: 2.6 hours
 
 **By Phase:**
 
@@ -34,9 +34,10 @@ Progress: [████████████░] 94%
 | 05 | 3 | 10 min | 3 min |
 | 06 | 3 | 23 min | 8 min |
 | 07 | 2 | 6 min | 3 min |
+| 08 | 2 | 6 min | 3 min |
 
 **Recent Trend:**
-- Last 5 plans: 06-02 (5 min), 06-03 (14 min), 07-01 (3 min), 07-02 (3 min)
+- Last 5 plans: 07-01 (3 min), 07-02 (3 min), 08-04 (3 min), 08-01 (3 min)
 - Trend: Accelerating
 
 *Updated after each plan completion*
@@ -114,6 +115,11 @@ Recent decisions affecting current work:
 - [07-02]: Server-side cookie forwarding via next/headers cookies() for SSR premium status resolution
 - [07-02]: Kept existing TranscriptInsights component in sidebar as quick navigation aid
 - [07-02]: Used getApiBaseUrl() for fetchTranscriptInsights consistent with other API functions
+- [08-04]: NAV-04 marked PARTIAL -- search input only on home page hero, not in persistent navbar
+- [08-04]: NAV-02 and ANIM-03 marked PASS WITH DEVIATION -- sidebar replaced by top navbar, deviation is documented and accepted
+- [08-01]: JWT-based verification tokens (24h expiry) over random token storage -- reuses existing jsonwebtoken infrastructure
+- [08-01]: Verification email non-blocking on registration -- failed email send does not prevent account creation
+- [08-01]: Resend-verification always returns success to avoid email enumeration
 
 ### Pending Todos
 
@@ -126,5 +132,5 @@ None active. (Resolved: Phase 4 chart library decision -- stayed with custom CSS
 ## Session Continuity
 
 Last session: 2026-02-21
-Stopped at: Completed 07-02-PLAN.md (Premium content UI components)
+Stopped at: Completed 08-01-PLAN.md (Auth rate limiting, cookie tokens, email verification)
 Resume file: None
