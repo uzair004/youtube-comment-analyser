@@ -31,11 +31,11 @@
   3. Browser-based API key requests with X-API-Key header succeed without CORS errors
   4. Credit balance changes produce audit log entries with amount, reason, and user ID
   5. Auth events (login, signup, failed attempts, token refresh) produce structured log entries with metadata
-**Plans**: TBD
+**Plans**: 2 plans
 
 Plans:
-- [ ] 09-01: TBD
-- [ ] 09-02: TBD
+- [ ] 09-01-PLAN.md — Fix auth bugs (cookieParser, JWT_SECRET, CORS) and create pino logger module
+- [ ] 09-02-PLAN.md — Wire security event logging into credits, auth, and rate limiters
 
 ### Phase 10: Credit System Integrity
 **Goal**: Credit deductions are tamper-proof -- no race conditions, no duplicate charges, no disposable email farming
@@ -86,7 +86,7 @@ Phases execute in numeric order: 9 -> 10 -> 11 -> 12
 
 | Phase | Milestone | Plans Complete | Status | Completed |
 |-------|-----------|----------------|--------|-----------|
-| 9. Foundation & Security Logging | v1.1 | 0/? | Not started | - |
+| 9. Foundation & Security Logging | v1.1 | 0/2 | Planned | - |
 | 10. Credit System Integrity | v1.1 | 0/? | Not started | - |
 | 11. API Protection | v1.1 | 0/? | Not started | - |
 | 12. OWASP Hardening & Token Security | v1.1 | 0/? | Not started | - |
