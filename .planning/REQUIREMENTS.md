@@ -42,10 +42,10 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Explore/Leaderboard Pages
 
-- [ ] **EXP-01**: Redesigned explore page with emotion category navigation
-- [ ] **EXP-02**: Leaderboard page showing top videos ranked by specific emotion score
-- [ ] **EXP-03**: Emotion filter tabs/pills for switching between emotion categories
-- [ ] **EXP-04**: Video cards in leaderboard with emotion score badges
+- [x] **EXP-01**: Redesigned explore page with emotion category navigation
+- [x] **EXP-02**: Leaderboard page showing top videos ranked by specific emotion score
+- [x] **EXP-03**: Emotion filter tabs/pills for switching between emotion categories
+- [x] **EXP-04**: Video cards in leaderboard with emotion score badges
 
 ### Compare Page
 
@@ -163,10 +163,10 @@ Which phases cover which requirements. Updated during roadmap creation.
 | VID-04 | Phase 4 | Complete |
 | VID-05 | Phase 4 | Complete |
 | VID-06 | Phase 4 | Complete |
-| EXP-01 | Phase 5 | Pending |
-| EXP-02 | Phase 5 | Pending |
-| EXP-03 | Phase 5 | Pending |
-| EXP-04 | Phase 5 | Pending |
+| EXP-01 | Phase 5 | Complete |
+| EXP-02 | Phase 5 | Complete |
+| EXP-03 | Phase 5 | Complete |
+| EXP-04 | Phase 5 | Complete |
 | CMP-01 | Phase 5 | Pending |
 | CMP-02 | Phase 5 | Pending |
 | CMP-03 | Phase 5 | Pending |

@@ -5,23 +5,23 @@
 See: .planning/PROJECT.md (updated 2026-02-21)
 
 **Core value:** Users can instantly understand the emotional landscape of any YouTube video's comments
-**Current focus:** Phase 4: Video Detail Page (Complete)
+**Current focus:** Phase 5: Explore, Compare, and Blog Pages
 
 ## Current Position
 
-Phase: 4 of 6 (Video Detail Page)
-Plan: 2 of 2 in current phase
-Status: Phase 4 Complete
-Last activity: 2026-02-21 -- Completed 04-02-PLAN.md (Chart animation polish and download dropdown)
+Phase: 5 of 6 (Explore, Compare, and Blog Pages)
+Plan: 2 of 3 in current phase
+Status: Executing Phase 5
+Last activity: 2026-02-21 -- Completed 05-02-PLAN.md (Compare page redesign with synced charts and mobile tabs)
 
-Progress: [████████░░] 75%
+Progress: [█████████░] 85%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 7
-- Average duration: 14 min
-- Total execution time: 1.7 hours
+- Total plans completed: 9
+- Average duration: 12 min
+- Total execution time: 1.8 hours
 
 **By Phase:**
 
@@ -31,9 +31,10 @@ Progress: [████████░░] 75%
 | 02 | 1 | 11 min | 11 min |
 | 03 | 2 | 22 min | 11 min |
 | 04 | 2 | 16 min | 8 min |
+| 05 | 2 | 6 min | 3 min |
 
 **Recent Trend:**
-- Last 5 plans: 03-01 (4 min), 03-02 (18 min), 04-01 (4 min), 04-02 (12 min)
+- Last 5 plans: 04-01 (4 min), 04-02 (12 min), 05-01 (3 min), 05-02 (3 min)
 - Trend: Accelerating
 
 *Updated after each plan completion*
@@ -80,6 +81,10 @@ Recent decisions affecting current work:
 - [04-02]: Added PDF export via jspdf after user verification requested it (originally deferred)
 - [04-02]: Used video.thumbnailUrl directly in VideoHero (backend already provides best quality)
 - [04-02]: Removed overflow-hidden from hero section to allow dropdown to float above sections
+- [05-01]: Used /api/leaderboard (all categories) for All view, flatten + dedupe + sort by score
+- [05-01]: Used /api/leaderboard/:emotion route instead of query param for specific emotion fetching
+- [05-01]: Added All pill with purple-pink gradient distinct from single emotion color pills
+- [05-01]: AllChip in CategoryNav links back to /explore (not /explore/all)
 
 ### Pending Todos
 
@@ -92,5 +97,5 @@ None active. (Resolved: Phase 4 chart library decision -- stayed with custom CSS
 ## Session Continuity
 
 Last session: 2026-02-21
-Stopped at: Completed 04-02-PLAN.md (Chart animation polish and download dropdown)
+Stopped at: Completed 05-01-PLAN.md (Explore page redesign with All default view)
 Resume file: None
