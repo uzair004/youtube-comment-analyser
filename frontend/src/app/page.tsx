@@ -1,8 +1,7 @@
 'use client';
 
-import { useState, useEffect, useRef, FormEvent } from 'react';
+import { useState, useEffect, FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
-import Image from 'next/image';
 import Link from 'next/link';
 import {
   Video,
@@ -13,233 +12,15 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { EmailCapture, Container } from '@/components/layout';
-import { Button, Card, Badge, Skeleton, buttonVariants } from '@/components/ui';
-import { extractVideoId } from '@/lib/api';
+import { Button, Badge, Skeleton, buttonVariants } from '@/components/ui';
+import { extractVideoId, HomeLeaderboardData } from '@/lib/api';
 import { getEmotionEmoji, getEmotionLabel } from '@/lib/emotions';
+import { useCountUp } from '@/hooks/use-count-up';
 import MockupFrame from '@/components/home/MockupFrame';
 import FeatureCard from '@/components/home/FeatureCard';
-
-// ── Types ──────────────────────────────────────────────────────────────────────
-
-interface LeaderboardVideo {
-  videoId: string;
-  title: string;
-  thumbnailUrl: string;
-  channelName: string;
-  dominantEmotion: string;
-  emotionScore: number;
-  viewCount?: number;
-  commentCount?: number;
-}
-
-interface LeaderboardData {
-  trending: LeaderboardVideo[];
-  favorites: LeaderboardVideo[];
-  stats: {
-    totalVideos: number;
-    totalComments: number;
-    dominantEmotionThisWeek: string;
-  };
-}
-
-// ── Hooks & Helpers ────────────────────────────────────────────────────────────
-
-function useCountUp(end: number, duration: number = 2000, startOnView: boolean = true) {
-  const [count, setCount] = useState(0);
-  const [hasStarted, setHasStarted] = useState(false);
-  const ref = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!startOnView) {
-      setHasStarted(true);
-    }
-  }, [startOnView]);
-
-  useEffect(() => {
-    if (startOnView && ref.current) {
-      const observer = new IntersectionObserver(
-        ([entry]) => {
-          if (entry.isIntersecting && !hasStarted) {
-            setHasStarted(true);
-          }
-        },
-        { threshold: 0.1 }
-      );
-      observer.observe(ref.current);
-      return () => observer.disconnect();
-    }
-  }, [startOnView, hasStarted]);
-
-  useEffect(() => {
-    if (!hasStarted) return;
-
-    let startTime: number | null = null;
-    const step = (timestamp: number) => {
-      if (!startTime) startTime = timestamp;
-      const progress = Math.min((timestamp - startTime) / duration, 1);
-      const easeOutQuart = 1 - Math.pow(1 - progress, 4);
-      setCount(Math.floor(easeOutQuart * end));
-      if (progress < 1) {
-        requestAnimationFrame(step);
-      }
-    };
-    requestAnimationFrame(step);
-  }, [hasStarted, end, duration]);
-
-  return { count, ref };
-}
-
-function formatNumber(num: number): string {
-  if (num >= 1000000) return (num / 1000000).toFixed(1) + 'M';
-  if (num >= 1000) return (num / 1000).toFixed(1) + 'K';
-  return num.toLocaleString();
-}
-
-// ── Sub‑components ─────────────────────────────────────────────────────────────
-
-function VideoCard({ video, rank }: { video: LeaderboardVideo; rank?: number }) {
-  const router = useRouter();
-
-  return (
-    <Card
-      hover
-      className="group overflow-hidden min-w-[280px] max-w-[320px] flex-shrink-0"
-      onClick={() => router.push(`/video/${video.videoId}`)}
-    >
-      <div className="relative aspect-video bg-muted overflow-hidden">
-        {rank && (
-          <div className="absolute top-2 left-2 z-10 bg-black/70 text-white px-2 py-1 rounded-md text-sm font-bold">
-            #{rank}
-          </div>
-        )}
-        <Image
-          src={video.thumbnailUrl || `https://i.ytimg.com/vi/${video.videoId}/mqdefault.jpg`}
-          alt={video.title}
-          fill
-          className="object-cover group-hover:scale-105 transition-transform duration-300"
-          sizes="320px"
-        />
-        <div className="absolute bottom-2 right-2">
-          <Badge emotion={video.dominantEmotion} size="sm" />
-        </div>
-      </div>
-      <div className="p-4">
-        <h3 className="font-semibold text-foreground line-clamp-2 group-hover:text-purple-400 transition-colors">
-          {video.title}
-        </h3>
-        <p className="text-sm text-muted-foreground mt-1">{video.channelName}</p>
-        {video.commentCount && (
-          <p className="text-xs text-muted-foreground mt-2">
-            {formatNumber(video.commentCount)} comments analyzed
-          </p>
-        )}
-      </div>
-    </Card>
-  );
-}
-
-function VideoCardSkeleton() {
-  return (
-    <div className="min-w-[280px] max-w-[320px] flex-shrink-0 bg-card rounded-xl shadow-md overflow-hidden">
-      <Skeleton variant="rectangular" className="aspect-video w-full" />
-      <div className="p-4 space-y-3">
-        <Skeleton className="h-4 w-full" />
-        <Skeleton className="h-4 w-3/4" />
-        <Skeleton className="h-3 w-1/2" />
-      </div>
-    </div>
-  );
-}
-
-function Carousel({ children, className = '' }: { children: React.ReactNode; className?: string }) {
-  const scrollRef = useRef<HTMLDivElement>(null);
-  const [canScrollLeft, setCanScrollLeft] = useState(false);
-  const [canScrollRight, setCanScrollRight] = useState(true);
-
-  const checkScrollButtons = () => {
-    if (scrollRef.current) {
-      const { scrollLeft, scrollWidth, clientWidth } = scrollRef.current;
-      setCanScrollLeft(scrollLeft > 0);
-      setCanScrollRight(scrollLeft < scrollWidth - clientWidth - 10);
-    }
-  };
-
-  useEffect(() => {
-    checkScrollButtons();
-    const ref = scrollRef.current;
-    if (ref) {
-      ref.addEventListener('scroll', checkScrollButtons);
-      window.addEventListener('resize', checkScrollButtons);
-    }
-    return () => {
-      if (ref) ref.removeEventListener('scroll', checkScrollButtons);
-      window.removeEventListener('resize', checkScrollButtons);
-    };
-  }, []);
-
-  const scroll = (direction: 'left' | 'right') => {
-    if (scrollRef.current) {
-      scrollRef.current.scrollBy({
-        left: direction === 'left' ? -320 : 320,
-        behavior: 'smooth',
-      });
-    }
-  };
-
-  return (
-    <div className={`relative group ${className}`}>
-      {canScrollLeft && (
-        <button
-          onClick={() => scroll('left')}
-          className="absolute left-0 top-1/2 -translate-y-1/2 z-10 bg-card/90 hover:bg-card shadow-lg rounded-full p-2 opacity-0 group-hover:opacity-100 transition-opacity"
-          aria-label="Scroll left"
-        >
-          <svg className="w-6 h-6 text-foreground" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-          </svg>
-        </button>
-      )}
-      <div
-        ref={scrollRef}
-        className="flex gap-4 overflow-x-auto scrollbar-hide pb-4 -mb-4"
-        style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
-      >
-        {children}
-      </div>
-      {canScrollRight && (
-        <button
-          onClick={() => scroll('right')}
-          className="absolute right-0 top-1/2 -translate-y-1/2 z-10 bg-card/90 hover:bg-card shadow-lg rounded-full p-2 opacity-0 group-hover:opacity-100 transition-opacity"
-          aria-label="Scroll right"
-        >
-          <svg className="w-6 h-6 text-foreground" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-          </svg>
-        </button>
-      )}
-    </div>
-  );
-}
-
-function StatCard({
-  value,
-  label,
-  icon,
-}: {
-  value: string | number;
-  label: string;
-  icon: React.ReactNode;
-}) {
-  return (
-    <div className="bg-card rounded-2xl p-6 shadow-lg hover:shadow-xl transition-shadow">
-      <div className="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-muted text-muted-foreground mb-4">
-        {icon}
-      </div>
-      <div className="text-3xl font-bold text-foreground">{value}</div>
-      <div className="text-muted-foreground text-sm mt-1">{label}</div>
-    </div>
-  );
-}
+import Carousel from '@/components/home/Carousel';
+import VideoCard, { VideoCardSkeleton, formatNumber } from '@/components/home/VideoCard';
+import StatCard from '@/components/home/StatCard';
 
 // ── Page ────────────────────────────────────────────────────────────────────────
 
@@ -248,7 +29,7 @@ export default function Home() {
   const [url, setUrl] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
-  const [leaderboardData, setLeaderboardData] = useState<LeaderboardData | null>(null);
+  const [leaderboardData, setLeaderboardData] = useState<HomeLeaderboardData | null>(null);
   const [isLoadingLeaderboard, setIsLoadingLeaderboard] = useState(true);
 
   useEffect(() => {
@@ -644,25 +425,25 @@ export default function Home() {
               icon={<GitCompare className="size-5" />}
               title="Competitor Comparison"
               description="Compare audience reactions across multiple videos side by side."
-              locked
+              gradient
             />
             <FeatureCard
               icon={<KeyRound className="size-5" />}
               title="API Access"
               description="Integrate emotion analysis directly into your workflow with our REST API."
-              locked
+              gradient
             />
             <FeatureCard
               icon={<LayoutDashboard className="size-5" />}
               title="Channel Dashboard"
               description="A unified view of your channel's emotional footprint across all your videos."
-              locked
+              gradient
             />
             <FeatureCard
               icon={<Sparkles className="size-5" />}
               title="AI Insights"
               description="Get AI-generated summaries and actionable recommendations from your comments."
-              locked
+              gradient
             />
           </div>
 

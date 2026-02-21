@@ -82,6 +82,29 @@ export interface ApiError {
   status: number;
 }
 
+// Home page video card type (distinct from LeaderboardEntry)
+export interface LeaderboardVideo {
+  videoId: string;
+  title: string;
+  thumbnailUrl: string;
+  channelName: string;
+  dominantEmotion: string;
+  emotionScore: number;
+  viewCount?: number;
+  commentCount?: number;
+}
+
+// Home page leaderboard state
+export interface HomeLeaderboardData {
+  trending: LeaderboardVideo[];
+  favorites: LeaderboardVideo[];
+  stats: {
+    totalVideos: number;
+    totalComments: number;
+    dominantEmotionThisWeek: string;
+  };
+}
+
 // API Configuration
 // Both SSR and client-side use absolute URLs to the backend
 // NEXT_PUBLIC_API_URL is set at build time for client-side
@@ -255,6 +278,45 @@ export async function fetchVideo(id: string): Promise<Video> {
  */
 export async function fetchLeaderboard(): Promise<LeaderboardData> {
   return apiRequest<LeaderboardData>('/leaderboard');
+}
+
+/**
+ * Fetch recently analyzed videos
+ * @param limit - Number of videos to fetch (default 6)
+ * @returns Promise resolving to LeaderboardVideo array
+ */
+interface RecentVideoResponse {
+  success: boolean;
+  data: {
+    videos: Array<{
+      youtubeId: string;
+      title: string;
+      thumbnailUrl: string;
+      channelName: string;
+      dominantEmotion: string;
+      emotionScores: Record<string, number>;
+      viewCount: number;
+      totalComments: number;
+      analyzedAt: string;
+      _count?: { comments: number };
+    }>;
+  };
+}
+
+export async function fetchRecentVideos(limit = 6): Promise<LeaderboardVideo[]> {
+  const response = await apiRequest<RecentVideoResponse>(
+    `/leaderboard/recent?limit=${limit}`
+  );
+  return (response.data?.videos || []).map((v) => ({
+    videoId: v.youtubeId,
+    title: v.title,
+    thumbnailUrl: v.thumbnailUrl,
+    channelName: v.channelName,
+    dominantEmotion: v.dominantEmotion,
+    emotionScore: v.emotionScores?.[v.dominantEmotion] || 0,
+    viewCount: v.viewCount,
+    commentCount: v.totalComments || v._count?.comments || 0,
+  }));
 }
 
 /**
