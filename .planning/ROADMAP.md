@@ -131,11 +131,11 @@ Plans:
   4. Creator CTAs section surfaces calls-to-action extracted from the transcript for paid users
   5. Topic segments / auto-chapters section shows logical video sections with timestamps for paid users
   6. Access control correctly gates premium content — no data leaks to free users via API
-**Plans**: TBD
+**Plans:** 2 plans
 
 Plans:
-- [ ] 07-01: TBD
-- [ ] 07-02: TBD
+- [ ] 07-01-PLAN.md -- Backend premium gating: User plan field, requirePremium middleware, conditional transcript-insights API response (teaser vs full)
+- [ ] 07-02-PLAN.md -- Frontend premium UI: LockedPreviewCard, TranscriptKeyPoints, ToneAnalysis, CreatorCTAs, TopicSegments components, video detail page integration with SSR auth
 
 ### Phase 8: Auth Flow Polish and Verification Cleanup
 **Goal**: Close audit gaps — login/signup redirects users after success, Phase 2 navigation has formal verification, and ROADMAP/planning artifacts are clean
