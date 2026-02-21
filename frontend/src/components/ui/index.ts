@@ -1,17 +1,16 @@
-export { default as Button } from './Button';
-export type { ButtonProps, ButtonVariant, ButtonSize } from './Button';
+export { Button, buttonVariants } from './button'
+export type { ButtonProps } from './button'
 
-export { default as Card } from './Card';
-export type { CardProps } from './Card';
+export { Input } from './input'
 
-export { default as Input } from './Input';
-export type { InputProps } from './Input';
+export { default as Card } from './Card'
+export type { CardProps } from './Card'
 
-export { default as Badge } from './Badge';
-export type { BadgeProps, BadgeSize } from './Badge';
+export { default as Badge } from './Badge'
+export type { BadgeProps, BadgeSize } from './Badge'
 
-export { default as Skeleton } from './Skeleton';
-export type { SkeletonProps, SkeletonVariant } from './Skeleton';
+export { Skeleton } from './skeleton'
+export type { SkeletonProps, SkeletonVariant } from './skeleton'
 
-export { default as ProgressiveDisclosure } from './ProgressiveDisclosure';
-export type { ProgressiveDisclosureProps } from './ProgressiveDisclosure';
+export { default as ProgressiveDisclosure } from './ProgressiveDisclosure'
+export type { ProgressiveDisclosureProps } from './ProgressiveDisclosure'
