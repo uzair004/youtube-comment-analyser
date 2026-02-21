@@ -5,33 +5,34 @@
 See: .planning/PROJECT.md (updated 2026-02-21)
 
 **Core value:** Users can instantly understand the emotional landscape of any YouTube video's comments
-**Current focus:** Phase 1: Design System Foundation
+**Current focus:** Phase 2: Layout Shell and Navigation
 
 ## Current Position
 
-Phase: 1 of 6 (Design System Foundation) -- COMPLETE
-Plan: 2 of 2 in current phase
-Status: Phase Complete
-Last activity: 2026-02-21 -- Completed 01-02-PLAN.md (token migration)
+Phase: 2 of 6 (Layout Shell and Navigation)
+Plan: 1 of 2 in current phase
+Status: Plan 02-01 Complete
+Last activity: 2026-02-21 -- Completed 02-01-PLAN.md (sidebar shell and navigation)
 
-Progress: [██░░░░░░░░] 17%
+Progress: [██▓░░░░░░░] 25%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 2
-- Average duration: 24 min
-- Total execution time: 0.8 hours
+- Total plans completed: 3
+- Average duration: 20 min
+- Total execution time: 1.0 hours
 
 **By Phase:**
 
 | Phase | Plans | Total | Avg/Plan |
 |-------|-------|-------|----------|
 | 01 | 2 | 48 min | 24 min |
+| 02 | 1 | 11 min | 11 min |
 
 **Recent Trend:**
-- Last 5 plans: 01-01 (3 min), 01-02 (45 min)
-- Trend: Ramping up
+- Last 5 plans: 01-01 (3 min), 01-02 (45 min), 02-01 (11 min)
+- Trend: Stabilizing
 
 *Updated after each plan completion*
 
@@ -52,6 +53,12 @@ Recent decisions affecting current work:
 - [01-02]: Removed Badge.tsx MutationObserver/matchMedia dark mode detection -- unnecessary in dark-only app
 - [01-02]: Kept bg-white on gradient backgrounds as intentional contrast design, not light-mode holdovers
 - [01-02]: FALLBACK_HEX map mirrors globals.css for SSR where CSS variables are unavailable
+- [02-01]: Restored dark-only token architecture after shadcn init overwrote with light/dark oklch values
+- [02-01]: Mapped sidebar CSS variables to existing semantic tokens (--sidebar: var(--card))
+- [02-01]: Merged custom loading prop into shadcn Button preserving full CVA variant system
+- [02-01]: Preserved error/label props in shadcn Input for backward compatibility
+- [02-01]: Renamed Button/Input/Skeleton to lowercase for shadcn ecosystem consistency
+- [02-01]: Used shadcn built-in cookie persistence (sidebar_state) read server-side in async layout
 
 ### Pending Todos
 
@@ -64,5 +71,5 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-02-21
-Stopped at: Completed 01-02-PLAN.md (Phase 1 complete)
+Stopped at: Completed 02-01-PLAN.md
 Resume file: None

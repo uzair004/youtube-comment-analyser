@@ -17,12 +17,12 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Navigation
 
-- [ ] **NAV-01**: Persistent sidebar navigation visible on all pages with brand logo, nav links, and collapse toggle
-- [ ] **NAV-02**: Sidebar collapses to icon-only mode on user toggle, persists preference across navigations
-- [ ] **NAV-03**: Mobile drawer overlay replaces sidebar on viewports under 768px
-- [ ] **NAV-04**: Top bar with search input accessible from any page
-- [ ] **NAV-05**: User avatar and account menu in top bar (links to profile, API keys, logout)
-- [ ] **NAV-06**: Active route highlighted in sidebar navigation
+- [x] **NAV-01**: Persistent sidebar navigation visible on all pages with brand logo, nav links, and collapse toggle
+- [x] **NAV-02**: Sidebar collapses to icon-only mode on user toggle, persists preference across navigations
+- [x] **NAV-03**: Mobile drawer overlay replaces sidebar on viewports under 768px
+- [x] **NAV-04**: Top bar with search input accessible from any page
+- [x] **NAV-05**: User avatar and account menu in top bar (links to profile, API keys, logout)
+- [x] **NAV-06**: Active route highlighted in sidebar navigation
 
 ### Home Page
 
@@ -82,7 +82,7 @@ Requirements for initial release. Each maps to roadmap phases.
 
 - [ ] **ANIM-01**: Charts animate on load (bars grow, slices expand) and between state changes
 - [ ] **ANIM-02**: Hover effects on interactive elements (cards lift, buttons scale, badges highlight)
-- [ ] **ANIM-03**: Smooth sidebar collapse/expand animation
+- [x] **ANIM-03**: Smooth sidebar collapse/expand animation
 - [ ] **ANIM-04**: Skeleton-to-content reveal transitions
 
 ## v2 Requirements
@@ -138,12 +138,12 @@ Which phases cover which requirements. Updated during roadmap creation.
 | DS-03 | Phase 1 | Complete |
 | DS-04 | Phase 1 | Complete |
 | DS-05 | Phase 1 | Complete |
-| NAV-01 | Phase 2 | Pending |
-| NAV-02 | Phase 2 | Pending |
-| NAV-03 | Phase 2 | Pending |
-| NAV-04 | Phase 2 | Pending |
-| NAV-05 | Phase 2 | Pending |
-| NAV-06 | Phase 2 | Pending |
+| NAV-01 | Phase 2 | Complete |
+| NAV-02 | Phase 2 | Complete |
+| NAV-03 | Phase 2 | Complete |
+| NAV-04 | Phase 2 | Complete |
+| NAV-05 | Phase 2 | Complete |
+| NAV-06 | Phase 2 | Complete |
 | HOME-01 | Phase 3 | Pending |
 | HOME-02 | Phase 3 | Pending |
 | HOME-03 | Phase 3 | Pending |
@@ -176,7 +176,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | RESP-03 | Phase 6 | Pending |
 | ANIM-01 | Phase 4 | Pending |
 | ANIM-02 | Phase 3 | Pending |
-| ANIM-03 | Phase 2 | Pending |
+| ANIM-03 | Phase 2 | Complete |
 | ANIM-04 | Phase 3 | Pending |
 
 **Coverage:**

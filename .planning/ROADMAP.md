@@ -35,7 +35,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 
 Plans:
 - [x] 01-01-PLAN.md -- CSS token system and dark-mode foundation (globals.css, layout.tsx)
-- [ ] 01-02-PLAN.md -- Emotion TypeScript system and component cleanup (emotions.ts, 20+ component files)
+- [x] 01-02-PLAN.md -- Emotion TypeScript system and component cleanup (emotions.ts, 20+ component files)
 
 ### Phase 2: Layout Shell and Navigation
 **Goal**: Users can navigate the entire app from any page using a persistent sidebar that never disappears, with a top bar for search and account access
@@ -50,7 +50,7 @@ Plans:
 **Plans:** 2 plans
 
 Plans:
-- [ ] 02-01-PLAN.md -- Initialize shadcn/ui, build sidebar shell (AppSidebar + TopBar + NavUser + root layout)
+- [x] 02-01-PLAN.md -- Initialize shadcn/ui, build sidebar shell (AppSidebar + TopBar + NavUser + root layout)
 - [ ] 02-02-PLAN.md -- Migrate all pages from Header/Footer to sidebar shell, delete legacy components, verify
 
 ### Phase 3: Home Page and Core UX Patterns
@@ -124,7 +124,7 @@ Phases execute in numeric order: 1 --> 2 --> 3 --> 4 --> 5 --> 6
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Design System Foundation | 2/2 | Complete    | 2026-02-21 |
-| 2. Layout Shell and Navigation | 0/2 | Not started | - |
+| 2. Layout Shell and Navigation | 1/2 | In Progress | - |
 | 3. Home Page and Core UX Patterns | 0/0 | Not started | - |
 | 4. Video Detail Page | 0/0 | Not started | - |
 | 5. Explore, Compare, and Blog Pages | 0/0 | Not started | - |
