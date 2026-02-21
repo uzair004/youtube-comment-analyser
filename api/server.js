@@ -25,6 +25,7 @@ const transcriptInsightsRoutes = require('./routes/transcriptInsights')
 const blogRoutes = require('./routes/blog')
 const newsletterRoutes = require('./routes/newsletter')
 const { requestIdMiddleware, notFoundHandler, errorHandler } = require('./middleware/errorHandler')
+const { securityLogger } = require('./lib/logger')
 
 // Rate Limiting Configuration
 // General API limiter - generous for normal browsing
@@ -33,11 +34,21 @@ const apiLimiter = rateLimit({
   limit: 100,               // 100 requests per window
   standardHeaders: 'draft-8', // RateLimit-* headers (RFC compliant)
   legacyHeaders: false,      // Disable X-RateLimit-* headers
-  message: {
-    success: false,
-    error: 'Too many requests. Please try again later.',
-    errorCode: 'RATE_LIMITED',
-    retryAfter: '15 minutes',
+  handler: (req, res) => {
+    securityLogger.warn({
+      event: 'rate_limit_exceeded',
+      limiter: 'api',
+      ip: req.ip,
+      userId: req.user?.id || null,
+      path: req.path,
+      method: req.method,
+    }, 'Rate limit exceeded on API')
+    res.status(429).json({
+      success: false,
+      error: 'Too many requests. Please try again later.',
+      errorCode: 'RATE_LIMITED',
+      retryAfter: '15 minutes',
+    })
   },
   // Use default keyGenerator (req.ip) - express handles IPv6 properly
 })
@@ -49,7 +60,15 @@ const analyzeLimiter = rateLimit({
   limit: 10,                // 10 analyses per hour per IP
   standardHeaders: 'draft-8',
   legacyHeaders: false,
-  handler: (_req, res) => {
+  handler: (req, res) => {
+    securityLogger.warn({
+      event: 'rate_limit_exceeded',
+      limiter: 'analyze',
+      ip: req.ip,
+      userId: req.user?.id || null,
+      path: req.path,
+      method: req.method,
+    }, 'Rate limit exceeded on analyze endpoint')
     res.status(429).json({
       success: false,
       error: 'Analysis limit reached. You can analyze up to 10 videos per hour.',
@@ -72,7 +91,15 @@ const authLimiter = rateLimit({
   limit: 5,            // 5 attempts per 30 seconds per IP
   standardHeaders: 'draft-8',
   legacyHeaders: false,
-  handler: (_req, res) => {
+  handler: (req, res) => {
+    securityLogger.warn({
+      event: 'rate_limit_exceeded',
+      limiter: 'auth',
+      ip: req.ip,
+      userId: req.user?.id || null,
+      path: req.path,
+      method: req.method,
+    }, 'Rate limit exceeded on auth endpoint')
     res.status(429).json({
       success: false,
       error: {
