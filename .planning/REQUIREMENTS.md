@@ -13,7 +13,7 @@ Requirements for initial release. Each maps to roadmap phases.
 - [x] **DS-02**: WCAG AA compliant emotion color palette — all 12 emotion colors pass 4.5:1 contrast ratio on dark backgrounds
 - [x] **DS-03**: Typography scale with consistent heading, body, caption, and label sizes across all pages
 - [x] **DS-04**: Spacing and layout tokens (consistent padding, margins, gaps, border-radius)
-- [ ] **DS-05**: Emotion colors defined as single source of truth (CSS variables referenced by both Tailwind classes and TypeScript helpers)
+- [x] **DS-05**: Emotion colors defined as single source of truth (CSS variables referenced by both Tailwind classes and TypeScript helpers)
 
 ### Navigation
 
@@ -137,7 +137,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | DS-02 | Phase 1 | Complete |
 | DS-03 | Phase 1 | Complete |
 | DS-04 | Phase 1 | Complete |
-| DS-05 | Phase 1 | Pending |
+| DS-05 | Phase 1 | Complete |
 | NAV-01 | Phase 2 | Pending |
 | NAV-02 | Phase 2 | Pending |
 | NAV-03 | Phase 2 | Pending |

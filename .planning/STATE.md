@@ -9,29 +9,29 @@ See: .planning/PROJECT.md (updated 2026-02-21)
 
 ## Current Position
 
-Phase: 1 of 6 (Design System Foundation)
-Plan: 1 of 2 in current phase
-Status: Executing
-Last activity: 2026-02-21 -- Completed 01-01-PLAN.md (design token foundation)
+Phase: 1 of 6 (Design System Foundation) -- COMPLETE
+Plan: 2 of 2 in current phase
+Status: Phase Complete
+Last activity: 2026-02-21 -- Completed 01-02-PLAN.md (token migration)
 
-Progress: [█░░░░░░░░░] 8%
+Progress: [██░░░░░░░░] 17%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 1
-- Average duration: 3 min
-- Total execution time: 0.05 hours
+- Total plans completed: 2
+- Average duration: 24 min
+- Total execution time: 0.8 hours
 
 **By Phase:**
 
 | Phase | Plans | Total | Avg/Plan |
 |-------|-------|-------|----------|
-| 01 | 1 | 3 min | 3 min |
+| 01 | 2 | 48 min | 24 min |
 
 **Recent Trend:**
-- Last 5 plans: 01-01 (3 min)
-- Trend: Starting
+- Last 5 plans: 01-01 (3 min), 01-02 (45 min)
+- Trend: Ramping up
 
 *Updated after each plan completion*
 
@@ -48,6 +48,10 @@ Recent decisions affecting current work:
 - [01-01]: Used @theme inline (not @theme) for Tailwind v4 token registration, consistent with shadcn/ui pattern
 - [01-01]: Kept manual .bg-emotion-* classes alongside @theme inline auto-generated utilities to avoid breaking existing components
 - [01-01]: Deferred next-themes to Phase 2 -- direct :root values with color-scheme meta sufficient for dark-only
+- [01-02]: Used color-mix(in srgb, color %, transparent) for opacity-modified CSS variable colors in inline styles
+- [01-02]: Removed Badge.tsx MutationObserver/matchMedia dark mode detection -- unnecessary in dark-only app
+- [01-02]: Kept bg-white on gradient backgrounds as intentional contrast design, not light-mode holdovers
+- [01-02]: FALLBACK_HEX map mirrors globals.css for SSR where CSS variables are unavailable
 
 ### Pending Todos
 
@@ -60,5 +64,5 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-02-21
-Stopped at: Completed 01-01-PLAN.md
+Stopped at: Completed 01-02-PLAN.md (Phase 1 complete)
 Resume file: None
