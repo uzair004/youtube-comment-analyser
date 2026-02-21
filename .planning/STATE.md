@@ -10,18 +10,18 @@ See: .planning/PROJECT.md (updated 2026-02-21)
 ## Current Position
 
 Phase: 4 of 6 (Video Detail Page)
-Plan: 0 of 0 in current phase (not yet planned)
-Status: Phase 3 Complete, Phase 4 Not Started
-Last activity: 2026-02-21 -- Completed 03-02-PLAN.md (Home page redesign with gradient sections)
+Plan: 1 of 2 in current phase
+Status: Phase 4 In Progress
+Last activity: 2026-02-21 -- Completed 04-01-PLAN.md (Video detail page layout restructure)
 
-Progress: [█████▓░░░░] 50%
+Progress: [██████▓░░░] 60%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 5
-- Average duration: 17 min
-- Total execution time: 1.4 hours
+- Total plans completed: 6
+- Average duration: 15 min
+- Total execution time: 1.5 hours
 
 **By Phase:**
 
@@ -30,10 +30,11 @@ Progress: [█████▓░░░░] 50%
 | 01 | 2 | 48 min | 24 min |
 | 02 | 1 | 11 min | 11 min |
 | 03 | 2 | 22 min | 11 min |
+| 04 | 1 | 4 min | 4 min |
 
 **Recent Trend:**
-- Last 5 plans: 01-02 (45 min), 02-01 (11 min), 03-01 (4 min), 03-02 (18 min)
-- Trend: Stable
+- Last 5 plans: 02-01 (11 min), 03-01 (4 min), 03-02 (18 min), 04-01 (4 min)
+- Trend: Accelerating
 
 *Updated after each plan completion*
 
@@ -68,6 +69,12 @@ Recent decisions affecting current work:
 - [03-02]: Shared data (leaderboard/stats) fetched centrally in page.tsx; independent data fetched in section component
 - [03-02]: Hero headline targets both creators and general curious users equally
 - [03-02]: FeaturesSection shows 5 real capabilities with no locked/gated cards
+- [04-01]: VideoHero is client component (needs share button interactivity via ShareMenu)
+- [04-01]: Dominant emotion uses text-7xl emoji and text-3xl label with emotion WCAG AA color
+- [04-01]: Hero background uses color-mix gradient with 15% emotion color tint
+- [04-01]: CommentList maxHeight set to 480px for 5-6 visible comments in scrollable container
+- [04-01]: Stats row uses lucide-react icons replacing inline SVGs
+- [04-01]: TranscriptInsights uses lucide-react FileText icon replacing inline SVG
 
 ### Pending Todos
 
@@ -80,5 +87,5 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-02-21
-Stopped at: Completed 03-02-PLAN.md (Phase 3 complete)
+Stopped at: Completed 04-01-PLAN.md (Video detail page layout restructure)
 Resume file: None

@@ -79,10 +79,10 @@ Plans:
   3. User can filter the comment list by tapping an emotion category and see only comments with that emotion
   4. Video metadata (title, thumbnail, channel, view count, publish date) and transcript insights are displayed with the dark-mode styling
   5. Share and download functionality produces correct output (share image renders with updated colors, download works)
-**Plans:** 2 plans
+**Plans:** 1/2 plans complete
 
 Plans:
-- [ ] 04-01-PLAN.md -- Restructure page layout with combined hero, extracted sidebar components, enhanced comment experience, and loading skeleton
+- [x] 04-01-PLAN.md -- Restructure page layout with combined hero, extracted sidebar components, enhanced comment experience, and loading skeleton
 - [ ] 04-02-PLAN.md -- Chart animation polish (CSS transitions + IntersectionObserver), download format dropdown (PNG/CSV), and visual verification
 
 ### Phase 5: Explore, Compare, and Blog Pages
@@ -126,6 +126,6 @@ Phases execute in numeric order: 1 --> 2 --> 3 --> 4 --> 5 --> 6
 | 1. Design System Foundation | 2/2 | Complete    | 2026-02-21 |
 | 2. Layout Shell and Navigation | 2/2 | Complete    | 2026-02-21 |
 | 3. Home Page and Core UX Patterns | 2/2 | Complete    | 2026-02-21 |
-| 4. Video Detail Page | 0/0 | Not started | - |
+| 4. Video Detail Page | 1/2 | In progress | - |
 | 5. Explore, Compare, and Blog Pages | 0/0 | Not started | - |
 | 6. Auth Pages and Responsive Polish | 0/0 | Not started | - |

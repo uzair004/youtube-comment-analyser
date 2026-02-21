@@ -33,12 +33,12 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Video Detail Page
 
-- [ ] **VID-01**: Redesigned video detail page with clear visual hierarchy — dominant emotion is most prominent
+- [x] **VID-01**: Redesigned video detail page with clear visual hierarchy — dominant emotion is most prominent
 - [ ] **VID-02**: Emotion breakdown charts using WCAG AA compliant colors on dark background
-- [ ] **VID-03**: Comment list with emotion badges and filtering by emotion category
-- [ ] **VID-04**: Video metadata display (title, thumbnail, channel, view count, publish date)
+- [x] **VID-03**: Comment list with emotion badges and filtering by emotion category
+- [x] **VID-04**: Video metadata display (title, thumbnail, channel, view count, publish date)
 - [ ] **VID-05**: Share and download functionality preserved with updated dark-mode styling
-- [ ] **VID-06**: Transcript insights section with dark-mode styling
+- [x] **VID-06**: Transcript insights section with dark-mode styling
 
 ### Explore/Leaderboard Pages
 
@@ -148,12 +148,12 @@ Which phases cover which requirements. Updated during roadmap creation.
 | HOME-02 | Phase 3 | Complete |
 | HOME-03 | Phase 3 | Complete |
 | HOME-04 | Phase 3 | Complete |
-| VID-01 | Phase 4 | Pending |
+| VID-01 | Phase 4 | Complete |
 | VID-02 | Phase 4 | Pending |
-| VID-03 | Phase 4 | Pending |
-| VID-04 | Phase 4 | Pending |
+| VID-03 | Phase 4 | Complete |
+| VID-04 | Phase 4 | Complete |
 | VID-05 | Phase 4 | Pending |
-| VID-06 | Phase 4 | Pending |
+| VID-06 | Phase 4 | Complete |
 | EXP-01 | Phase 5 | Pending |
 | EXP-02 | Phase 5 | Pending |
 | EXP-03 | Phase 5 | Pending |
