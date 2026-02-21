@@ -39,7 +39,18 @@ Users can instantly understand the emotional landscape of any YouTube video's co
 
 ### Active
 
-(None — planning next milestone)
+- [ ] Credit system tamper-proofing and duplicate account prevention
+- [ ] API protection with granular rate limits and key scoping
+- [ ] OWASP-style security audit (input validation, CSRF, XSS, security headers)
+
+## Current Milestone: v1.1 Security Hardening
+
+**Goal:** Harden the application for public launch — tamper-proof credits, protect the API, and pass an OWASP-style security audit.
+
+**Target features:**
+- Credit system integrity: tamper-proof deductions, duplicate account detection, replay attack prevention
+- API protection: granular rate limits per tier, API key scoping, request validation, abuse detection
+- OWASP hardening: input validation, CSRF protection, XSS prevention, security headers
 
 ### Out of Scope
 
@@ -98,4 +109,4 @@ Users can instantly understand the emotional landscape of any YouTube video's co
 | Premium API-level gating | No client-side-only gating, backend enforces | ✓ Good — secure access control |
 
 ---
-*Last updated: 2026-02-21 after v1.0 milestone*
+*Last updated: 2026-02-22 after v1.1 milestone start*
