@@ -89,6 +89,9 @@ Recent decisions affecting current work:
 - [05-02]: Mobile tabs use CSS hidden toggling (not conditional rendering) to prevent state loss
 - [05-02]: Sentiment score computed as weighted positive/negative emotion ratio
 - [05-02]: VIDEO_A_COLOR (#8B5CF6) and VIDEO_B_COLOR (#F97316) extracted as constants
+- [05-03]: Kept Twitter/X custom SVG as lucide has no X logo equivalent
+- [05-03]: Used leading-7 (1.75) for body text line-height on dark backgrounds for readability
+- [05-03]: No TopNavbar changes needed -- blog navigation already fully integrated
 
 ### Pending Todos
 
@@ -101,5 +104,5 @@ None active. (Resolved: Phase 4 chart library decision -- stayed with custom CSS
 ## Session Continuity
 
 Last session: 2026-02-21
-Stopped at: Completed 05-02-PLAN.md (Compare page redesign with synced charts and mobile tabs)
+Stopped at: Completed 05-03-PLAN.md (Blog pages restyling with dark-mode tokens)
 Resume file: None

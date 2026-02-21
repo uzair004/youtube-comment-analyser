@@ -55,9 +55,9 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Blog Section
 
-- [ ] **BLOG-01**: Redesigned blog listing page with dark-mode styled blog cards
-- [ ] **BLOG-02**: Redesigned blog detail page with readable typography on dark background
-- [ ] **BLOG-03**: Blog navigation integrated into sidebar
+- [x] **BLOG-01**: Redesigned blog listing page with dark-mode styled blog cards
+- [x] **BLOG-02**: Redesigned blog detail page with readable typography on dark background
+- [x] **BLOG-03**: Blog navigation integrated into sidebar
 
 ### Auth Pages
 
@@ -170,9 +170,9 @@ Which phases cover which requirements. Updated during roadmap creation.
 | CMP-01 | Phase 5 | Complete |
 | CMP-02 | Phase 5 | Complete |
 | CMP-03 | Phase 5 | Complete |
-| BLOG-01 | Phase 5 | Pending |
-| BLOG-02 | Phase 5 | Pending |
-| BLOG-03 | Phase 5 | Pending |
+| BLOG-01 | Phase 5 | Complete |
+| BLOG-02 | Phase 5 | Complete |
+| BLOG-03 | Phase 5 | Complete |
 | AUTH-01 | Phase 6 | Pending |
 | AUTH-02 | Phase 6 | Pending |
 | AUTH-03 | Phase 6 | Pending |
