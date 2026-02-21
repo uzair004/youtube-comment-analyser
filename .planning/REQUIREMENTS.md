@@ -34,9 +34,9 @@ Requirements for security hardening milestone. Each maps to roadmap phases.
 
 ### Security Logging
 
-- [ ] **LOG-01**: Credit operations (deductions, balance changes) produce audit log entries
-- [ ] **LOG-02**: Auth events (login, signup, token refresh, failed attempts) are logged with metadata
-- [ ] **LOG-03**: Rate limit violations and abuse detection triggers are logged for review
+- [x] **LOG-01**: Credit operations (deductions, balance changes) produce audit log entries
+- [x] **LOG-02**: Auth events (login, signup, token refresh, failed attempts) are logged with metadata
+- [x] **LOG-03**: Rate limit violations and abuse detection triggers are logged for review
 
 ## Future Requirements
 
@@ -86,9 +86,9 @@ Which phases cover which requirements. Updated during roadmap creation.
 | OWASP-01 | Phase 12 | Pending |
 | OWASP-02 | Phase 12 | Pending |
 | OWASP-03 | Phase 12 | Pending |
-| LOG-01 | Phase 9 | Pending |
-| LOG-02 | Phase 9 | Pending |
-| LOG-03 | Phase 9 | Pending |
+| LOG-01 | Phase 9 | Complete |
+| LOG-02 | Phase 9 | Complete |
+| LOG-03 | Phase 9 | Complete |
 
 **Coverage:**
 - v1.1 requirements: 16 total

@@ -11,18 +11,18 @@ See: .planning/PROJECT.md (updated 2026-02-22)
 
 Milestone: v1.1 Security Hardening
 Phase: 9 of 12 (Foundation & Security Logging)
-Plan: 1 of 2 complete
-Status: Executing
-Last activity: 2026-02-22 -- Completed 09-01-PLAN.md
+Plan: 2 of 2 complete
+Status: Phase 9 Complete
+Last activity: 2026-02-22 -- Completed 09-02-PLAN.md
 
-Progress: [█░░░░░░░░░] 10%
+Progress: [██░░░░░░░░] 20%
 
 ## Performance Metrics
 
 **v1.1 Velocity:**
-- Total plans completed: 1
-- Average duration: 2 min
-- Total execution time: 0.03 hours
+- Total plans completed: 2
+- Average duration: 3 min
+- Total execution time: 0.1 hours
 
 **v1.0 Reference:** 20 plans, 2.8 hours, 9 min avg
 
@@ -30,7 +30,7 @@ Progress: [█░░░░░░░░░] 10%
 
 | Phase | Plans | Total | Avg/Plan |
 |-------|-------|-------|----------|
-| 09 - Foundation & Security Logging | 1/2 | 2 min | 2 min |
+| 09 - Foundation & Security Logging | 2/2 | 6 min | 3 min |
 
 *Updated after each plan completion*
 
@@ -40,6 +40,9 @@ Progress: [█░░░░░░░░░] 10%
 
 - Phase 9-01: Split validateEnv errors into critical (always exit) and non-critical (exit in production only)
 - Phase 9-01: Pino logger uses pino-pretty transport in dev via worker thread, raw JSON in production
+- Phase 9-02: Auth service functions accept context as second parameter for IP/userAgent/requestId logging
+- Phase 9-02: Log severity: INFO for normal events, WARN for suspicious activity (failures, rejections, rate limits)
+- Phase 9-02: apiLimiter converted from message to handler for logging capability
 
 ### Pending Todos
 
@@ -54,5 +57,5 @@ None.
 ## Session Continuity
 
 Last session: 2026-02-22
-Stopped at: Completed 09-01-PLAN.md
+Stopped at: Completed 09-02-PLAN.md (Phase 9 complete)
 Resume file: None
