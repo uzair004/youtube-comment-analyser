@@ -1,10 +1,12 @@
 import { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { fetchVideo, formatCount, LeaderboardEntry, fetchRelatedVideos } from '@/lib/api';
+import { cookies } from 'next/headers';
+import { fetchVideo, formatCount, LeaderboardEntry, fetchRelatedVideos, fetchTranscriptInsights } from '@/lib/api';
 import { getEmotionLabel, EMOTION_KEYS } from '@/lib/emotions';
 import Container from '@/components/layout/Container';
 import Card from '@/components/ui/Card';
 import { VideoHero, AudienceVerdict, EmotionBreakdownCard, TranscriptInsights, RelatedVideos } from '@/components/video';
+import { TranscriptKeyPoints, ToneAnalysis, CreatorCTAs, TopicSegments } from '@/components/premium';
 import VideoPageClient from './VideoPageClient';
 
 interface VideoPageProps {
@@ -68,6 +70,22 @@ export default async function VideoPage({ params }: VideoPageProps) {
     // Related videos are optional, continue without them
   }
 
+  // Check premium status server-side via cookie
+  const cookieStore = await cookies()
+  const accessToken = cookieStore.get('accessToken')?.value
+
+  // Fetch transcript insights (API returns teaser or full based on auth)
+  let transcriptInsights = null
+  if (video.hasTranscript) {
+    try {
+      transcriptInsights = await fetchTranscriptInsights(id, accessToken)
+    } catch {
+      // Transcript insights are optional, continue without them
+    }
+  }
+
+  const isPremium = transcriptInsights?.premium ?? false
+
   // Compute emotion counts server-side
   const emotionCounts: Record<string, number> = {};
   EMOTION_KEYS.forEach((emotion) => {
@@ -106,6 +124,16 @@ export default async function VideoPage({ params }: VideoPageProps) {
             </Card>
           </div>
         </div>
+
+        {/* Premium transcript insights sections -- full width below sidebar+comments grid */}
+        {video.hasTranscript && transcriptInsights && (
+          <div className="grid md:grid-cols-2 gap-6 mt-8">
+            <TranscriptKeyPoints data={transcriptInsights} isPremium={isPremium} />
+            <ToneAnalysis data={transcriptInsights} isPremium={isPremium} />
+            <CreatorCTAs data={transcriptInsights} isPremium={isPremium} />
+            <TopicSegments data={transcriptInsights} isPremium={isPremium} />
+          </div>
+        )}
 
         {/* Related videos -- full width below everything */}
         <RelatedVideos videos={relatedVideos} />
