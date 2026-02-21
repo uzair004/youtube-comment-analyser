@@ -18,7 +18,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [x] **Phase 4: Video Detail Page** - Redesigned video detail with emotion charts, comment list, and share functionality (completed 2026-02-21)
 - [x] **Phase 5: Explore, Compare, and Blog Pages** - Redesigned secondary pages reusing components from earlier phases (completed 2026-02-21)
 - [x] **Phase 6: Auth Pages and Responsive Polish** - Auth page redesign and cross-page responsive verification (completed 2026-02-21)
-- [ ] **Phase 7: Premium Features and Access Gating** - Advanced analysis sections (transcript insights, tone analysis, creator CTAs) locked behind paid tier
+- [x] **Phase 7: Premium Features and Access Gating** - Advanced analysis sections (transcript insights, tone analysis, creator CTAs) locked behind paid tier (completed 2026-02-21)
 - [ ] **Phase 8: Auth Flow Polish and Verification Cleanup** - Gap closure: auth redirect fix, Phase 2 verification, ROADMAP cleanup
 
 ## Phase Details
@@ -131,7 +131,7 @@ Plans:
   4. Creator CTAs section surfaces calls-to-action extracted from the transcript for paid users
   5. Topic segments / auto-chapters section shows logical video sections with timestamps for paid users
   6. Access control correctly gates premium content — no data leaks to free users via API
-**Plans:** 2 plans
+**Plans:** 2/2 plans complete
 
 Plans:
 - [x] 07-01-PLAN.md -- Backend premium gating: User plan field, requirePremium middleware, conditional transcript-insights API response (teaser vs full)
