@@ -51,6 +51,8 @@ export function TopNavbar() {
   const pathname = usePathname()
   const [mobileOpen, setMobileOpen] = useState(false)
 
+  if (pathname.startsWith('/auth')) return null
+
   const isCreatorsActive = creatorsItems.some((item) => isRouteActive(pathname, item.href))
   const isExploreActive = exploreItems.some((item) => isRouteActive(pathname, item.href))
 
