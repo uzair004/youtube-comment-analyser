@@ -9,19 +9,19 @@ See: .planning/PROJECT.md (updated 2026-02-21)
 
 ## Current Position
 
-Phase: 7 of 8 (Premium Features and Access Gating)
-Plan: 1 of 2 in current phase
-Status: Executing Phase 7
-Last activity: 2026-02-21 -- Completed 07-01-PLAN.md (API premium access gating)
+Phase: 7 of 8 (Premium Features and Access Gating) -- COMPLETE
+Plan: 2 of 2 in current phase (all plans complete)
+Status: Phase 7 Complete
+Last activity: 2026-02-21 -- Completed 07-02-PLAN.md (Premium content UI components)
 
-Progress: [██████████░░] 88%
+Progress: [████████████░] 94%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 14
+- Total plans completed: 15
 - Average duration: 10 min
-- Total execution time: 2.35 hours
+- Total execution time: 2.4 hours
 
 **By Phase:**
 
@@ -33,10 +33,10 @@ Progress: [██████████░░] 88%
 | 04 | 2 | 16 min | 8 min |
 | 05 | 3 | 10 min | 3 min |
 | 06 | 3 | 23 min | 8 min |
-| 07 | 1 | 3 min | 3 min |
+| 07 | 2 | 6 min | 3 min |
 
 **Recent Trend:**
-- Last 5 plans: 06-01 (4 min), 06-02 (5 min), 06-03 (14 min), 07-01 (3 min)
+- Last 5 plans: 06-02 (5 min), 06-03 (14 min), 07-01 (3 min), 07-02 (3 min)
 - Trend: Accelerating
 
 *Updated after each plan completion*
@@ -109,6 +109,11 @@ Recent decisions affecting current work:
 - [07-01]: Teaser data exposes counts and overallTone but never full arrays
 - [07-01]: Extracted buildFullInsightsData and buildTeaserInsightsData helpers to DRY up response building
 - [07-01]: Used prisma db push instead of migrate dev for non-interactive environment
+- [07-02]: LockedPreviewCard uses blur-sm + gradient overlay for consistent gated appearance
+- [07-02]: Premium sections placed in full-width 2-col grid below sidebar+comments, not in sidebar
+- [07-02]: Server-side cookie forwarding via next/headers cookies() for SSR premium status resolution
+- [07-02]: Kept existing TranscriptInsights component in sidebar as quick navigation aid
+- [07-02]: Used getApiBaseUrl() for fetchTranscriptInsights consistent with other API functions
 
 ### Pending Todos
 
@@ -121,5 +126,5 @@ None active. (Resolved: Phase 4 chart library decision -- stayed with custom CSS
 ## Session Continuity
 
 Last session: 2026-02-21
-Stopped at: Completed 07-01-PLAN.md (API premium access gating)
+Stopped at: Completed 07-02-PLAN.md (Premium content UI components)
 Resume file: None
