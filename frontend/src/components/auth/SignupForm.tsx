@@ -1,16 +1,20 @@
 "use client"
 
 import { useState } from "react"
-import { toast } from "sonner"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
 import { PasswordInput } from "./PasswordInput"
+import { PasswordStrengthIndicator } from "./PasswordStrengthIndicator"
 
 type Fields = {
   name: string
   email: string
   password: string
   confirmPassword: string
+}
+
+interface SignupFormProps {
+  onSuccess?: (email: string) => void
 }
 
 function validate(name: keyof Fields, value: string, fields?: Fields): string {
@@ -30,7 +34,7 @@ const API_BASE =
     ? process.env.NEXT_PUBLIC_API_URL || "http://localhost:3456/api"
     : "http://localhost:3456/api"
 
-export function SignupForm() {
+export function SignupForm({ onSuccess }: SignupFormProps) {
   const [fields, setFields] = useState<Fields>({
     name: "",
     email: "",
@@ -107,7 +111,8 @@ export function SignupForm() {
         return
       }
 
-      toast.success("Account created! You can now log in.")
+      // Trigger parent tab switch with email pre-fill (no toast)
+      onSuccess?.(fields.email)
     } catch {
       setFormError("Something went wrong. Please try again.")
     } finally {
@@ -139,15 +144,18 @@ export function SignupForm() {
         autoComplete="email"
       />
 
-      <PasswordInput
-        label="Password"
-        placeholder="At least 8 characters"
-        value={fields.password}
-        onChange={(e) => handleChange("password", e.target.value)}
-        onBlur={() => handleBlur("password")}
-        error={touched.password ? errors.password : undefined}
-        autoComplete="new-password"
-      />
+      <div className="space-y-2">
+        <PasswordInput
+          label="Password"
+          placeholder="At least 8 characters"
+          value={fields.password}
+          onChange={(e) => handleChange("password", e.target.value)}
+          onBlur={() => handleBlur("password")}
+          error={touched.password ? errors.password : undefined}
+          autoComplete="new-password"
+        />
+        <PasswordStrengthIndicator password={fields.password} />
+      </div>
 
       <PasswordInput
         label="Confirm Password"
