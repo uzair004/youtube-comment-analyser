@@ -37,54 +37,54 @@ Users can instantly understand the emotional landscape of any YouTube video's co
 - ✓ Premium content gating with API-level access control — v1.0
 - ✓ Auth flow with email verification, rate limiting, and token refresh — v1.0
 
+- ✓ Atomic credit deductions with optimistic locking and idempotency keys — v1.1
+- ✓ Disposable email blocking at signup — v1.1
+- ✓ Per-API-key sliding window rate limiting with burst detection — v1.1
+- ✓ Zod input validation on all API endpoints — v1.1
+- ✓ XSS sanitization on user-content write paths — v1.1
+- ✓ Per-type JWT secrets (access/refresh/email) with startup enforcement — v1.1
+- ✓ DB-backed refresh token rotation with replay detection — v1.1
+- ✓ CSRF double-submit cookie protection on cookie-authenticated mutations — v1.1
+- ✓ Structured security logging for auth, credit, and rate limit events — v1.1
+
 ### Active
 
-- [ ] Credit system tamper-proofing and duplicate account prevention
-- [ ] API protection with granular rate limits and key scoping
-- [ ] OWASP-style security audit (input validation, CSRF, XSS, security headers)
-
-## Current Milestone: v1.1 Security Hardening
-
-**Goal:** Harden the application for public launch — tamper-proof credits, protect the API, and pass an OWASP-style security audit.
-
-**Target features:**
-- Credit system integrity: tamper-proof deductions, duplicate account detection, replay attack prevention
-- API protection: granular rate limits per tier, API key scoping, request validation, abuse detection
-- OWASP hardening: input validation, CSRF protection, XSS prevention, security headers
+- [ ] API key endpoint scoping and granular permissions
+- [ ] Security headers (Helmet CSP, HSTS, X-Frame-Options)
+- [ ] Duplicate account detection via server-side fingerprinting
 
 ### Out of Scope
 
-- Standalone developer APIs / marketplace listing — deferred to Milestone 2
-- Security hardening and abuse prevention — deferred to Milestone 3
-- Infrastructure migration (Supabase/AWS/Lambda) — deferred to Milestone 4
+- Standalone developer APIs / marketplace listing — future milestone
+- Infrastructure migration (Supabase/AWS/Lambda) — future milestone
 - Product rename decision — still using placeholder "CommentPulse"
 - Persistent search input in navbar (search only on home page) — accepted tech debt from v1.0
 - Light mode toggle — dark-mode-only by design
+- Redis-backed rate limiting — in-memory sufficient for single-instance deployment
 
 ## Context
 
-**Shipped v1.0 UI/UX Overhaul.** The app now has a polished dark-mode-only interface with 12,774 LOC TypeScript frontend. 8 phases, 20 plans executed in a single day. All 51 v1 requirements verified.
+**Shipped v1.1 Security Hardening.** The app is now hardened for public launch with tamper-proof credits, API rate limiting, input validation, token security, and CSRF protection. 4 phases, 8 plans, 17 tasks across 56 files (+6,581 lines).
 
 **Current state:**
 - Frontend: Next.js 15 + React 19 + Tailwind CSS 4 + shadcn/ui components
-- Backend: Express.js + Node.js 20 with auth rate limiting, email verification, cookie-based tokens
-- Database: PostgreSQL + Prisma with premium tier support
+- Backend: Express.js + Node.js 20 with structured pino logging, Zod validation on all routes
+- Database: PostgreSQL + Prisma with RefreshToken model, CreditBalance optimistic locking, IdempotencyKey store
+- Auth: Per-type JWT secrets (access/refresh/email), DB-backed refresh token rotation with replay detection, CSRF protection
+- Security: XSS sanitization on write paths, per-API-key rate limiting with burst detection, disposable email blocking
 - Design: Three-tier CSS token system, 12 WCAG AA emotion colors, semantic spacing/typography tokens
-- Auth: JWT + refresh tokens (httpOnly cookies), email verification, AuthProvider context, silent token refresh
 - Premium: Locked preview cards, transcript insights, tone analysis, creator CTAs, topic segments
 
-**Known tech debt (from v1.0 audit):**
+**Known tech debt:**
 - NAV-04: Search only on home page, not in persistent navbar
 - Sidebar replaced by top navbar (accepted architectural deviation)
-- SUMMARY.md frontmatter missing requirements_completed fields
 - Orphaned directory: .planning/phases/02-shareable-sentiment-foundation/
 
 **Codebase map:** See `.planning/codebase/` for detailed architecture.
 
 **Future roadmap:**
-1. **Milestone 2:** Standalone APIs for developer integration + marketplace
-2. **Milestone 3:** Security audit — abuse prevention, credit manipulation
-3. **Milestone 4:** Infrastructure optimization — reduce running costs
+1. **Next milestone:** API key scoping, security headers, duplicate account detection
+2. **Future:** Standalone developer APIs, infrastructure optimization
 
 ## Constraints
 
@@ -107,6 +107,13 @@ Users can instantly understand the emotional landscape of any YouTube video's co
 | Cookie-based auth tokens | Enables SSR auth, httpOnly for security | ✓ Good — seamless server/client auth |
 | JWT verification tokens | Reuses existing jsonwebtoken, no extra storage | ✓ Good — simple, stateless |
 | Premium API-level gating | No client-side-only gating, backend enforces | ✓ Good — secure access control |
+| Optimistic locking for credits | Version field prevents race conditions without DB locks | ✓ Good — atomic deductions, 3 retries |
+| Fail-open rate limiting | In-memory store errors don't block requests | ✓ Good — availability over strictness |
+| Per-type JWT secrets | Compromising one secret doesn't compromise all token types | ✓ Good — blast radius limited |
+| DB-backed refresh tokens | Enables rotation, replay detection, session revocation | ✓ Good — revoked reuse kills all sessions |
+| CSRF via csrf-csrf | Double Submit Cookie; skips API key requests | ✓ Good — no CSRF risk for API consumers |
+| Zod lenient mode | Strips unknowns, coerces types, generic error messages | ✓ Good — 400s instead of 500s |
+| Pino structured logging | JSON in prod, pino-pretty in dev; child loggers per domain | ✓ Good — queryable security events |
 
 ---
-*Last updated: 2026-02-22 after v1.1 milestone start*
+*Last updated: 2026-02-22 after v1.1 milestone completion*

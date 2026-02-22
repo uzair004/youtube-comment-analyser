@@ -17,3 +17,23 @@
 **Archives:** [Roadmap](milestones/v1.0-ROADMAP.md) | [Requirements](milestones/v1.0-REQUIREMENTS.md) | [Audit](milestones/v1.0-MILESTONE-AUDIT.md)
 
 ---
+
+## v1.1 Security Hardening (Shipped: 2026-02-22)
+
+**Phases completed:** 4 phases (9-12), 8 plans, 17 tasks
+**Execution time:** 0.47 hours
+**Requirements:** 16/16 satisfied
+**Files changed:** 56 (+6,581 / -356 lines)
+
+**Key accomplishments:**
+- Pino structured security logging for auth, credit, and rate limit events with no sensitive data leakage
+- Atomic credit deductions with optimistic locking, idempotency keys for retry safety, disposable email blocking
+- Per-API-key sliding window rate limiting with burst detection and progressive throttling
+- Zod validation schemas on all 12 route files with XSS sanitization on user-content write paths
+- Per-type JWT secrets (access/refresh/email), DB-backed refresh token rotation with replay detection
+- CSRF double-submit cookie protection on cookie-authenticated mutations with SPA token endpoint
+
+**Archives:** [Roadmap](milestones/v1.1-ROADMAP.md) | [Requirements](milestones/v1.1-REQUIREMENTS.md) | [Audit](milestones/v1.1-MILESTONE-AUDIT.md)
+
+---
+
