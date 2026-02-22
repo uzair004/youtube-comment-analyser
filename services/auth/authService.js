@@ -16,6 +16,7 @@ const {
   sendVerificationEmail,
 } = require('./emailService')
 const { authLogger } = require('../../api/lib/logger')
+const { isDisposableEmailAddress } = require('./emailValidation')
 
 const BCRYPT_ROUNDS = 12
 
@@ -28,6 +29,18 @@ const BCRYPT_ROUNDS = 12
  */
 async function register({ email, password, name }, context = {}) {
   const { ip, userAgent, requestId } = context
+
+  // Check disposable email BEFORE any database operations
+  if (isDisposableEmailAddress(email)) {
+    authLogger.warn({
+      event: 'signup_failure',
+      email,
+      reason: 'disposable_email',
+      ip,
+      requestId,
+    }, 'Signup attempt with disposable email blocked')
+    throw new AuthError('DISPOSABLE_EMAIL', 'This email address cannot be used for registration')
+  }
 
   // Check if email already exists
   const existing = await prisma.user.findUnique({
