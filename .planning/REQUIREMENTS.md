@@ -5,7 +5,7 @@
 
 ## v1.2 Requirements
 
-Requirements for Market Research milestone. Each maps to roadmap phases. All deliverables are decision documents — no code.
+Requirements for Market Research milestone. Each maps to roadmap phases. All deliverables are decision documents -- no code.
 
 ### Deployment (DEPLOY)
 
@@ -33,7 +33,7 @@ Requirements for Market Research milestone. Each maps to roadmap phases. All del
 - [ ] **PRICE-04**: Free tier limits justified with sustainability analysis
 - [ ] **PRICE-05**: Pay-as-you-go overage pricing documented
 - [ ] **PRICE-06**: Feature gating strategy documented (free vs paid-only capabilities)
-- [ ] **PRICE-07**: First-principles pricing model — each endpoint priced from cost-to-serve upward, competitor data used for validation only
+- [ ] **PRICE-07**: First-principles pricing model -- each endpoint priced from cost-to-serve upward, competitor data used for validation only
 
 ### Risk Register (RISK)
 
@@ -43,7 +43,7 @@ Requirements for Market Research milestone. Each maps to roadmap phases. All del
 - [ ] **RISK-04**: In-memory state loss mitigation plan documented
 - [ ] **RISK-05**: Database provider decision documented (Neon vs alternatives)
 - [ ] **RISK-06**: Vercel timeout mitigation strategy documented (async job polling)
-- [ ] **RISK-07**: Cost ceiling analysis — at what usage/user threshold do free tiers break for each platform
+- [ ] **RISK-07**: Cost ceiling analysis -- at what usage/user threshold do free tiers break for each platform
 
 ## Future Requirements
 
@@ -79,38 +79,38 @@ Deferred to implementation milestone (v1.3+).
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| DEPLOY-01 | — | Pending |
-| API-01 | — | Pending |
-| API-02 | — | Pending |
-| API-03 | — | Pending |
-| API-04 | — | Pending |
-| API-05 | — | Pending |
-| API-06 | — | Pending |
-| API-07 | — | Pending |
-| API-08 | — | Pending |
-| API-09 | — | Pending |
-| API-10 | — | Pending |
-| API-11 | — | Pending |
-| PRICE-01 | — | Pending |
-| PRICE-02 | — | Pending |
-| PRICE-03 | — | Pending |
-| PRICE-04 | — | Pending |
-| PRICE-05 | — | Pending |
-| PRICE-06 | — | Pending |
-| PRICE-07 | — | Pending |
-| RISK-01 | — | Pending |
-| RISK-02 | — | Pending |
-| RISK-03 | — | Pending |
-| RISK-04 | — | Pending |
-| RISK-05 | — | Pending |
-| RISK-06 | — | Pending |
-| RISK-07 | — | Pending |
+| DEPLOY-01 | Phase 13 | Pending |
+| API-01 | Phase 14 | Pending |
+| API-02 | Phase 14 | Pending |
+| API-03 | Phase 14 | Pending |
+| API-04 | Phase 14 | Pending |
+| API-05 | Phase 14 | Pending |
+| API-06 | Phase 14 | Pending |
+| API-07 | Phase 15 | Pending |
+| API-08 | Phase 15 | Pending |
+| API-09 | Phase 15 | Pending |
+| API-10 | Phase 15 | Pending |
+| API-11 | Phase 15 | Pending |
+| PRICE-01 | Phase 16 | Pending |
+| PRICE-02 | Phase 16 | Pending |
+| PRICE-03 | Phase 16 | Pending |
+| PRICE-04 | Phase 16 | Pending |
+| PRICE-05 | Phase 16 | Pending |
+| PRICE-06 | Phase 16 | Pending |
+| PRICE-07 | Phase 16 | Pending |
+| RISK-01 | Phase 13 | Pending |
+| RISK-02 | Phase 13 | Pending |
+| RISK-03 | Phase 13 | Pending |
+| RISK-04 | Phase 13 | Pending |
+| RISK-05 | Phase 13 | Pending |
+| RISK-06 | Phase 13 | Pending |
+| RISK-07 | Phase 13 | Pending |
 
 **Coverage:**
 - v1.2 requirements: 26 total
-- Mapped to phases: 0
-- Unmapped: 26 (pending roadmap creation)
+- Mapped to phases: 26
+- Unmapped: 0
 
 ---
 *Requirements defined: 2026-02-22*
-*Last updated: 2026-02-22 after initial definition*
+*Last updated: 2026-02-23 after roadmap creation*
