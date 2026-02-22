@@ -11,6 +11,8 @@ const crypto = require('crypto')
 const { prisma } = require('../../db')
 const response = require('../utils/response')
 const { authLogger } = require('../lib/logger')
+const { burstDetector } = require('./burstDetector')
+const { apiKeyRateLimiter } = require('./apiKeyRateLimiter')
 
 const JWT_SECRET = process.env.JWT_SECRET
 const JWT_EXPIRES_IN = process.env.JWT_EXPIRES_IN || '15m'
@@ -164,7 +166,12 @@ async function requireAuth(req, res, next) {
       req.user = apiKey.user
       req.apiKey = apiKey
       req.authMethod = 'apiKey'
-      return next()
+
+      // Chain per-key burst detection -> rate limiting -> next()
+      return burstDetector(req, res, (err) => {
+        if (err) return next(err)
+        apiKeyRateLimiter(req, res, next)
+      })
     } catch (err) {
       return response.error(res, 'AUTH_ERROR', 'Authentication failed', 500)
     }
@@ -305,16 +312,6 @@ function requirePremium(req, res, next) {
   next()
 }
 
-/**
- * Rate limit middleware that respects per-key rate limits
- */
-function apiKeyRateLimit(req, res, next) {
-  // If using API key with custom rate limit, this could integrate
-  // with the existing rate limiter. For now, just pass through.
-  // The rate limit value is available at req.apiKey?.rateLimit
-  next()
-}
-
 module.exports = {
   // JWT utilities
   generateAccessToken,
@@ -334,7 +331,6 @@ module.exports = {
   requireRole,
   requirePermission,
   requirePremium,
-  apiKeyRateLimit,
 
   // Premium helpers
   isPremiumUser,
