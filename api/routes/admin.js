@@ -12,6 +12,7 @@ const response = require('../utils/response')
 const { validate, z } = require('../middleware/validate')
 const { requireAuth, requireRole } = require('../middleware/auth')
 const adminService = require('../../services/admin/adminService')
+const { sanitizeText } = require('../lib/sanitize')
 
 // ============ Validation Schemas ============
 
@@ -131,7 +132,7 @@ router.post('/credits/adjust', validate(adjustCreditsSchema), async (req, res) =
     const { userId, amount, description } = req.body
 
     const result = await adminService.adjustUserCredits(userId, amount, {
-      description,
+      description: description ? sanitizeText(description) : undefined,
       adminId: req.user.id,
     })
 

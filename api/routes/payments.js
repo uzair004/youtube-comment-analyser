@@ -12,6 +12,7 @@ const response = require('../utils/response')
 const { validate, z } = require('../middleware/validate')
 const { requireAuth, requireRole } = require('../middleware/auth')
 const paymentService = require('../../services/payments/paymentService')
+const { sanitizeText } = require('../lib/sanitize')
 
 // ============ Validation Schemas ============
 
@@ -111,7 +112,7 @@ router.post(
     try {
       const { userId, packageId, reference } = req.body
 
-      const result = await paymentService.manualPurchase(userId, packageId, reference)
+      const result = await paymentService.manualPurchase(userId, packageId, sanitizeText(reference))
 
       response.success(res, result)
     } catch (err) {

@@ -13,6 +13,7 @@ const { requireAuth } = require('../middleware/auth')
 const authService = require('../../services/auth/authService')
 const { prisma } = require('../../db')
 const { generateVerificationToken, sendVerificationEmail } = require('../../services/auth/emailService')
+const { sanitizeText } = require('../lib/sanitize')
 
 // ============ Validation Schemas ============
 
@@ -70,7 +71,7 @@ router.post('/register', validate(registerSchema), async (req, res) => {
       userAgent: req.headers['user-agent'],
       requestId: req.requestId,
     }
-    const result = await authService.register({ email, password, name }, context)
+    const result = await authService.register({ email, password, name: sanitizeText(name) }, context)
 
     // Set tokens in httpOnly cookies
     setRefreshTokenCookie(res, result.refreshToken)

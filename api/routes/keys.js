@@ -11,6 +11,7 @@ const response = require('../utils/response')
 const { validate, z } = require('../middleware/validate')
 const { requireAuth } = require('../middleware/auth')
 const keyService = require('../../services/auth/keyService')
+const { sanitizeText } = require('../lib/sanitize')
 
 // ============ Validation Schemas ============
 
@@ -71,7 +72,7 @@ router.post('/', validate(createKeySchema), async (req, res) => {
     }
 
     const result = await keyService.createKey(req.user.id, {
-      name,
+      name: sanitizeText(name),
       permissions,
       expiresAt,
     })
@@ -118,7 +119,7 @@ router.patch(
       }
 
       const key = await keyService.updateKey(req.user.id, req.params.id, {
-        name,
+        name: sanitizeText(name),
         permissions,
         isActive,
       })

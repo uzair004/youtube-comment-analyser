@@ -2,6 +2,7 @@ const express = require('express')
 const router = express.Router()
 const db = require('../../db')
 const { validate, schemas } = require('../middleware/validate')
+const { sanitizeText } = require('../lib/sanitize')
 
 /**
  * POST /api/newsletter/subscribe
@@ -10,6 +11,7 @@ const { validate, schemas } = require('../middleware/validate')
 router.post('/subscribe', validate(schemas.newsletterSubscribe), async (req, res, next) => {
   try {
     const { email, source } = req.body
+    const sanitizedSource = source ? sanitizeText(source) : null
 
     const normalizedEmail = email.trim().toLowerCase()
 
@@ -33,7 +35,7 @@ router.post('/subscribe', validate(schemas.newsletterSubscribe), async (req, res
         data: {
           isActive: true,
           subscribedAt: new Date(),
-          source: source || existing.source,
+          source: sanitizedSource || existing.source,
         },
       })
 
@@ -47,7 +49,7 @@ router.post('/subscribe', validate(schemas.newsletterSubscribe), async (req, res
     await db.prisma.newsletterSubscriber.create({
       data: {
         email: normalizedEmail,
-        source: source || null,
+        source: sanitizedSource,
       },
     })
 
