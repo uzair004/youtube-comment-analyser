@@ -17,9 +17,9 @@ Requirements for security hardening milestone. Each maps to roadmap phases.
 
 ### Credit Integrity
 
-- [ ] **CRED-01**: Credit deductions use atomic database transactions (Prisma $transaction) preventing race conditions
+- [x] **CRED-01**: Credit deductions use atomic database transactions (Prisma $transaction) preventing race conditions
 - [ ] **CRED-02**: Analysis requests include idempotency keys preventing duplicate charges from retries
-- [ ] **CRED-03**: Signup blocks disposable/throwaway email providers to prevent credit farming
+- [x] **CRED-03**: Signup blocks disposable/throwaway email providers to prevent credit farming
 
 ### API Protection
 
@@ -78,9 +78,9 @@ Which phases cover which requirements. Updated during roadmap creation.
 | AUTH-03 | Phase 9 | Complete |
 | AUTH-04 | Phase 12 | Pending |
 | AUTH-05 | Phase 12 | Pending |
-| CRED-01 | Phase 10 | Pending |
+| CRED-01 | Phase 10 | Complete |
 | CRED-02 | Phase 10 | Pending |
-| CRED-03 | Phase 10 | Pending |
+| CRED-03 | Phase 10 | Complete |
 | API-01 | Phase 11 | Pending |
 | API-02 | Phase 11 | Pending |
 | OWASP-01 | Phase 12 | Pending |

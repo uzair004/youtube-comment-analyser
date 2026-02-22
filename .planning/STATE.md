@@ -5,24 +5,24 @@
 See: .planning/PROJECT.md (updated 2026-02-22)
 
 **Core value:** Users can instantly understand the emotional landscape of any YouTube video's comments
-**Current focus:** Phase 9 - Foundation & Security Logging
+**Current focus:** Phase 10 - Credit System Integrity
 
 ## Current Position
 
 Milestone: v1.1 Security Hardening
-Phase: 9 of 12 (Foundation & Security Logging)
-Plan: 2 of 2 complete
-Status: Phase 9 Complete
-Last activity: 2026-02-22 -- Completed 09-02-PLAN.md
+Phase: 10 of 12 (Credit System Integrity)
+Plan: 1 of 2 complete
+Status: Executing Phase 10
+Last activity: 2026-02-22 -- Completed 10-01-PLAN.md
 
-Progress: [██░░░░░░░░] 20%
+Progress: [███░░░░░░░] 30%
 
 ## Performance Metrics
 
 **v1.1 Velocity:**
-- Total plans completed: 2
+- Total plans completed: 3
 - Average duration: 3 min
-- Total execution time: 0.1 hours
+- Total execution time: 0.15 hours
 
 **v1.0 Reference:** 20 plans, 2.8 hours, 9 min avg
 
@@ -31,6 +31,7 @@ Progress: [██░░░░░░░░] 20%
 | Phase | Plans | Total | Avg/Plan |
 |-------|-------|-------|----------|
 | 09 - Foundation & Security Logging | 2/2 | 6 min | 3 min |
+| 10 - Credit System Integrity | 1/2 | 3 min | 3 min |
 
 *Updated after each plan completion*
 
@@ -43,6 +44,10 @@ Progress: [██░░░░░░░░] 20%
 - Phase 9-02: Auth service functions accept context as second parameter for IP/userAgent/requestId logging
 - Phase 9-02: Log severity: INFO for normal events, WARN for suspicious activity (failures, rejections, rate limits)
 - Phase 9-02: apiLimiter converted from message to handler for logging capability
+- Phase 10-01: Optimistic locking with version field on CreditBalance for atomic deductions
+- Phase 10-01: MAX_RETRIES=3 for version conflict retries before user-facing error
+- Phase 10-01: disposable-email-domains-js for signup email validation (community blocklist)
+- Phase 10-01: Disposable email check at signup only; existing accounts unaffected
 
 ### Pending Todos
 
@@ -51,11 +56,11 @@ None.
 ### Blockers/Concerns
 
 - ~~Phase 9: cookieParser() is imported but never registered~~ RESOLVED in 09-01
-- Phase 10: Credit deduction uses check-then-deduct without transaction -- race condition allows overdraw
+- ~~Phase 10: Credit deduction uses check-then-deduct without transaction -- race condition allows overdraw~~ RESOLVED in 10-01
 - Phase 12: CSRF integration with Next.js frontend needs research during planning
 
 ## Session Continuity
 
 Last session: 2026-02-22
-Stopped at: Completed 09-02-PLAN.md (Phase 9 complete)
+Stopped at: Completed 10-01-PLAN.md
 Resume file: None
