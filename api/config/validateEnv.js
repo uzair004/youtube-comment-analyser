@@ -12,6 +12,7 @@ const requiredVars = {
     'JWT_ACCESS_SECRET',
     'JWT_REFRESH_SECRET',
     'JWT_EMAIL_SECRET',
+    'CSRF_SECRET',
   ],
 }
 

@@ -2,9 +2,13 @@
  * Authentication Service
  *
  * Handles user registration, login, password management, and token operations.
+ * Refresh tokens are stored as SHA-256 hashes in the database with family-based
+ * rotation and replay detection.
  */
 
 const bcrypt = require('bcryptjs')
+const crypto = require('crypto')
+const jwt = require('jsonwebtoken')
 const { prisma } = require('../../db')
 const {
   generateAccessToken,
@@ -20,6 +24,44 @@ const { authLogger } = require('../../api/lib/logger')
 const { isDisposableEmailAddress } = require('./emailValidation')
 
 const BCRYPT_ROUNDS = 12
+
+// ============ Refresh Token Helpers ============
+
+/**
+ * Hash a refresh token for secure storage
+ * @param {string} token - Raw JWT refresh token
+ * @returns {string} SHA-256 hex hash
+ */
+function hashToken(token) {
+  return crypto.createHash('sha256').update(token).digest('hex')
+}
+
+/**
+ * Store a refresh token hash in the database
+ * @param {string} token - Raw JWT refresh token
+ * @param {number} userId - User ID
+ * @param {string} family - Token family identifier for rotation tracking
+ */
+async function storeRefreshToken(token, userId, family) {
+  const tokenHash = hashToken(token)
+  // Parse JWT to get expiry for DB record
+  const decoded = jwt.decode(token)
+  const expiresAt = new Date(decoded.exp * 1000)
+  await prisma.refreshToken.create({
+    data: { tokenHash, userId, family, expiresAt },
+  })
+}
+
+/**
+ * Delete expired refresh tokens from the database
+ * @returns {number} Count of deleted tokens
+ */
+async function cleanupExpiredRefreshTokens() {
+  const result = await prisma.refreshToken.deleteMany({
+    where: { expiresAt: { lt: new Date() } },
+  })
+  return result.count
+}
 
 // ============ User Registration ============
 
@@ -80,6 +122,10 @@ async function register({ email, password, name }, context = {}) {
   const accessToken = generateAccessToken(user)
   const refreshToken = generateRefreshToken(user)
 
+  // Store refresh token in DB with a new token family
+  const family = crypto.randomUUID()
+  await storeRefreshToken(refreshToken, user.id, family)
+
   authLogger.info({ event: 'signup', userId: user.id, email: user.email, ip, requestId }, 'New user registered')
 
   return {
@@ -135,6 +181,10 @@ async function login({ email, password }, context = {}) {
   const accessToken = generateAccessToken(user)
   const refreshToken = generateRefreshToken(user)
 
+  // Store refresh token in DB with a new token family
+  const family = crypto.randomUUID()
+  await storeRefreshToken(refreshToken, user.id, family)
+
   authLogger.info({ event: 'login_success', userId: user.id, email: user.email, ip, userAgent, requestId }, 'User logged in')
 
   return {
@@ -147,49 +197,85 @@ async function login({ email, password }, context = {}) {
 // ============ Token Refresh ============
 
 /**
- * Refresh access token using refresh token
- * @param {string} refreshToken
+ * Refresh access token using refresh token (DB-backed with replay detection)
+ *
+ * Flow:
+ * 1. Verify JWT signature
+ * 2. Look up token hash in DB
+ * 3. If token is already revoked -> REPLAY DETECTED -> revoke ALL user sessions
+ * 4. Revoke current token (mark as rotated)
+ * 5. Issue new token pair in the same family
+ *
+ * @param {string} oldRefreshToken - The current refresh token
+ * @param {Object} context - { ip, requestId }
  * @returns {Object} { accessToken, refreshToken }
  */
-async function refreshTokens(refreshToken, context = {}) {
+async function refreshTokens(oldRefreshToken, context = {}) {
   const { ip, requestId } = context
 
-  const payload = verifyRefreshToken(refreshToken)
-
+  // 1. Verify JWT signature
+  const payload = verifyRefreshToken(oldRefreshToken)
   if (!payload) {
     authLogger.warn({ event: 'token_refresh_failure', reason: 'invalid_or_expired_token', ip, requestId }, 'Token refresh failed')
     throw new AuthError('INVALID_TOKEN', 'Invalid or expired refresh token')
   }
-
   if (payload.type !== 'refresh') {
     authLogger.warn({ event: 'token_refresh_failure', reason: 'invalid_token_type', ip, requestId }, 'Token refresh failed')
     throw new AuthError('INVALID_TOKEN', 'Invalid token type')
   }
 
-  const user = await prisma.user.findUnique({
-    where: { id: payload.userId },
+  // 2. Look up token in DB by hash
+  const tokenHash = hashToken(oldRefreshToken)
+  const storedToken = await prisma.refreshToken.findUnique({ where: { tokenHash } })
+
+  if (!storedToken) {
+    authLogger.warn({ event: 'token_refresh_failure', reason: 'token_not_found', ip, requestId }, 'Token refresh failed')
+    throw new AuthError('INVALID_TOKEN', 'Refresh token not found')
+  }
+
+  // 3. REPLAY DETECTION: token already revoked = reuse attempt
+  if (storedToken.isRevoked) {
+    // Revoke ALL tokens for this user (assume compromise)
+    await prisma.refreshToken.updateMany({
+      where: { userId: storedToken.userId },
+      data: { isRevoked: true, revokedAt: new Date(), revokedReason: 'replay_detected' },
+    })
+    authLogger.warn({
+      event: 'refresh_token_replay',
+      userId: storedToken.userId,
+      family: storedToken.family,
+      ip,
+      requestId,
+    }, 'Refresh token replay detected -- all sessions revoked')
+    throw new AuthError('TOKEN_REPLAY', 'Security violation detected. Please log in again.')
+  }
+
+  // 4. Revoke the current token (mark as rotated)
+  await prisma.refreshToken.update({
+    where: { id: storedToken.id },
+    data: { isRevoked: true, revokedAt: new Date(), revokedReason: 'rotated' },
   })
 
+  // 5. Generate new token pair
+  const user = await prisma.user.findUnique({ where: { id: payload.userId } })
   if (!user) {
     authLogger.warn({ event: 'token_refresh_failure', reason: 'user_not_found', ip, requestId }, 'Token refresh failed')
     throw new AuthError('USER_NOT_FOUND', 'User not found')
   }
-
   if (!user.isActive) {
     authLogger.warn({ event: 'token_refresh_failure', reason: 'account_disabled', ip, requestId }, 'Token refresh failed')
     throw new AuthError('ACCOUNT_DISABLED', 'Account has been disabled')
   }
 
-  // Generate new tokens
   const newAccessToken = generateAccessToken(user)
   const newRefreshToken = generateRefreshToken(user)
 
-  authLogger.info({ event: 'token_refresh', userId: user.id, ip, requestId }, 'Access token refreshed')
+  // Store new refresh token in same family
+  await storeRefreshToken(newRefreshToken, user.id, storedToken.family)
 
-  return {
-    accessToken: newAccessToken,
-    refreshToken: newRefreshToken,
-  }
+  authLogger.info({ event: 'token_refresh', userId: user.id, family: storedToken.family, ip, requestId }, 'Access token refreshed')
+
+  return { accessToken: newAccessToken, refreshToken: newRefreshToken }
 }
 
 // ============ Email Verification ============
@@ -355,5 +441,6 @@ module.exports = {
   updateProfile,
   validatePassword,
   sanitizeUser,
+  cleanupExpiredRefreshTokens,
   AuthError,
 }

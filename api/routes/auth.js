@@ -286,6 +286,7 @@ function handleAuthError(res, err) {
       case 'INVALID_CREDENTIALS':
       case 'INVALID_TOKEN':
       case 'INVALID_PASSWORD':
+      case 'TOKEN_REPLAY':
         return response.unauthorized(res, err.message)
       case 'EMAIL_NOT_VERIFIED':
         return response.error(res, 'EMAIL_NOT_VERIFIED', err.message, 403)
