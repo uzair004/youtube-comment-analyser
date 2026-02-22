@@ -9,7 +9,8 @@ const { prisma } = require('../../db')
 const {
   generateAccessToken,
   generateRefreshToken,
-  verifyToken,
+  verifyRefreshToken,
+  verifyEmailToken,
 } = require('../../api/middleware/auth')
 const {
   generateVerificationToken,
@@ -153,7 +154,7 @@ async function login({ email, password }, context = {}) {
 async function refreshTokens(refreshToken, context = {}) {
   const { ip, requestId } = context
 
-  const payload = verifyToken(refreshToken)
+  const payload = verifyRefreshToken(refreshToken)
 
   if (!payload) {
     authLogger.warn({ event: 'token_refresh_failure', reason: 'invalid_or_expired_token', ip, requestId }, 'Token refresh failed')
@@ -199,7 +200,7 @@ async function refreshTokens(refreshToken, context = {}) {
  * @returns {Object} Sanitized user object
  */
 async function verifyEmail(token) {
-  const payload = verifyToken(token)
+  const payload = verifyEmailToken(token)
 
   if (!payload) {
     throw new AuthError('INVALID_TOKEN', 'Invalid or expired verification token')

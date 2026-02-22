@@ -7,7 +7,7 @@
  */
 
 const jwt = require('jsonwebtoken')
-const { JWT_SECRET } = require('../../api/middleware/auth')
+const { JWT_EMAIL_SECRET } = require('../../api/middleware/auth')
 
 const FRONTEND_URL = process.env.FRONTEND_URL || 'http://localhost:3001'
 
@@ -23,7 +23,7 @@ function generateVerificationToken(userId) {
       userId,
       purpose: 'email-verification',
     },
-    JWT_SECRET,
+    JWT_EMAIL_SECRET,
     { expiresIn: '24h' }
   )
 }
