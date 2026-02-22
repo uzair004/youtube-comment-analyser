@@ -202,6 +202,8 @@ model CreditBalance {
   freeUsed      Int      @default(0) @map("free_used")
   freeResetAt   DateTime @default(now()) @map("free_reset_at") // Monthly reset
 
+  version       Int      @default(1)  // Optimistic locking version
+
   updatedAt     DateTime @updatedAt @map("updated_at")
 
   @@map("credit_balances")
@@ -268,4 +270,25 @@ model UsageLog {
   @@index([createdAt])
   @@index([endpoint])
   @@map("usage_logs")
+}
+
+// ============================================
+// Idempotency Key Storage
+// ============================================
+
+model IdempotencyKey {
+  id           Int      @id @default(autoincrement())
+  key          String   @unique
+  userId       Int?     @map("user_id")
+  endpoint     String
+  method       String
+  fingerprint  String?
+  statusCode   Int      @map("status_code")
+  responseBody Json     @map("response_body")
+  expiresAt    DateTime @map("expires_at")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  @@index([key])
+  @@index([expiresAt])
+  @@map("idempotency_keys")
 }

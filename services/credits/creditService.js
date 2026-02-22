@@ -7,6 +7,8 @@
 const { prisma } = require('../../db')
 const { creditLogger } = require('../../api/lib/logger')
 
+const MAX_RETRIES = 3
+
 // ============ Credit Costs ============
 
 const CREDIT_COSTS = {
@@ -138,6 +140,7 @@ async function hasCredits(userId, amount) {
 /**
  * Deduct credits from user's balance
  * Uses free credits first, then paid credits
+ * Uses Prisma interactive transaction with optimistic locking for atomicity
  * @param {number} userId
  * @param {number} amount
  * @param {Object} options - { description, metadata }
@@ -146,68 +149,119 @@ async function hasCredits(userId, amount) {
 async function deductCredits(userId, amount, options = {}) {
   const { description, metadata } = options
 
-  const balance = await getOrCreateBalance(userId)
-  const availableFree = balance.freeCredits - balance.freeUsed
-  const totalAvailable = availableFree + balance.balance
+  for (let attempt = 0; attempt < MAX_RETRIES; attempt++) {
+    try {
+      const result = await prisma.$transaction(async (tx) => {
+        // Read current balance within transaction
+        const balance = await tx.creditBalance.findUnique({
+          where: { userId },
+        })
 
-  if (totalAvailable < amount) {
-    throw new CreditError(
-      'INSUFFICIENT_CREDITS',
-      `Insufficient credits. Need ${amount}, have ${totalAvailable}`
-    )
-  }
+        if (!balance) {
+          throw new CreditError('NO_BALANCE', 'No credit balance found')
+        }
 
-  // Calculate deductions
-  let freeDeduction = 0
-  let paidDeduction = 0
+        // Check if free credits need reset
+        const now = new Date()
+        const resetDate = new Date(balance.freeResetAt)
+        let effectiveBalance = balance
 
-  if (availableFree >= amount) {
-    // Can cover entirely with free credits
-    freeDeduction = amount
-  } else {
-    // Use all free credits and some paid
-    freeDeduction = availableFree
-    paidDeduction = amount - availableFree
-  }
+        if (now >= resetDate) {
+          const nextReset = new Date(now.getFullYear(), now.getMonth() + 1, FREE_TIER.RESET_DAY)
+          const resetResult = await tx.creditBalance.updateMany({
+            where: { id: balance.id, version: balance.version },
+            data: {
+              balance: balance.balance + (balance.freeCredits - balance.freeUsed),
+              freeUsed: 0,
+              freeResetAt: nextReset,
+              version: { increment: 1 },
+            },
+          })
 
-  // Update balance
-  const newBalance = await prisma.creditBalance.update({
-    where: { id: balance.id },
-    data: {
-      freeUsed: { increment: freeDeduction },
-      balance: { decrement: paidDeduction },
-      lifetimeUsed: { increment: amount },
-    },
-  })
+          if (resetResult.count === 0) {
+            throw new Error('VERSION_CONFLICT')
+          }
 
-  // Calculate new total
-  const newAvailableFree = newBalance.freeCredits - newBalance.freeUsed
-  const newTotal = newAvailableFree + newBalance.balance
+          // Re-read after reset
+          effectiveBalance = await tx.creditBalance.findUnique({
+            where: { userId },
+          })
+        }
 
-  // Record transaction
-  const transaction = await recordTransaction(userId, {
-    type: 'debit',
-    amount: -amount,
-    balanceAfter: newTotal,
-    description,
-    metadata,
-  })
+        const availableFree = effectiveBalance.freeCredits - effectiveBalance.freeUsed
+        const totalAvailable = availableFree + effectiveBalance.balance
 
-  creditLogger.info({
-    event: 'credit_deduction',
-    userId,
-    amount,
-    oldBalance: totalAvailable,
-    newBalance: newTotal,
-    reason: description || 'unknown',
-    videoUrl: metadata?.videoUrl || null,
-    requestId: metadata?.requestId || null,
-  }, 'Credit deduction completed')
+        if (totalAvailable < amount) {
+          throw new CreditError(
+            'INSUFFICIENT_CREDITS',
+            `Insufficient credits (${totalAvailable} remaining, ${amount} required). Upgrade your plan or purchase more credits.`
+          )
+        }
 
-  return {
-    success: true,
-    newBalance: newTotal,
-    transaction,
+        // Calculate deductions (free first, then paid)
+        const freeDeduction = Math.min(availableFree, amount)
+        const paidDeduction = amount - freeDeduction
+
+        // Atomic update with version check
+        const updateResult = await tx.creditBalance.updateMany({
+          where: { id: effectiveBalance.id, version: effectiveBalance.version },
+          data: {
+            freeUsed: { increment: freeDeduction },
+            balance: { decrement: paidDeduction },
+            lifetimeUsed: { increment: amount },
+            version: { increment: 1 },
+          },
+        })
+
+        if (updateResult.count === 0) {
+          throw new Error('VERSION_CONFLICT')
+        }
+
+        // Record transaction within the same atomic block
+        const newTotal = totalAvailable - amount
+        const transaction = await tx.creditTransaction.create({
+          data: {
+            userId,
+            type: 'debit',
+            amount: -amount,
+            balanceAfter: newTotal,
+            description,
+            metadata,
+          },
+        })
+
+        return { success: true, newBalance: newTotal, transaction, oldBalance: totalAvailable }
+      }, { maxWait: 2000, timeout: 5000 })
+
+      // Log after transaction succeeds (outside transaction callback)
+      creditLogger.info({
+        event: 'credit_deduction',
+        userId,
+        amount,
+        oldBalance: result.oldBalance,
+        newBalance: result.newBalance,
+        reason: description || 'unknown',
+        videoUrl: metadata?.videoUrl || null,
+        requestId: metadata?.requestId || null,
+      }, 'Credit deduction completed')
+
+      return {
+        success: result.success,
+        newBalance: result.newBalance,
+        transaction: result.transaction,
+      }
+    } catch (err) {
+      if (err.message === 'VERSION_CONFLICT' && attempt < MAX_RETRIES - 1) {
+        continue // Retry on version conflict
+      }
+      if (err.message === 'VERSION_CONFLICT') {
+        throw new CreditError(
+          'CONCURRENT_MODIFICATION',
+          'Request could not be processed. Please try again.'
+        )
+      }
+      throw err
+    }
   }
 }
 

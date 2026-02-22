@@ -6,6 +6,7 @@
 
 const response = require('../utils/response')
 const creditService = require('../../services/credits/creditService')
+const { creditLogger } = require('../lib/logger')
 
 const { CREDIT_COSTS } = creditService
 
@@ -28,15 +29,15 @@ function requireCredits(cost) {
 
       if (!hasCredits) {
         const balance = await creditService.getBalance(req.user.id)
+        const available = balance.balance + balance.freeCredits.remaining
         return response.error(
           res,
           'INSUFFICIENT_CREDITS',
-          `Insufficient credits. Need ${cost}, have ${balance.balance + balance.freeCredits.remaining}`,
+          `Insufficient credits (${available} remaining, ${cost} required). Upgrade your plan or purchase more credits.`,
           402, // Payment Required
           {
             required: cost,
-            available: balance.balance + balance.freeCredits.remaining,
-            balance: balance,
+            balance: available,
           }
         )
       }
@@ -45,7 +46,7 @@ function requireCredits(cost) {
       req.creditCost = cost
       next()
     } catch (err) {
-      console.error('Credit check error:', err)
+      creditLogger.error({ event: 'credit_check_error', error: err.message, userId: req.user?.id }, 'Credit check error')
       response.error(res, 'CREDIT_ERROR', 'Failed to check credits', 500)
     }
   }
@@ -75,8 +76,14 @@ function deductCreditsOnSuccess(req, operationType) {
       operationType,
     },
   }).catch((err) => {
-    // Log but don't fail the request
-    console.error('Credit deduction error:', err)
+    creditLogger.error({
+      event: 'credit_deduction_error',
+      error: err.message,
+      userId: req.user?.id,
+      cost,
+      operationType,
+      endpoint: req.originalUrl,
+    }, 'Credit deduction failed')
   })
 }
 
@@ -97,12 +104,13 @@ function creditDeductionMiddleware(operationType, cost) {
 
       if (!hasCredits) {
         const balance = await creditService.getBalance(req.user.id)
+        const available = balance.balance + balance.freeCredits.remaining
         return response.error(
           res,
           'INSUFFICIENT_CREDITS',
-          `Insufficient credits. Need ${cost}, have ${balance.balance + balance.freeCredits.remaining}`,
+          `Insufficient credits (${available} remaining, ${cost} required). Upgrade your plan or purchase more credits.`,
           402,
-          { required: cost, available: balance.balance + balance.freeCredits.remaining }
+          { required: cost, balance: available }
         )
       }
 
@@ -122,7 +130,7 @@ function creditDeductionMiddleware(operationType, cost) {
 
       next()
     } catch (err) {
-      console.error('Credit middleware error:', err)
+      creditLogger.error({ event: 'credit_middleware_error', error: err.message, userId: req.user?.id }, 'Credit middleware error')
       response.error(res, 'CREDIT_ERROR', 'Failed to process credits', 500)
     }
   }
