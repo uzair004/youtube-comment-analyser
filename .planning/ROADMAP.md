@@ -88,7 +88,7 @@ Phases execute in numeric order: 9 -> 10 -> 11 -> 12
 |-------|-----------|----------------|--------|-----------|
 | 9. Foundation & Security Logging | v1.1 | Complete    | 2026-02-21 | - |
 | 10. Credit System Integrity | 2/2 | Complete    | 2026-02-22 | - |
-| 11. API Protection | 1/1 | Complete   | 2026-02-22 | - |
+| 11. API Protection | 1/1 | Complete    | 2026-02-22 | - |
 | 12. OWASP Hardening & Token Security | v1.1 | 0/? | Not started | - |
 
 ---
