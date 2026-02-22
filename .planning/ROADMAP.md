@@ -73,11 +73,12 @@ Plans:
   3. A cross-origin POST to a cookie-authenticated endpoint without a valid CSRF token is rejected with 403
   4. Access tokens, refresh tokens, and email verification tokens each use a separate JWT secret (compromising one does not compromise others)
   5. Using a refresh token a second time (replay) fails and revokes the associated session
-**Plans**: TBD
+**Plans**: 3 plans
 
 Plans:
-- [ ] 12-01: TBD
-- [ ] 12-02: TBD
+- [ ] 12-01-PLAN.md — Input validation (Zod on all endpoints, lenient mode) and XSS sanitization (sanitize-html, strip all HTML on write)
+- [ ] 12-02-PLAN.md — Separate JWT secrets per token type (access, refresh, email) with startup enforcement
+- [ ] 12-03-PLAN.md — DB-backed refresh token rotation with replay detection, CSRF protection via csrf-csrf
 
 ## Progress
 
@@ -89,7 +90,7 @@ Phases execute in numeric order: 9 -> 10 -> 11 -> 12
 | 9. Foundation & Security Logging | v1.1 | Complete    | 2026-02-21 | - |
 | 10. Credit System Integrity | 2/2 | Complete    | 2026-02-22 | - |
 | 11. API Protection | 1/1 | Complete    | 2026-02-22 | - |
-| 12. OWASP Hardening & Token Security | v1.1 | 0/? | Not started | - |
+| 12. OWASP Hardening & Token Security | v1.1 | 0/3 | Not started | - |
 
 ---
 *Roadmap created: 2026-02-22*
