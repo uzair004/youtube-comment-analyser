@@ -5,24 +5,24 @@
 See: .planning/PROJECT.md (updated 2026-02-22)
 
 **Core value:** Users can instantly understand the emotional landscape of any YouTube video's comments
-**Current focus:** Phase 10 - Credit System Integrity (Complete)
+**Current focus:** Phase 11 - API Protection (Complete)
 
 ## Current Position
 
 Milestone: v1.1 Security Hardening
-Phase: 10 of 12 (Credit System Integrity)
-Plan: 2 of 2 complete
-Status: Phase 10 Complete
-Last activity: 2026-02-22 -- Completed 10-02-PLAN.md
+Phase: 11 of 12 (API Protection)
+Plan: 1 of 1 complete
+Status: Phase 11 Complete
+Last activity: 2026-02-22 -- Completed 11-01-PLAN.md
 
-Progress: [████░░░░░░] 40%
+Progress: [██████░░░░] 60%
 
 ## Performance Metrics
 
 **v1.1 Velocity:**
-- Total plans completed: 4
+- Total plans completed: 5
 - Average duration: 3 min
-- Total execution time: 0.18 hours
+- Total execution time: 0.21 hours
 
 **v1.0 Reference:** 20 plans, 2.8 hours, 9 min avg
 
@@ -32,6 +32,7 @@ Progress: [████░░░░░░] 40%
 |-------|-------|-------|----------|
 | 09 - Foundation & Security Logging | 2/2 | 6 min | 3 min |
 | 10 - Credit System Integrity | 2/2 | 5 min | 2.5 min |
+| 11 - API Protection | 1/1 | 2 min | 2 min |
 
 *Updated after each plan completion*
 
@@ -51,6 +52,9 @@ Progress: [████░░░░░░] 40%
 - Phase 10-02: Idempotency is optional -- requests without Idempotency-Key header proceed normally
 - Phase 10-02: Idempotency save is fire-and-forget to avoid blocking the response
 - Phase 10-02: On middleware errors, requests proceed without idempotency rather than blocking
+- Phase 11-01: Fail-open on rate limiter errors -- requests proceed if in-memory store throws
+- Phase 11-01: Progressive delay throttle (200ms per excess req/sec, 5s cap) instead of auto-suspend
+- Phase 11-01: Rate limit headers only on 429 responses, not on every request
 
 ### Pending Todos
 
@@ -65,5 +69,5 @@ None.
 ## Session Continuity
 
 Last session: 2026-02-22
-Stopped at: Completed 10-02-PLAN.md (Phase 10 complete)
+Stopped at: Completed 11-01-PLAN.md (Phase 11 complete)
 Resume file: None

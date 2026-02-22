@@ -16,7 +16,7 @@
 
 - [x] **Phase 9: Foundation & Security Logging** - Fix critical auth bugs and establish security event logging infrastructure (completed 2026-02-21)
 - [x] **Phase 10: Credit System Integrity** - Tamper-proof credit deductions with atomic transactions and idempotency (completed 2026-02-22)
-- [ ] **Phase 11: API Protection** - Enforce per-key rate limits and detect abuse patterns
+- [x] **Phase 11: API Protection** - Enforce per-key rate limits and detect abuse patterns (completed 2026-02-22)
 - [ ] **Phase 12: OWASP Hardening & Token Security** - Input validation, XSS/CSRF prevention, and advanced token security
 
 ## Phase Details
@@ -61,7 +61,7 @@ Plans:
 **Plans**: 1 plan
 
 Plans:
-- [ ] 11-01-PLAN.md — In-memory per-key rate limiting (sliding window), burst detection with progressive throttling, wired into requireAuth
+- [x] 11-01-PLAN.md — In-memory per-key rate limiting (sliding window), burst detection with progressive throttling, wired into requireAuth
 
 ### Phase 12: OWASP Hardening & Token Security
 **Goal**: All API inputs are validated, user content is XSS-safe, cookie-authenticated mutations are CSRF-protected, and tokens use separate secrets with rotation
@@ -88,7 +88,7 @@ Phases execute in numeric order: 9 -> 10 -> 11 -> 12
 |-------|-----------|----------------|--------|-----------|
 | 9. Foundation & Security Logging | v1.1 | Complete    | 2026-02-21 | - |
 | 10. Credit System Integrity | 2/2 | Complete    | 2026-02-22 | - |
-| 11. API Protection | v1.1 | 0/? | Not started | - |
+| 11. API Protection | 1/1 | Complete   | 2026-02-22 | - |
 | 12. OWASP Hardening & Token Security | v1.1 | 0/? | Not started | - |
 
 ---

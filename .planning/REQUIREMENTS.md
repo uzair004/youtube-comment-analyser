@@ -23,8 +23,8 @@ Requirements for security hardening milestone. Each maps to roadmap phases.
 
 ### API Protection
 
-- [ ] **API-01**: Per-API-key rate limits are enforced using the existing rateLimit field in the database
-- [ ] **API-02**: Abuse detection identifies burst patterns and anomalous usage, auto-throttling offenders
+- [x] **API-01**: Per-API-key rate limits are enforced using the existing rateLimit field in the database
+- [x] **API-02**: Abuse detection identifies burst patterns and anomalous usage, auto-throttling offenders
 
 ### Input Validation & CSRF
 
@@ -81,8 +81,8 @@ Which phases cover which requirements. Updated during roadmap creation.
 | CRED-01 | Phase 10 | Complete |
 | CRED-02 | Phase 10 | Complete |
 | CRED-03 | Phase 10 | Complete |
-| API-01 | Phase 11 | Pending |
-| API-02 | Phase 11 | Pending |
+| API-01 | Phase 11 | Complete |
+| API-02 | Phase 11 | Complete |
 | OWASP-01 | Phase 12 | Pending |
 | OWASP-02 | Phase 12 | Pending |
 | OWASP-03 | Phase 12 | Pending |
