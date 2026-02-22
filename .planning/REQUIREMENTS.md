@@ -1,0 +1,116 @@
+# Requirements: YouTube Comment Analyzer
+
+**Defined:** 2026-02-22
+**Core Value:** Users can instantly understand the emotional landscape of any YouTube video's comments
+
+## v1.2 Requirements
+
+Requirements for Market Research milestone. Each maps to roadmap phases. All deliverables are decision documents — no code.
+
+### Deployment (DEPLOY)
+
+- [ ] **DEPLOY-01**: Deployment platform selection documented with rationale for each component (frontend, backend, database)
+
+### API Catalog (API)
+
+- [ ] **API-01**: Comment fetching endpoint defined with request/response schema and credit cost
+- [ ] **API-02**: Emotion analysis endpoint defined with request/response schema and credit cost
+- [ ] **API-03**: Transcript extraction endpoint defined with request/response schema and credit cost
+- [ ] **API-04**: Transcript insights endpoint defined with request/response schema and credit cost
+- [ ] **API-05**: Multi-video comparison endpoint defined with request/response schema and credit cost
+- [ ] **API-06**: Emotion leaderboard endpoint defined with request/response schema and credit cost
+- [ ] **API-07**: Credit balance and usage endpoints documented
+- [ ] **API-08**: Rate limits per tier per endpoint documented
+- [ ] **API-09**: Standardized error response format defined across all endpoints
+- [ ] **API-10**: API versioning and deprecation strategy documented
+- [ ] **API-11**: Developer authentication flow documented (API key lifecycle)
+
+### Pricing Strategy (PRICE)
+
+- [ ] **PRICE-01**: 4-tier pricing structure documented with rationale
+- [ ] **PRICE-02**: Cost-to-serve analysis per endpoint completed (first-principles: Gemini tokens, compute, storage)
+- [ ] **PRICE-03**: Competitor pricing comparison table with 15+ competitors (RapidAPI, Apify, SaaS tools)
+- [ ] **PRICE-04**: Free tier limits justified with sustainability analysis
+- [ ] **PRICE-05**: Pay-as-you-go overage pricing documented
+- [ ] **PRICE-06**: Feature gating strategy documented (free vs paid-only capabilities)
+- [ ] **PRICE-07**: First-principles pricing model — each endpoint priced from cost-to-serve upward, competitor data used for validation only
+
+### Risk Register (RISK)
+
+- [ ] **RISK-01**: Cookie auth cross-origin risk documented with recommended fix approach
+- [ ] **RISK-02**: InnerTube to YouTube Data API v3 migration plan documented
+- [ ] **RISK-03**: Gemini quota correction plan documented (250 RPD, not 1,500)
+- [ ] **RISK-04**: In-memory state loss mitigation plan documented
+- [ ] **RISK-05**: Database provider decision documented (Neon vs alternatives)
+- [ ] **RISK-06**: Vercel timeout mitigation strategy documented (async job polling)
+- [ ] **RISK-07**: Cost ceiling analysis — at what usage/user threshold do free tiers break for each platform
+
+## Future Requirements
+
+Deferred to implementation milestone (v1.3+).
+
+### Implementation
+
+- **IMPL-01**: Deploy to Vercel + Render + Neon
+- **IMPL-02**: Migrate InnerTube to YouTube Data API v3
+- **IMPL-03**: Fix cookie auth for cross-origin deployment
+- **IMPL-04**: Correct Gemini quota configuration
+- **IMPL-05**: Implement async job polling system
+- **IMPL-06**: Move rate limiting to PostgreSQL
+- **IMPL-07**: Generate OpenAPI/Swagger documentation
+- **IMPL-08**: Implement pricing tiers and credit costs per endpoint
+- **IMPL-09**: API key endpoint scoping and granular permissions
+- **IMPL-10**: Security headers (Helmet CSP, HSTS, X-Frame-Options)
+
+## Out of Scope
+
+| Feature | Reason |
+|---------|--------|
+| Code implementation | v1.2 is decisions-only; implementation deferred to v1.3+ |
+| RapidAPI marketplace listing | Distribution channel, not launch-critical |
+| Real-time streaming/websockets | Massive infra complexity for solo project |
+| Multi-platform support (TikTok, Instagram, X) | Spreading too thin; YouTube-first |
+| Custom model training | ML ops nightmare for solo developer |
+| White-label/embed widgets | Frontend product, not API product |
+| Historical time-series tracking | Unbounded storage costs |
+| Full YouTube Data API proxy | Zero differentiation, Google already offers this |
+
+## Traceability
+
+| Requirement | Phase | Status |
+|-------------|-------|--------|
+| DEPLOY-01 | — | Pending |
+| API-01 | — | Pending |
+| API-02 | — | Pending |
+| API-03 | — | Pending |
+| API-04 | — | Pending |
+| API-05 | — | Pending |
+| API-06 | — | Pending |
+| API-07 | — | Pending |
+| API-08 | — | Pending |
+| API-09 | — | Pending |
+| API-10 | — | Pending |
+| API-11 | — | Pending |
+| PRICE-01 | — | Pending |
+| PRICE-02 | — | Pending |
+| PRICE-03 | — | Pending |
+| PRICE-04 | — | Pending |
+| PRICE-05 | — | Pending |
+| PRICE-06 | — | Pending |
+| PRICE-07 | — | Pending |
+| RISK-01 | — | Pending |
+| RISK-02 | — | Pending |
+| RISK-03 | — | Pending |
+| RISK-04 | — | Pending |
+| RISK-05 | — | Pending |
+| RISK-06 | — | Pending |
+| RISK-07 | — | Pending |
+
+**Coverage:**
+- v1.2 requirements: 26 total
+- Mapped to phases: 0
+- Unmapped: 26 (pending roadmap creation)
+
+---
+*Requirements defined: 2026-02-22*
+*Last updated: 2026-02-22 after initial definition*
