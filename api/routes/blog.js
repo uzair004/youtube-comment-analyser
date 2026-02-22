@@ -1,54 +1,21 @@
 const express = require('express')
 const router = express.Router()
 const db = require('../../db')
-
-// Pagination limits
-const MAX_LIMIT = 50
-const DEFAULT_LIMIT = 10
-const MAX_OFFSET = 10000
-
-// Valid blog post types
-const VALID_TYPES = ['weekly_roundup', 'emotion_spotlight', 'creator_profile', 'trend_piece']
-
-/**
- * Safely parse and validate pagination parameters
- */
-function parsePaginationParams(query) {
-  let limit = parseInt(query.limit, 10)
-  let offset = parseInt(query.offset, 10)
-
-  // Handle NaN and invalid values
-  if (isNaN(limit) || limit < 1) limit = DEFAULT_LIMIT
-  if (isNaN(offset) || offset < 0) offset = 0
-
-  // Enforce bounds
-  limit = Math.min(limit, MAX_LIMIT)
-  offset = Math.min(offset, MAX_OFFSET)
-
-  return { limit, offset }
-}
+const { validate, schemas } = require('../middleware/validate')
 
 /**
  * GET /api/blog/posts
  * List posts with pagination and optional category filter
  */
-router.get('/posts', async (req, res, next) => {
+router.get('/posts', validate(schemas.blogQuery), async (req, res, next) => {
   try {
-    const { limit, offset } = parsePaginationParams(req.query)
-    const { type } = req.query
+    const { limit, offset, type } = req.query
 
     // Build filter conditions
     const where = {}
 
     // Filter by type if provided
     if (type) {
-      if (!VALID_TYPES.includes(type)) {
-        return res.status(400).json({
-          success: false,
-          error: `Invalid type: ${type}`,
-          validTypes: VALID_TYPES,
-        })
-      }
       where.type = type
     }
 
@@ -93,17 +60,9 @@ router.get('/posts', async (req, res, next) => {
  * GET /api/blog/posts/:slug
  * Get single post by slug
  */
-router.get('/posts/:slug', async (req, res, next) => {
+router.get('/posts/:slug', validate(schemas.blogSlugParam), async (req, res, next) => {
   try {
     const { slug } = req.params
-
-    // Validate slug format (alphanumeric, hyphens, underscores only)
-    if (!/^[a-zA-Z0-9_-]+$/.test(slug)) {
-      return res.status(400).json({
-        success: false,
-        error: 'Invalid slug format',
-      })
-    }
 
     const post = await db.prisma.blogPost.findUnique({
       where: { slug },

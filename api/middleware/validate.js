@@ -105,6 +105,26 @@ const youtubeIdParamSchema = z.object({
   }),
 })
 
+/**
+ * Blog query params
+ */
+const blogQuerySchema = z.object({
+  query: z.object({
+    type: z.string().optional(),
+    limit: z.coerce.number().int().min(1).max(50).optional().default(10),
+    offset: z.coerce.number().int().min(0).optional().default(0),
+  }),
+})
+
+/**
+ * Blog slug param
+ */
+const blogSlugParamSchema = z.object({
+  params: z.object({
+    slug: z.string().min(1).max(200),
+  }),
+})
+
 // ============ Middleware Factory ============
 
 /**
@@ -132,13 +152,7 @@ function validate(schema) {
       next()
     } catch (err) {
       if (err instanceof z.ZodError) {
-        // Format Zod errors nicely
-        const errors = err.errors.map((e) => ({
-          field: e.path.join('.'),
-          message: e.message,
-        }))
-
-        return response.validationError(res, errors)
+        return response.badRequest(res, 'Invalid request body')
       }
 
       // Unknown error
@@ -189,6 +203,8 @@ module.exports = {
     emotionParam: emotionParamSchema,
     videoIdParam: videoIdParamSchema,
     youtubeIdParam: youtubeIdParamSchema,
+    blogQuery: blogQuerySchema,
+    blogSlugParam: blogSlugParamSchema,
   },
 
   // Zod instance for custom schemas

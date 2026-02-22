@@ -12,6 +12,7 @@ const {
 } = require('../middleware/credits')
 const { idempotencyMiddleware } = require('../middleware/idempotency')
 const { setResourceInfo, markAsCached } = require('../middleware/usage')
+const { validate, schemas } = require('../middleware/validate')
 
 /**
  * Build full insights response for premium/admin users
@@ -50,7 +51,7 @@ function buildTeaserInsightsData(insights) {
  * Fetch cached transcript insights for a video
  * Premium users get full data; free/anonymous users get teaser (counts only)
  */
-router.get('/:id/transcript-insights', optionalAuth, async (req, res, next) => {
+router.get('/:id/transcript-insights', validate(schemas.videoIdParam), optionalAuth, async (req, res, next) => {
   try {
     const { id } = req.params
 
@@ -114,6 +115,7 @@ router.get('/:id/transcript-insights', optionalAuth, async (req, res, next) => {
  */
 router.post(
   '/:id/transcript-insights/analyze',
+  validate(schemas.videoIdParam),
   optionalAuth,
   idempotencyMiddleware,
   creditDeductionMiddleware('TRANSCRIPT_ANALYSIS', CREDIT_COSTS.TRANSCRIPT_ANALYSIS),

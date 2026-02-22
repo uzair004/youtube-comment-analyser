@@ -1,22 +1,7 @@
 const express = require('express')
 const router = express.Router()
 const db = require('../../db')
-
-/**
- * Validate that ID is a positive integer
- */
-function isValidId(id) {
-  const parsed = parseInt(id, 10)
-  return !isNaN(parsed) && parsed > 0 && String(parsed) === String(id)
-}
-
-/**
- * Validate that ID looks like a YouTube video ID
- * YouTube IDs are 11 characters, alphanumeric with dashes and underscores
- */
-function isYouTubeId(id) {
-  return /^[a-zA-Z0-9_-]{11}$/.test(id)
-}
+const { validate, schemas } = require('../middleware/validate')
 
 // GET /api/videos - List all analyzed videos
 router.get('/', async (req, res, next) => {
@@ -46,16 +31,19 @@ router.get('/:id', async (req, res, next) => {
     const { id } = req.params
 
     let video = null
+    const isYouTubeId = /^[a-zA-Z0-9_-]{11}$/.test(id)
+    const parsedInt = parseInt(id, 10)
+    const isIntegerId = !isNaN(parsedInt) && parsedInt > 0 && String(parsedInt) === String(id)
 
     // Try YouTube ID first (11-character alphanumeric)
-    if (isYouTubeId(id)) {
+    if (isYouTubeId) {
       video = await db.prisma.video.findUnique({
         where: { youtubeId: id },
         include: { comments: true },
       })
     }
     // Then try database ID (integer)
-    else if (isValidId(id)) {
+    else if (isIntegerId) {
       video = await db.getVideoById(id)
     } else {
       return res.status(400).json({
@@ -125,16 +113,9 @@ router.get('/:id', async (req, res, next) => {
 })
 
 // GET /api/videos/:id/emotions - Get emotion summary for a video
-router.get('/:id/emotions', async (req, res, next) => {
+router.get('/:id/emotions', validate(schemas.videoIdParam), async (req, res, next) => {
   try {
     const { id } = req.params
-
-    if (!isValidId(id)) {
-      return res.status(400).json({
-        success: false,
-        error: 'Invalid video ID',
-      })
-    }
 
     const summary = await db.getEmotionSummary(id)
 

@@ -1,36 +1,15 @@
 const express = require('express')
 const router = express.Router()
 const db = require('../../db')
-
-/**
- * Validate email format
- * @param {string} email - Email to validate
- * @returns {boolean}
- */
-function isValidEmail(email) {
-  if (!email || typeof email !== 'string') {
-    return false
-  }
-  // RFC 5322 compliant email regex (simplified version)
-  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-  return emailRegex.test(email.trim()) && email.length <= 254
-}
+const { validate, schemas } = require('../middleware/validate')
 
 /**
  * POST /api/newsletter/subscribe
  * Subscribe email to newsletter
  */
-router.post('/subscribe', async (req, res, next) => {
+router.post('/subscribe', validate(schemas.newsletterSubscribe), async (req, res, next) => {
   try {
     const { email, source } = req.body
-
-    // Validate email
-    if (!isValidEmail(email)) {
-      return res.status(400).json({
-        success: false,
-        error: 'Invalid email format',
-      })
-    }
 
     const normalizedEmail = email.trim().toLowerCase()
 

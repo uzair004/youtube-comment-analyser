@@ -9,28 +9,8 @@ const {
 } = require('../middleware/credits')
 const { idempotencyMiddleware } = require('../middleware/idempotency')
 const { setResourceInfo, markAsCached } = require('../middleware/usage')
+const { validate, schemas } = require('../middleware/validate')
 const db = require('../../db')
-
-/**
- * Validate YouTube URL format
- * Accepts various YouTube URL formats:
- * - https://www.youtube.com/watch?v=VIDEO_ID
- * - https://youtu.be/VIDEO_ID
- * - https://youtube.com/watch?v=VIDEO_ID
- * - https://www.youtube.com/embed/VIDEO_ID
- */
-function isValidYouTubeUrl(url) {
-  if (!url || typeof url !== 'string') return false
-
-  const patterns = [
-    /^https?:\/\/(www\.)?youtube\.com\/watch\?v=[\w-]{11}/,
-    /^https?:\/\/youtu\.be\/[\w-]{11}/,
-    /^https?:\/\/(www\.)?youtube\.com\/embed\/[\w-]{11}/,
-    /^https?:\/\/(www\.)?youtube\.com\/v\/[\w-]{11}/,
-  ]
-
-  return patterns.some((pattern) => pattern.test(url))
-}
 
 /**
  * Extract YouTube video ID from URL
@@ -55,25 +35,15 @@ function extractVideoId(url) {
 router.post(
   '/',
   optionalAuth,
+  validate(schemas.analyzeVideo),
   idempotencyMiddleware,
   creditDeductionMiddleware('VIDEO_ANALYSIS', CREDIT_COSTS.VIDEO_ANALYSIS),
   async (req, res, _next) => {
     try {
-      const { url } = req.body
-
-      if (!url) {
-        return res.status(400).json({ error: 'YouTube URL is required' })
-      }
-
-      if (!isValidYouTubeUrl(url)) {
-        return res.status(400).json({
-          error: 'Invalid YouTube URL format',
-          hint: 'Please provide a valid YouTube video URL (e.g., https://www.youtube.com/watch?v=VIDEO_ID)',
-        })
-      }
+      const { url, videoId: rawVideoId } = req.body
 
       // Extract video ID for usage tracking and cache check
-      const videoId = extractVideoId(url)
+      const videoId = rawVideoId || (url ? extractVideoId(url) : null)
       if (videoId) {
         setResourceInfo(req, 'video', videoId)
 
