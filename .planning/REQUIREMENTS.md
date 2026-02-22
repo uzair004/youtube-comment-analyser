@@ -13,7 +13,7 @@ Requirements for security hardening milestone. Each maps to roadmap phases.
 - [x] **AUTH-02**: JWT secret fallback is removed -- app refuses to start without explicit JWT_SECRET env var
 - [x] **AUTH-03**: CORS configuration allows X-API-Key header for browser-based API key auth
 - [x] **AUTH-04**: Access, refresh, and email verification tokens use separate JWT secrets
-- [ ] **AUTH-05**: Refresh tokens are rotated on each use and old tokens are revoked
+- [x] **AUTH-05**: Refresh tokens are rotated on each use and old tokens are revoked
 
 ### Credit Integrity
 
@@ -30,7 +30,7 @@ Requirements for security hardening milestone. Each maps to roadmap phases.
 
 - [x] **OWASP-01**: All API endpoints have Zod validation schemas with the zod dependency properly declared
 - [x] **OWASP-02**: User-generated content is sanitized against XSS via sanitize-html
-- [ ] **OWASP-03**: Cookie-authenticated requests are protected by CSRF tokens (csrf-csrf Double Submit Cookie)
+- [x] **OWASP-03**: Cookie-authenticated requests are protected by CSRF tokens (csrf-csrf Double Submit Cookie)
 
 ### Security Logging
 
@@ -77,7 +77,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | AUTH-02 | Phase 9 | Complete |
 | AUTH-03 | Phase 9 | Complete |
 | AUTH-04 | Phase 12 | Complete |
-| AUTH-05 | Phase 12 | Pending |
+| AUTH-05 | Phase 12 | Complete |
 | CRED-01 | Phase 10 | Complete |
 | CRED-02 | Phase 10 | Complete |
 | CRED-03 | Phase 10 | Complete |
@@ -85,7 +85,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | API-02 | Phase 11 | Complete |
 | OWASP-01 | Phase 12 | Complete |
 | OWASP-02 | Phase 12 | Complete |
-| OWASP-03 | Phase 12 | Pending |
+| OWASP-03 | Phase 12 | Complete |
 | LOG-01 | Phase 9 | Complete |
 | LOG-02 | Phase 9 | Complete |
 | LOG-03 | Phase 9 | Complete |

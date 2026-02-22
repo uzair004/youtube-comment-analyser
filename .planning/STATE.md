@@ -11,18 +11,18 @@ See: .planning/PROJECT.md (updated 2026-02-22)
 
 Milestone: v1.1 Security Hardening
 Phase: 12 of 12 (OWASP Hardening & Token Security)
-Plan: 2 of 3 complete
-Status: Executing Phase 12
-Last activity: 2026-02-22 -- Completed 12-01-PLAN.md
+Plan: 3 of 3 complete
+Status: Phase 12 Complete -- All v1.1 plans executed
+Last activity: 2026-02-22 -- Completed 12-03-PLAN.md
 
-Progress: [████████░░] 80%
+Progress: [██████████] 100%
 
 ## Performance Metrics
 
 **v1.1 Velocity:**
-- Total plans completed: 7
-- Average duration: 3.4 min
-- Total execution time: 0.38 hours
+- Total plans completed: 8
+- Average duration: 3.5 min
+- Total execution time: 0.47 hours
 
 **v1.0 Reference:** 20 plans, 2.8 hours, 9 min avg
 
@@ -33,7 +33,7 @@ Progress: [████████░░] 80%
 | 09 - Foundation & Security Logging | 2/2 | 6 min | 3 min |
 | 10 - Credit System Integrity | 2/2 | 5 min | 2.5 min |
 | 11 - API Protection | 1/1 | 2 min | 2 min |
-| 12 - OWASP Hardening & Token Security | 2/3 | 10 min | 5 min |
+| 12 - OWASP Hardening & Token Security | 3/3 | 14 min | 4.7 min |
 
 *Updated after each plan completion*
 
@@ -61,6 +61,10 @@ Progress: [████████░░] 80%
 - Phase 12-01: sanitizeText returns non-string inputs unchanged for safe use on optional fields
 - Phase 12-02: Three separate env vars (JWT_ACCESS_SECRET, JWT_REFRESH_SECRET, JWT_EMAIL_SECRET) replace single JWT_SECRET
 - Phase 12-02: Type-specific verify functions exported instead of generic verifyToken for call site safety
+- Phase 12-03: Refresh tokens stored as SHA-256 hashes with family-based rotation and replay detection
+- Phase 12-03: Replay detection revokes ALL user sessions when a revoked token is reused
+- Phase 12-03: CSRF skips API key requests and non-cookie requests (not vulnerable to CSRF)
+- Phase 12-03: CSRF uses __Host-csrf-token cookie with Double Submit Cookie pattern via csrf-csrf
 
 ### Pending Todos
 
@@ -70,10 +74,10 @@ None.
 
 - ~~Phase 9: cookieParser() is imported but never registered~~ RESOLVED in 09-01
 - ~~Phase 10: Credit deduction uses check-then-deduct without transaction -- race condition allows overdraw~~ RESOLVED in 10-01
-- Phase 12: CSRF integration with Next.js frontend needs research during planning
+- ~~Phase 12: CSRF integration with Next.js frontend needs research during planning~~ RESOLVED in 12-03 (CSRF token endpoint at GET /api/v1/auth/csrf-token)
 
 ## Session Continuity
 
 Last session: 2026-02-22
-Stopped at: Completed 12-01-PLAN.md
+Stopped at: Completed 12-03-PLAN.md (Phase 12 complete, all v1.1 plans executed)
 Resume file: None
