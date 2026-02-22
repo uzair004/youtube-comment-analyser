@@ -28,8 +28,8 @@ Requirements for security hardening milestone. Each maps to roadmap phases.
 
 ### Input Validation & CSRF
 
-- [ ] **OWASP-01**: All API endpoints have Zod validation schemas with the zod dependency properly declared
-- [ ] **OWASP-02**: User-generated content is sanitized against XSS via sanitize-html
+- [x] **OWASP-01**: All API endpoints have Zod validation schemas with the zod dependency properly declared
+- [x] **OWASP-02**: User-generated content is sanitized against XSS via sanitize-html
 - [ ] **OWASP-03**: Cookie-authenticated requests are protected by CSRF tokens (csrf-csrf Double Submit Cookie)
 
 ### Security Logging
@@ -83,8 +83,8 @@ Which phases cover which requirements. Updated during roadmap creation.
 | CRED-03 | Phase 10 | Complete |
 | API-01 | Phase 11 | Complete |
 | API-02 | Phase 11 | Complete |
-| OWASP-01 | Phase 12 | Pending |
-| OWASP-02 | Phase 12 | Pending |
+| OWASP-01 | Phase 12 | Complete |
+| OWASP-02 | Phase 12 | Complete |
 | OWASP-03 | Phase 12 | Pending |
 | LOG-01 | Phase 9 | Complete |
 | LOG-02 | Phase 9 | Complete |

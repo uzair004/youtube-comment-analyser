@@ -11,18 +11,18 @@ See: .planning/PROJECT.md (updated 2026-02-22)
 
 Milestone: v1.1 Security Hardening
 Phase: 12 of 12 (OWASP Hardening & Token Security)
-Plan: 1 of 3 complete
+Plan: 2 of 3 complete
 Status: Executing Phase 12
-Last activity: 2026-02-22 -- Completed 12-02-PLAN.md
+Last activity: 2026-02-22 -- Completed 12-01-PLAN.md
 
-Progress: [███████░░░] 70%
+Progress: [████████░░] 80%
 
 ## Performance Metrics
 
 **v1.1 Velocity:**
-- Total plans completed: 6
-- Average duration: 3 min
-- Total execution time: 0.24 hours
+- Total plans completed: 7
+- Average duration: 3.4 min
+- Total execution time: 0.38 hours
 
 **v1.0 Reference:** 20 plans, 2.8 hours, 9 min avg
 
@@ -33,7 +33,7 @@ Progress: [███████░░░] 70%
 | 09 - Foundation & Security Logging | 2/2 | 6 min | 3 min |
 | 10 - Credit System Integrity | 2/2 | 5 min | 2.5 min |
 | 11 - API Protection | 1/1 | 2 min | 2 min |
-| 12 - OWASP Hardening & Token Security | 1/3 | 2 min | 2 min |
+| 12 - OWASP Hardening & Token Security | 2/3 | 10 min | 5 min |
 
 *Updated after each plan completion*
 
@@ -56,6 +56,9 @@ Progress: [███████░░░] 70%
 - Phase 11-01: Fail-open on rate limiter errors -- requests proceed if in-memory store throws
 - Phase 11-01: Progressive delay throttle (200ms per excess req/sec, 5s cap) instead of auto-suspend
 - Phase 11-01: Rate limit headers only on 429 responses, not on every request
+- Phase 12-01: Validation errors return single generic "Invalid request body" message, not field-level arrays
+- Phase 12-01: videos.js GET /:id keeps inline dual-format check since videoIdParam coerces to number
+- Phase 12-01: sanitizeText returns non-string inputs unchanged for safe use on optional fields
 - Phase 12-02: Three separate env vars (JWT_ACCESS_SECRET, JWT_REFRESH_SECRET, JWT_EMAIL_SECRET) replace single JWT_SECRET
 - Phase 12-02: Type-specific verify functions exported instead of generic verifyToken for call site safety
 
@@ -72,5 +75,5 @@ None.
 ## Session Continuity
 
 Last session: 2026-02-22
-Stopped at: Completed 12-02-PLAN.md
+Stopped at: Completed 12-01-PLAN.md
 Resume file: None
