@@ -1,596 +1,535 @@
-# Architecture Research: Security Hardening Integration
+# Architecture Research: Deployment & API Offering
 
-**Domain:** Security hardening for existing Express.js + Prisma + JWT web application
+**Domain:** Deploying Next.js + Express + PostgreSQL on free tiers; structuring public API offerings
 **Researched:** 2026-02-22
 **Confidence:** HIGH
 
-## System Overview: Current vs. Hardened Architecture
+## System Overview: Current vs. Deployed Architecture
 
-### Current Architecture (Pre-Hardening)
-
-```
-Client (Next.js 15)
-    |
-    v
-Express.js Server (api/server.js)
-    |
-    +-- helmet (basic security headers)
-    +-- cors (origin whitelist)
-    +-- express-rate-limit (IP-based, 4 limiters)
-    +-- requestIdMiddleware
-    |
-    v
-Route Middleware Chain
-    |
-    +-- optionalAuth / requireAuth (JWT or API key)
-    +-- creditDeductionMiddleware (check-then-deduct, non-atomic)
-    +-- usageLogger (request telemetry)
-    |
-    v
-Route Handlers --> Services --> Prisma --> PostgreSQL
-```
-
-### Target Architecture (Post-Hardening)
+### Current Architecture (Local/Docker-Only)
 
 ```
-Client (Next.js 15)
+Browser (port 3001)
     |
     v
-Express.js Server (api/server.js)
-    |
-    +-- helmet (ENHANCED: strict CSP, full header suite)
-    +-- cors (unchanged)
-    +-- cookieParser (BUG FIX: currently imported but never registered)
-    +-- [NEW] csrf-csrf (Double Submit Cookie for state-changing routes)
-    +-- express-rate-limit (ENHANCED: per-key + per-tier limiters)
-    +-- requestIdMiddleware
-    +-- [NEW] requestSanitizer (XSS/injection scrubbing)
-    |
-    v
-Route Middleware Chain
-    |
-    +-- optionalAuth / requireAuth (ENHANCED: token type enforcement)
-    +-- [NEW] apiKeyRateLimit (per-key dynamic limits from DB)
-    +-- [REWRITTEN] creditDeductionMiddleware (atomic via $transaction)
-    +-- [NEW] replayGuard (idempotency key enforcement)
-    +-- [NEW] abuseDetector (behavioral pattern flagging)
-    +-- usageLogger (ENHANCED: security event logging)
-    |
-    v
-Route Handlers --> Services --> Prisma ($transaction) --> PostgreSQL
-                                                             |
-                                                    [NEW] version column on CreditBalance
-                                                    [NEW] SecurityEvent model
-                                                    [NEW] idempotency_key on CreditTransaction
+Next.js 15 (standalone SSR)          Express.js (port 3456)
+  frontend/ container                    app container
+    |                                      |
+    +-- NEXT_PUBLIC_API_URL -----> /api/*  (REST endpoints)
+    +-- BACKEND_URL (SSR) -------> /api/*  (server-side fetch)
+                                           |
+                                           v
+                                    PostgreSQL 16 (port 5432)
+                                    docker: postgres:16-alpine
 ```
 
-## Component Inventory: New vs. Modified
+### Target Architecture (Deployed)
 
-### Files to CREATE (New Components)
+```
+Internet
+    |
+    +-----> Vercel (free tier)
+    |         Next.js 15 frontend
+    |         - SSR via serverless functions
+    |         - Static assets via CDN
+    |         - NEXT_PUBLIC_API_URL = https://api.yourdomain.com
+    |         - No cold start for static pages
+    |
+    +-----> Render (free tier)
+    |         Express.js API server
+    |         - Single web service ($0)
+    |         - Serves BOTH internal frontend calls AND public API
+    |         - 15-min sleep timer (mitigated by keep-alive)
+    |         - /api/v1/* for all endpoints
+    |         - CORS: allow Vercel domain + API consumers
+    |
+    +-----> Neon (free tier)
+              PostgreSQL (serverless)
+              - 0.5 GB storage
+              - Scale-to-zero (5-min idle)
+              - Connection pooling via PgBouncer
+              - Cold start <1s
+              - Prisma compatible with pooled + direct URLs
+```
 
-| File | Purpose | Depends On |
-|------|---------|------------|
-| `api/middleware/csrf.js` | CSRF protection via Double Submit Cookie pattern | `csrf-csrf` package, `cookieParser` |
-| `api/middleware/sanitize.js` | Input sanitization (XSS, HTML injection) | `express-validator` or custom |
-| `api/middleware/abuseDetection.js` | Behavioral abuse detection and flagging | `services/security/`, Prisma |
-| `api/middleware/replayGuard.js` | Idempotency key enforcement for credit operations | Prisma, `CreditTransaction` model |
-| `services/security/abuseService.js` | Abuse pattern analysis and scoring | Prisma, `SecurityEvent` model |
-| `services/security/fingerprintService.js` | Server-side request fingerprinting for duplicate detection | `express-fingerprint` or custom |
+## Recommended Deployment Topology
 
-### Files to MODIFY (Existing Components)
+### Decision: Split Deploy (Vercel + Render + Neon)
 
-| File | Changes | Scope |
-|------|---------|-------|
-| `api/server.js` | Register `cookieParser()`, CSRF middleware, sanitizer, tighten helmet, tighten CORS | Medium |
-| `api/middleware/auth.js` | Separate access/refresh token secrets, enforce `aud`/`iss` claims in JWT | Small |
-| `api/middleware/credits.js` | Rewrite `creditDeductionMiddleware` to use Prisma `$transaction`, add replay guard | Large |
-| `services/credits/creditService.js` | Rewrite `deductCredits` with `$transaction` + optimistic locking (version field) | Large |
-| `api/middleware/validate.js` | Add sanitization pass (strip HTML/scripts), add missing schemas | Medium |
-| `api/middleware/usage.js` | Add security event logging alongside usage logging | Small |
-| `api/middleware/errorHandler.js` | Ensure error messages never leak internal state in production | Small |
-| `api/routes/auth.js` | Add CSRF token rotation on login/register, tighten cookie attributes | Medium |
-| `api/routes/analyze.js` | Add idempotency key support, enforce validated schemas | Small |
-| `api/routes/keys.js` | Add scope validation, restrict key creation rate | Small |
-| `prisma/schema.prisma` | Add `version` to CreditBalance, add `idempotencyKey` to CreditTransaction, add `SecurityEvent` model | Medium |
+**Do NOT combine into a monolith.** The current architecture already cleanly separates frontend and backend with different package.json files, different Dockerfiles, and different ports. The split deployment preserves this boundary and maps each component to the platform that serves it best on free tiers.
+
+**Why split:**
+
+| Factor | Combined (one platform) | Split (Vercel + Render + Neon) |
+|--------|------------------------|-------------------------------|
+| Frontend performance | Cold start on every page load | Vercel CDN, zero cold start for static |
+| Backend flexibility | Constrained by frontend platform | Full Node.js runtime, no timeout limits |
+| PostgreSQL | Must find platform offering DB + compute | Neon free tier is the best standalone DB offering |
+| Cost | $0 only on Render (but Render frontend lacks CDN) | $0 across all three platforms |
+| Operational independence | One deploy breaks everything | Frontend and backend deploy independently |
+| Existing architecture | Requires rewriting to combine | Zero code changes -- already split |
+
+**Why NOT a monorepo rebuild:** The codebase is NOT a monorepo today (no workspace config, separate package.json, separate Dockerfiles). Converting to Turborepo/pnpm workspaces for deployment gains nothing -- Vercel and Render both deploy from subdirectories of a single repo without monorepo tooling.
+
+### Decision: Same Express Server for Public API
+
+**Do NOT create a separate API gateway or second Express server.** The current Express server already has:
+- API versioning (`/api/v1/*` routes + unversioned aliases)
+- API key authentication (header-based, CSRF-exempt)
+- Per-key rate limiting (sliding window with burst detection)
+- Credit deduction middleware
+- Usage logging per request
+- Structured error responses with request IDs
+
+A separate API gateway would duplicate all of this infrastructure for no benefit at this scale. The public API IS the same Express server -- the only difference is the authentication method (API key vs. cookie/JWT for the web UI).
+
+**What to change:** Route the Next.js frontend calls through the same `/api/v1/*` endpoints that public API consumers use. This is already the case in the codebase. The frontend calls `NEXT_PUBLIC_API_URL` which hits the Express server.
+
+## Component-by-Component Deployment Plan
+
+### 1. Frontend: Vercel (Free Hobby Tier)
+
+**Why Vercel:** It is the platform built by the Next.js team. Zero-config deployment for Next.js 15. The `output: 'standalone'` config already set in `next.config.js` is compatible but not required -- Vercel handles Next.js natively. Free tier provides 100 GB bandwidth, 150K function invocations, 6000 build minutes.
+
+**Configuration required:**
+
+```
+# Vercel project settings
+Framework: Next.js
+Root Directory: frontend/
+Build Command: npm run build
+Output Directory: .next
+Install Command: npm ci
+
+# Environment variables
+NEXT_PUBLIC_API_URL=https://your-api.onrender.com/api
+BACKEND_URL=https://your-api.onrender.com/api
+```
+
+**Key considerations:**
+- `NEXT_PUBLIC_API_URL` is baked at build time (used by client-side code)
+- `BACKEND_URL` is read at runtime (used by SSR server components)
+- Both should point to the same Render Express URL
+- Vercel automatically handles SSL, CDN, edge caching
+- The `output: 'standalone'` in `next.config.js` can remain -- Vercel ignores it and uses its own optimized build
+
+**Free tier limits (sufficient for launch):**
+
+| Resource | Limit | Impact |
+|----------|-------|--------|
+| Bandwidth | 100 GB/month | ~100K visitors/month |
+| Function invocations | 150K/month | SSR pages count as invocations |
+| Build minutes | 6,000/month | ~200 deploys at 30min each |
+| Function timeout | 60 seconds | Sufficient -- SSR pages are fast, heavy work is on Express |
+
+### 2. Backend: Render (Free Web Service)
+
+**Why Render:** The only free tier that runs a persistent Node.js process (not serverless functions). Express.js with its middleware chain, WebSocket potential, scheduled cleanup jobs, and long-running analysis requests (Gemini API calls can take 10-30s) requires a real server process -- not a 10-second serverless function.
+
+**Configuration required:**
+
+```yaml
+# render.yaml (Infrastructure as Code)
+services:
+  - type: web
+    name: youtube-analyzer-api
+    runtime: node
+    plan: free
+    buildCommand: npm ci && npx prisma generate
+    startCommand: npm start
+    envVars:
+      - key: DATABASE_URL
+        value: <neon-pooled-connection-string>
+      - key: DIRECT_URL
+        value: <neon-direct-connection-string>
+      - key: NODE_ENV
+        value: production
+      - key: GEMINI_API_KEYS
+        sync: false  # set manually in dashboard
+      - key: ALLOWED_ORIGINS
+        value: https://your-app.vercel.app
+      - key: PORT
+        value: 10000  # Render assigns port via PORT env var
+```
+
+**Free tier limits and mitigations:**
+
+| Limitation | Impact | Mitigation |
+|-----------|--------|------------|
+| 15-min sleep timer | First request after sleep takes 30-60s | UptimeRobot free tier: ping /api/health every 14 minutes |
+| 512 MB RAM | Sufficient for Express + Prisma + in-memory rate limiters | Monitor memory; Prisma connection pool is the main consumer |
+| No persistent disk | Cannot store files locally | Already using PostgreSQL for all data |
+| Shared CPU | Slower under load | Acceptable for launch; upgrade to Starter ($7/mo) if needed |
+| 100 GB bandwidth | More than enough for API responses | JSON payloads are small |
+
+**Cold start mitigation (UptimeRobot):**
+
+Use [UptimeRobot](https://uptimerobot.com/) free tier (50 monitors, 5-min intervals) to ping `https://your-api.onrender.com/api/health` every 5 minutes. This prevents Render from sleeping the service. The health endpoint already exists in `api/server.js` and is excluded from rate limiting.
+
+**Why NOT Render for PostgreSQL:** Render's free PostgreSQL expires after 30 days. The database is deleted. This is a hard deal-breaker for any application storing real data.
+
+### 3. Database: Neon (Free Tier)
+
+**Why Neon:** Permanent free tier (no 30-day expiry like Render). Serverless PostgreSQL with auto-scaling. Built-in connection pooling via PgBouncer. Native Prisma support with dual connection strings. Cold start under 1 second.
+
+**Configuration required:**
+
+Update `prisma/schema.prisma`:
+
+```prisma
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")      // Pooled connection (PgBouncer)
+  directUrl = env("DIRECT_URL")         // Direct connection (for migrations)
+}
+```
+
+**Prisma connection strings:**
+
+```env
+# Pooled connection (for application queries via PgBouncer)
+DATABASE_URL="postgresql://user:pass@ep-xxx.us-east-2.aws.neon.tech/dbname?sslmode=require&pgbouncer=true"
+
+# Direct connection (for Prisma migrations and introspection)
+DIRECT_URL="postgresql://user:pass@ep-xxx.us-east-2.aws.neon.tech/dbname?sslmode=require"
+```
+
+**Free tier limits:**
+
+| Resource | Limit | Impact |
+|----------|-------|--------|
+| Storage | 0.5 GB per project | Sufficient for ~50K analyzed videos with comments |
+| Compute | 100 CU-hours/month | ~400 hours at 0.25 CU (enough for always-on with low traffic) |
+| Scale-to-zero | 5-min idle timeout | Cold start <1s; mitigated by UptimeRobot pinging Express which hits DB |
+| Branches | Unlimited (within compute) | Can use for staging/preview deployments |
+| Connection pooling | Up to 10,000 concurrent | PgBouncer handles Prisma's connection needs |
+
+**Cold start cascade:** When Render wakes from sleep, it connects to Neon. If Neon has also scaled to zero, there is a compounding cold start: Render wake-up (30-60s) + Neon cold start (<1s) + Prisma connection establishment (~500ms). The UptimeRobot ping mitigates both by keeping Express alive (which keeps the Neon connection active).
+
+**Storage estimation:**
+
+| Model | Estimated row size | At 1K videos | At 10K videos |
+|-------|--------------------|-------------|---------------|
+| Video | ~2 KB | 2 MB | 20 MB |
+| Comment (avg 50/video) | ~500 bytes | 25 MB | 250 MB |
+| Transcript | ~5 KB | 5 MB | 50 MB |
+| TranscriptInsights | ~2 KB | 2 MB | 20 MB |
+| User + Auth models | ~1 KB/user | <1 MB | <5 MB |
+| **Total** | | **~35 MB** | **~345 MB** |
+
+At 10K analyzed videos, storage approaches the 0.5 GB limit. This is the first scaling trigger to either clean old data or upgrade to Neon Launch ($19/mo for 10 GB).
+
+## API Versioning Strategy
+
+### Current State (Already Partially Implemented)
+
+The codebase already has API versioning. In `api/server.js`:
+
+```javascript
+// API Routes - v1 (explicit version)
+app.use('/api/v1/analyze', analyzeRoutes)
+app.use('/api/v1/videos', videosRoutes)
+// ...
+
+// API Routes - unversioned (alias to v1 for backwards compatibility)
+app.use('/api/analyze', analyzeRoutes)
+app.use('/api/videos', videosRoutes)
+```
+
+### Recommendation: Formalize URI Path Versioning
+
+**Keep the current URI-based versioning (`/api/v1/*`).** This is the most widely used pattern (Facebook, Twitter, Stripe, GitHub) and is already in place.
+
+**Changes needed:**
+
+1. **Deprecate unversioned routes.** The `/api/analyze` aliases should be removed before public launch. They create ambiguity about which version a consumer is using. Migrate the Next.js frontend to use `/api/v1/*` exclusively.
+
+2. **Add version response header.** Already exists: `X-API-Version: 1.0.0` is set in server.js. Keep this.
+
+3. **Version bump strategy:**
+   - **PATCH (1.0.x):** Bug fixes, no API changes. No new routes needed.
+   - **MINOR (1.x.0):** New endpoints added (e.g., `/api/v1/compare`). No breaking changes. Same router.
+   - **MAJOR (v2):** Breaking changes. Create new router files and mount at `/api/v2/*`. Keep `/api/v1/*` running for deprecation period (6 months minimum).
+
+4. **Implementation pattern for future v2:**
+
+```javascript
+// api/routes/v2/analyze.js (future, only when breaking changes needed)
+const v2Router = require('express').Router()
+// ... v2 route handlers with breaking changes ...
+
+// api/server.js
+app.use('/api/v1/analyze', v1AnalyzeRoutes)  // existing
+app.use('/api/v2/analyze', v2AnalyzeRoutes)  // new (only when needed)
+```
+
+**Do NOT version yet.** v1 is the first and only version. Versioning infrastructure is in place. Only create v2 when a breaking change is genuinely required.
+
+## Public API Architecture
+
+### Decision: Single Express Server, Two Auth Paths
+
+```
+                    Express.js Server (Render)
+                            |
+         +------------------+------------------+
+         |                                     |
+   Web UI Path                          Public API Path
+   (Cookie/JWT Auth)                    (API Key Auth)
+         |                                     |
+   +-- cookieParser                      +-- X-API-Key header
+   +-- CSRF protection                  +-- CSRF exempt
+   +-- Session-based rate limit          +-- Per-key rate limit
+   +-- req.user from JWT                +-- req.user from API key lookup
+         |                                     |
+         +------------------+------------------+
+                            |
+                    Shared Middleware
+                            |
+                   +-- creditDeduction
+                   +-- usageLogger
+                   +-- requestId
+                   +-- Zod validation
+                   +-- errorHandler
+                            |
+                            v
+                    Route Handlers
+                            |
+                            v
+                    Services --> Prisma --> Neon PostgreSQL
+```
+
+**What already exists and works for public API:**
+- API key authentication with hash-based storage
+- Per-key rate limiting (configurable per key via `rateLimit` field)
+- Per-key permissions array (`["analyze", "read"]`)
+- Credit deduction per request
+- Usage logging with API key tracking
+- Structured error responses with request IDs
+
+**What needs to change for public launch:**
+1. Remove unversioned route aliases (migrate frontend to `/api/v1/*`)
+2. Add API documentation endpoint or static docs page
+3. Add API key scoping (restrict which endpoints each key can access based on permissions)
+4. Add response envelope standardization (ensure ALL responses follow `{ success, data, error, meta }` format)
+5. Add pagination headers for list endpoints (`X-Total-Count`, `Link` headers)
+
+### Public API Endpoint Groups
+
+Based on the existing routes in `api/routes/`, here is how they map to public API offerings:
+
+| Endpoint Group | Routes | Auth Required | Credits | Public API |
+|----------------|--------|---------------|---------|------------|
+| Analysis | POST /api/v1/analyze | Yes (API key) | Yes (5-10 credits) | Yes - core offering |
+| Videos | GET /api/v1/videos, GET /api/v1/videos/:id | Optional | No (read) | Yes - data access |
+| Transcript Insights | POST /api/v1/videos/:id/transcript-insights/analyze | Yes | Yes (3-5 credits) | Yes - premium |
+| Leaderboard | GET /api/v1/leaderboard | No | No | Yes - discovery |
+| Auth | POST /api/v1/auth/* | N/A | N/A | No - web UI only |
+| Keys | /api/v1/keys/* | JWT only | N/A | No - web UI only |
+| Credits | /api/v1/credits/* | JWT only | N/A | Partial - balance check only |
+| Usage | /api/v1/usage/* | JWT only | N/A | Partial - own usage only |
+| Admin | /api/v1/admin/* | Admin JWT | N/A | No - internal only |
+| Blog | /api/v1/blog/* | No | No | No - web content only |
+
+## Data Flow for API Requests
+
+### Public API Consumer Flow
+
+```
+1. Consumer registers on web UI -> gets account
+2. Consumer creates API key via web UI -> gets key like "yt_live_abc123..."
+3. Consumer makes API request:
+
+   POST https://api.yourdomain.com/api/v1/analyze
+   Headers:
+     X-API-Key: yt_live_abc123...
+     Content-Type: application/json
+   Body:
+     { "url": "https://youtube.com/watch?v=VIDEO_ID" }
+
+4. Request processing:
+   a. Express receives request
+   b. requestIdMiddleware assigns tracking ID
+   c. Rate limiter checks per-key counter (sliding window)
+   d. Auth middleware: detects X-API-Key, looks up key hash, loads user
+   e. CSRF middleware: SKIPPED (API key request)
+   f. Zod validation: validates request body
+   g. creditDeduction: reserves credits atomically
+   h. Route handler:
+      - Check DB cache for existing analysis
+      - Cache HIT: return cached, refund credits
+      - Cache MISS: scrape comments via InnerTube, analyze via Gemini
+   i. usageLogger: record endpoint, credits, response time
+   j. Response:
+      {
+        "success": true,
+        "data": { "video": {...}, "emotions": {...}, "comments": [...] },
+        "meta": { "cached": false, "creditsUsed": 5, "requestId": "..." }
+      }
+```
+
+### SSR (Server-Side Rendering) Flow
+
+```
+1. User visits https://yourapp.vercel.app/video/abc123
+2. Vercel serverless function executes Next.js SSR
+3. Server component fetches:
+   GET https://api.yourdomain.com/api/v1/videos/abc123
+   (using BACKEND_URL env var, no auth needed for public read)
+4. Express returns video data
+5. Next.js renders HTML with data
+6. Vercel returns fully rendered page to browser
+7. Browser hydrates React, subsequent API calls use NEXT_PUBLIC_API_URL
+```
+
+## Integration Points: New vs. Modified Components
+
+### Files to MODIFY
+
+| File | Change | Why |
+|------|--------|-----|
+| `prisma/schema.prisma` | Add `directUrl` to datasource block | Neon requires separate pooled and direct connection strings |
+| `api/server.js` | Remove unversioned route aliases (`/api/analyze` etc.) | Clean up before public launch; frontend migrates to `/api/v1/*` |
+| `frontend/src/lib/*.ts` | Update API base URL references if any use `/api/` instead of `/api/v1/` | Ensure all frontend calls use versioned routes |
+| `docker-compose.yml` | Add `DIRECT_URL` env var for local Neon-compatible dev setup | Prisma needs both URLs |
+| `.env.example` | Add `DIRECT_URL`, update `DATABASE_URL` format notes | Developer onboarding |
+
+### Files to CREATE
+
+| File | Purpose |
+|------|---------|
+| `render.yaml` | Render Infrastructure-as-Code deployment config |
+| `frontend/vercel.json` (optional) | Vercel configuration overrides if defaults are insufficient |
 
 ### Files UNCHANGED
 
-| File | Why No Changes |
-|------|----------------|
-| `services/scrapers/*` | Comment scraping is not a security surface |
-| `services/sentiment_analysers/*` | AI providers are not a security surface |
-| `service_managers/*` | Orchestration layer has no auth/credit concerns |
-| `index.js` (CLI) | CLI is a local tool, not exposed to network |
-| `frontend/*` | Frontend changes are minimal (CSRF token header injection at most) |
-| `db/index.js` | Prisma client singleton is fine; transactions happen in service layer |
-
-## Architectural Patterns
-
-### Pattern 1: Atomic Credit Deduction via Prisma Interactive Transactions
-
-**What:** Replace the current check-then-deduct pattern (two separate queries) with a single Prisma `$transaction` that reads the balance, validates sufficiency, and writes the deduction atomically.
-
-**Why current approach is vulnerable:** The existing `creditDeductionMiddleware` calls `creditService.hasCredits()` (a SELECT), then later calls `creditService.deductCredits()` (an UPDATE). Between these two calls, a concurrent request could also pass the check, leading to a double-spend race condition where a user's balance goes negative.
-
-**When to use:** Every credit-consuming operation (analyze, transcript insights).
-
-**Trade-offs:** Interactive transactions hold a database connection for the duration of the callback. Keep logic minimal -- no network calls inside the transaction.
-
-**Example:**
-
-```javascript
-// services/credits/creditService.js - REWRITTEN deductCredits
-async function deductCredits(userId, amount, options = {}) {
-  const { description, metadata, idempotencyKey } = options
-
-  return prisma.$transaction(async (tx) => {
-    // 1. Read current balance WITH lock (serializable within transaction)
-    const balance = await tx.creditBalance.findUnique({
-      where: { userId },
-    })
-
-    if (!balance) {
-      throw new CreditError('NO_BALANCE', 'Credit balance not found')
-    }
-
-    // 2. Check idempotency (replay protection)
-    if (idempotencyKey) {
-      const existing = await tx.creditTransaction.findFirst({
-        where: { idempotencyKey },
-      })
-      if (existing) {
-        return { success: true, deduplicated: true, transaction: existing }
-      }
-    }
-
-    // 3. Calculate availability
-    const availableFree = balance.freeCredits - balance.freeUsed
-    const totalAvailable = availableFree + balance.balance
-
-    if (totalAvailable < amount) {
-      throw new CreditError('INSUFFICIENT_CREDITS',
-        `Need ${amount}, have ${totalAvailable}`)
-    }
-
-    // 4. Optimistic lock check (version field)
-    const freeDeduction = Math.min(availableFree, amount)
-    const paidDeduction = amount - freeDeduction
-
-    const updated = await tx.creditBalance.updateMany({
-      where: { id: balance.id, version: balance.version },
-      data: {
-        freeUsed: { increment: freeDeduction },
-        balance: { decrement: paidDeduction },
-        lifetimeUsed: { increment: amount },
-        version: { increment: 1 },
-      },
-    })
-
-    if (updated.count === 0) {
-      throw new CreditError('CONCURRENT_MODIFICATION',
-        'Balance was modified concurrently, please retry')
-    }
-
-    // 5. Record transaction (inside same tx)
-    const transaction = await tx.creditTransaction.create({
-      data: {
-        userId,
-        type: 'debit',
-        amount: -amount,
-        balanceAfter: totalAvailable - amount,
-        description,
-        metadata,
-        idempotencyKey,
-      },
-    })
-
-    return { success: true, newBalance: totalAvailable - amount, transaction }
-  }, {
-    isolationLevel: 'Serializable', // strongest isolation for financial ops
-    timeout: 5000, // 5s max
-  })
-}
-```
-
-### Pattern 2: Double Submit Cookie CSRF Protection
-
-**What:** Use the `csrf-csrf` package to implement stateless CSRF protection using the Double Submit Cookie pattern. A cryptographically random token is set in a cookie AND must be sent back in a custom header on every state-changing request.
-
-**Why this over Synchronizer Token:** The app is stateless (JWT auth, no server sessions). The Double Submit Cookie pattern does not require server-side session storage, which matches the existing architecture. The deprecated `csurf` package should not be used -- `csrf-csrf` is the recommended replacement as of 2025.
-
-**When to use:** All POST/PUT/PATCH/DELETE routes accessed by the browser frontend. API key-authenticated requests are exempt (they are inherently CSRF-safe because the API key itself acts as an unguessable token).
+| File | Why |
+|------|-----|
+| `api/routes/*` | All route handlers work as-is for both web UI and public API |
+| `api/middleware/*` | Auth, credits, rate limiting all work for API key consumers already |
+| `services/*` | Business logic is auth-agnostic |
+| `service_managers/*` | Orchestration is deployment-agnostic |
+| `frontend/Dockerfile` | Not used -- Vercel builds from source |
+| `Dockerfile` (root) | Not used -- Render builds from source (or keep for local Docker dev) |
+
+## Anti-Patterns to Avoid
+
+### Anti-Pattern 1: Combining Next.js and Express into One Server
+
+**What people do:** Use Next.js custom server feature to run Express inside Next.js, deploying as a single process.
+**Why it's wrong for this project:** Vercel does not support custom servers. Render would need to run the combined server, losing the CDN and edge caching benefits for static frontend assets. The codebases are already cleanly separated with different dependency trees. Combining them creates a single point of failure and prevents independent scaling.
+**Do this instead:** Deploy separately. Vercel for frontend, Render for backend. Already architected for this.
+
+### Anti-Pattern 2: Using Render Free PostgreSQL for Production
+
+**What people do:** Use Render's free PostgreSQL because it is the same platform as their web service.
+**Why it's wrong:** Render free PostgreSQL expires after 30 days. Your data is deleted. There is no warning migration path -- you just lose access. Every 30 days you would need to recreate the database and re-run migrations.
+**Do this instead:** Use Neon. Permanent free tier. No expiry. Serverless scaling. Better Prisma integration.
+
+### Anti-Pattern 3: Building a Separate API Gateway at This Scale
+
+**What people do:** Create a dedicated API gateway service (Kong, Express Gateway, or custom reverse proxy) to sit between consumers and the actual API.
+**Why it's wrong for this project:** You have ONE backend service, not a microservices fleet. An API gateway adds operational complexity, another free-tier service to manage, and another cold-start hop. All the gateway features (auth, rate limiting, request routing) already exist in the Express middleware chain.
+**Do this instead:** Use the existing Express server. Add an `/api/v1/docs` endpoint for API documentation when needed. Consider a gateway only when you have 3+ backend services.
+
+### Anti-Pattern 4: Over-Engineering the Keep-Alive
+
+**What people do:** Build a custom cron service, set up AWS Lambda to ping, or write a self-pinging mechanism inside the Express server.
+**Why it's wrong:** UptimeRobot free tier solves this in 30 seconds of configuration. No code. No infrastructure. 5-minute ping intervals with 50 free monitors.
+**Do this instead:** Sign up for UptimeRobot, add one HTTP monitor pointing to `https://your-api.onrender.com/api/health`. Done.
+
+### Anti-Pattern 5: Deploying Express to Vercel as Serverless Functions
+
+**What people do:** Wrap the Express app in a Vercel serverless function adapter using `@vercel/node`.
+**Why it's wrong for this project:** Express on Vercel loses all stateful features: in-memory rate limit counters reset on every cold start, `setInterval` cleanup jobs do not run, connection pooling is inefficient (new connection per invocation), and the 60-second timeout on free tier is too short for video analysis (Gemini calls + comment scraping can take 30s+). The app uses `setInterval` for idempotency key and refresh token cleanup -- these require a persistent process.
+**Do this instead:** Deploy Express on Render where it runs as a persistent process.
+
+## Scalability Considerations
+
+| Concern | At launch (10 users) | At 1K users | At 10K users |
+|---------|---------------------|-------------|-------------|
+| Frontend CDN | Vercel free tier, no issues | Vercel free tier still fine | Monitor bandwidth (100 GB limit) |
+| Backend cold start | UptimeRobot keeps alive | Consistent traffic prevents sleep | Upgrade Render to Starter ($7/mo) for no-sleep guarantee |
+| Database storage | ~5 MB | ~35 MB | ~345 MB (approaching 0.5 GB Neon limit) |
+| Database compute | <10 CU-hours | ~30 CU-hours | ~80 CU-hours (within 100 CU-hour limit) |
+| Gemini API | 1 key, 1500/day | 2-3 rotated keys | 5+ keys or upgrade to paid Gemini |
+| Rate limiting | In-memory (MemoryStore) | In-memory still fine (single instance) | Still fine -- only need Redis if multi-instance |
+| API response time | 50-200ms (cached), 10-30s (analysis) | Same | Same (bottleneck is Gemini, not infra) |
+
+**First upgrade trigger:** Neon storage hitting 0.5 GB (~10K videos). Options:
+1. Implement data retention policy (delete analyses older than 6 months)
+2. Upgrade to Neon Launch ($19/mo, 10 GB storage)
+
+**Second upgrade trigger:** Render sleep affecting user experience despite UptimeRobot. Options:
+1. Upgrade to Render Starter ($7/mo) -- no sleep, dedicated resources
+2. Move to Railway Hobby ($5/mo) -- no sleep, usage-based
+
+## Build Order for Deployment
+
+The following order respects dependencies and minimizes risk.
+
+**Step 1: Database Migration (Neon)**
+1. Create Neon project and database
+2. Update `prisma/schema.prisma` to add `directUrl` field
+3. Set `DATABASE_URL` (pooled) and `DIRECT_URL` (direct) locally
+4. Run `npx prisma migrate deploy` against Neon
+5. Verify data access works locally against Neon
+
+**Step 2: Backend Deployment (Render)**
+1. Create `render.yaml` in project root
+2. Configure Render web service pointing to root directory
+3. Set environment variables (DATABASE_URL, DIRECT_URL, GEMINI_API_KEYS, etc.)
+4. Set `ALLOWED_ORIGINS` to include future Vercel domain
+5. Deploy and verify `/api/health` endpoint
+6. Set up UptimeRobot monitor on health endpoint
+
+**Step 3: Frontend Migration (Vercel)**
+1. Update any `/api/` references in frontend to `/api/v1/`
+2. Connect Vercel to GitHub repo, set root directory to `frontend/`
+3. Set `NEXT_PUBLIC_API_URL` to Render URL
+4. Set `BACKEND_URL` to Render URL
+5. Deploy and verify end-to-end flow
+
+**Step 4: Cleanup**
+1. Remove unversioned route aliases from `api/server.js`
+2. Update `.env.example` with new variable documentation
+3. Update `docker-compose.yml` for local dev parity with production
+4. Test the full flow: signup -> API key creation -> API call -> analysis -> results
+
+## Competitor API Architecture Reference
+
+### How YouTube Data APIs Are Typically Structured
+
+| Provider | Architecture | Auth | Pricing Model |
+|----------|-------------|------|---------------|
+| vidIQ | Browser extension + SaaS API | OAuth + API keys | Tiered subscription ($7.50-$415/mo) |
+| TubeBuddy | Browser extension + REST API | OAuth + API keys | Tiered subscription (free-$49/mo) |
+| Social Blade | Web scraper + REST API | API keys | Tiered by request volume |
+| RapidAPI YouTube APIs | API marketplace wrapper | RapidAPI keys | Per-request (freemium + paid tiers) |
+| Apify YouTube scrapers | Actor-based (serverless jobs) | Apify tokens | Per-compute-unit ($49/mo for 100 actors) |
 
-**Trade-offs:** Requires the frontend to read the CSRF token from a cookie and include it as a header. Does NOT protect API-key-only endpoints (by design -- API keys are not vulnerable to CSRF).
+**Key takeaway:** None of these competitors separate their API into a different server from their main application at the scale this project operates. They all run a single backend that serves both their web product and their API. The differentiation is in authentication method (API key vs. session) and rate limiting tiers, not in infrastructure topology.
 
-**Example:**
-
-```javascript
-// api/middleware/csrf.js
-const { doubleCsrf } = require('csrf-csrf')
-
-const { doubleCsrfProtection, generateToken } = doubleCsrf({
-  getSecret: () => process.env.CSRF_SECRET,
-  cookieName: '__csrf',
-  cookieOptions: {
-    httpOnly: true,
-    sameSite: 'strict',
-    secure: process.env.NODE_ENV === 'production',
-    path: '/',
-  },
-  getTokenFromRequest: (req) => req.headers['x-csrf-token'],
-})
-
-// Skip CSRF for API-key authenticated requests
-function csrfProtection(req, res, next) {
-  if (req.headers['x-api-key']) {
-    return next() // API keys are inherently CSRF-safe
-  }
-  return doubleCsrfProtection(req, res, next)
-}
-
-module.exports = { csrfProtection, generateToken }
-```
-
-### Pattern 3: Per-Key Dynamic Rate Limiting
-
-**What:** Replace the static IP-based rate limiter with a composite limiter that respects per-API-key rate limits stored in the database. Each API key already has a `rateLimit` field (default 60 req/min) that is currently unused.
-
-**Why current approach is insufficient:** The existing `apiKeyRateLimit` function in `auth.js` is a stub (`next()` passthrough). IP-based rate limiting has false positives (shared IPs) and false negatives (IP rotation).
-
-**When to use:** All API-key-authenticated requests.
-
-**Trade-offs:** Requires an in-memory store (or Redis for multi-instance) to track per-key request counts. The existing `express-rate-limit` supports custom `keyGenerator` and `limit` functions.
-
-**Example:**
-
-```javascript
-// In server.js or a new middleware file
-const rateLimit = require('express-rate-limit')
-
-function createPerKeyLimiter() {
-  return rateLimit({
-    windowMs: 60 * 1000, // 1 minute
-    limit: (req) => {
-      // Use per-key limit if API key auth, otherwise default
-      return req.apiKey?.rateLimit || 60
-    },
-    keyGenerator: (req) => {
-      // Per-key if API key, per-IP otherwise
-      if (req.apiKey) return `apikey:${req.apiKey.id}`
-      if (req.user) return `user:${req.user.id}`
-      return req.ip
-    },
-    standardHeaders: 'draft-8',
-    legacyHeaders: false,
-    handler: (_req, res) => {
-      res.status(429).json({
-        success: false,
-        error: { code: 'RATE_LIMITED', message: 'Rate limit exceeded' },
-      })
-    },
-  })
-}
-```
-
-### Pattern 4: Idempotency Key for Replay Protection
-
-**What:** State-changing credit operations accept an optional `X-Idempotency-Key` header. If the same key has been seen before, return the original result instead of processing again. Stored alongside the `CreditTransaction` record.
-
-**Why:** Protects against network retries, client bugs, and deliberate replay attacks that could cause duplicate deductions or duplicate credit additions.
-
-**When to use:** POST routes that mutate credits (analyze, transcript-insights).
-
-**Trade-offs:** Adds a unique index to `CreditTransaction.idempotencyKey`. Negligible storage overhead. Must handle key collisions gracefully.
-
-## Data Flow Changes
-
-### Credit Deduction Flow: Before vs. After
-
-**BEFORE (vulnerable):**
-
-```
-Request --> optionalAuth --> creditDeductionMiddleware
-                                |
-                                +-- hasCredits(userId, cost)  [SELECT - non-locking]
-                                |       ...time passes, another request could sneak in...
-                                +-- [response interceptor] deductCredits(userId, cost)  [UPDATE]
-                                        |
-                                        +-- Separate SELECT + UPDATE (non-atomic)
-```
-
-**AFTER (tamper-proof):**
-
-```
-Request --> optionalAuth --> replayGuard (check X-Idempotency-Key)
-                                |
-                                v
-                         creditDeductionMiddleware
-                                |
-                                +-- prisma.$transaction(async (tx) => {
-                                |     balance = tx.creditBalance.findUnique(userId)
-                                |     if (insufficient) throw
-                                |     if (version mismatch) throw
-                                |     tx.creditBalance.updateMany(where: {version})
-                                |     tx.creditTransaction.create({idempotencyKey})
-                                |   })
-                                |
-                                v
-                         Route Handler (analysis)
-```
-
-### Authentication Flow: Fixes Required
-
-```
-CURRENT BUG:
-  cookieParser is imported but NEVER registered as middleware.
-  Result: req.cookies is always undefined.
-  Impact: Cookie-based JWT auth is BROKEN -- only Authorization header works.
-  The frontend sets httpOnly cookies on login but can never read them back.
-
-FIX:
-  server.js line ~144, add: app.use(cookieParser())
-  Must be registered BEFORE any route that accesses req.cookies.
-```
-
-### Security Event Logging Flow (New)
-
-```
-Any Middleware --> detects anomaly --> securityService.logEvent({
-                                         userId, ipAddress, eventType,
-                                         severity, details, requestId
-                                      })
-                                         |
-                                         v
-                                  SecurityEvent table (async, non-blocking)
-                                         |
-                                         v
-                              abuseService.checkThresholds(userId)
-                                  --> flag account if thresholds exceeded
-```
-
-## Schema Changes
-
-### New Model: SecurityEvent
-
-```prisma
-model SecurityEvent {
-  id          Int      @id @default(autoincrement())
-  userId      Int?     @map("user_id")
-  ipAddress   String?  @map("ip_address")
-  eventType   String   @map("event_type")
-  // Types: RATE_LIMIT_HIT, INVALID_TOKEN, CSRF_VIOLATION,
-  //        REPLAY_ATTEMPT, CONCURRENT_CREDIT_CONFLICT,
-  //        SUSPICIOUS_SIGNUP, BRUTE_FORCE_ATTEMPT
-  severity    String   @default("low")  // low, medium, high, critical
-  details     Json?
-  requestId   String?  @map("request_id")
-  createdAt   DateTime @default(now()) @map("created_at")
-
-  @@index([userId])
-  @@index([eventType])
-  @@index([createdAt])
-  @@index([ipAddress])
-  @@map("security_events")
-}
-```
-
-### Modified Model: CreditBalance (add version column)
-
-```prisma
-model CreditBalance {
-  // ... existing fields ...
-  version     Int      @default(0)  // Optimistic locking version
-}
-```
-
-### Modified Model: CreditTransaction (add idempotency key)
-
-```prisma
-model CreditTransaction {
-  // ... existing fields ...
-  idempotencyKey String?  @unique @map("idempotency_key")
-}
-```
-
-## Recommended Project Structure (New Files Only)
-
-```
-api/
-  middleware/
-    auth.js               # MODIFY: JWT claim validation, separate secrets
-    credits.js            # MODIFY: atomic transaction, replay guard integration
-    csrf.js               # NEW: Double Submit Cookie CSRF protection
-    sanitize.js           # NEW: Input sanitization middleware
-    abuseDetection.js     # NEW: Request pattern analysis middleware
-    replayGuard.js        # NEW: Idempotency key enforcement
-    validate.js           # MODIFY: add missing schemas, sanitization
-    usage.js              # MODIFY: security event logging
-    errorHandler.js       # MODIFY: scrub sensitive data from production errors
-  server.js               # MODIFY: register cookieParser, CSRF, sanitizer
-services/
-  credits/
-    creditService.js      # MODIFY: $transaction, optimistic locking
-  security/               # NEW: security service directory
-    abuseService.js       # NEW: abuse detection and scoring
-    fingerprintService.js # NEW: server-side fingerprinting
-    index.js              # NEW: security service exports
-prisma/
-  schema.prisma           # MODIFY: SecurityEvent, version column, idempotency key
-  migrations/             # NEW: migration for schema changes
-```
-
-### Structure Rationale
-
-- **`api/middleware/`**: All new security middleware follows the existing pattern of one-file-per-concern. Each can be composed independently in route chains.
-- **`services/security/`**: Follows the existing `services/{domain}/` convention. Abuse detection is complex enough to warrant its own service layer rather than being embedded in middleware.
-- **Schema changes are additive**: No existing columns are removed or renamed. Only new columns and a new model are added. This ensures zero downtime migration.
-
-## Integration Points
-
-### Where Each Security Feature Plugs In
-
-| Feature | Integration Point | Existing Code Touched | New Code |
-|---------|-------------------|----------------------|----------|
-| Atomic credits | `creditService.deductCredits` | Complete rewrite of function body | None (rewrite in place) |
-| Optimistic locking | `prisma/schema.prisma` + `creditService` | Add `version` field, use in updateMany | None |
-| Replay guard | `api/middleware/replayGuard.js` + routes | Add to analyze/transcript route chains | New middleware file |
-| CSRF protection | `api/server.js` + `api/middleware/csrf.js` | Register in server.js middleware chain | New middleware file |
-| Cookie parser fix | `api/server.js` | Add `app.use(cookieParser())` | None (one line) |
-| Input sanitization | `api/middleware/sanitize.js` + `server.js` | Register globally in server.js | New middleware file |
-| Helmet hardening | `api/server.js` | Tighten helmet() configuration object | None (config change) |
-| Per-key rate limits | `api/middleware/auth.js` or new file | Replace stub `apiKeyRateLimit` | Small new middleware |
-| Security event log | `services/security/` + middleware | Add logging calls in existing middleware | New service + model |
-| Abuse detection | `api/middleware/abuseDetection.js` | Hook into auth and credit middleware | New middleware + service |
-| Duplicate account | `services/auth/authService.js` + schema | Add fingerprint checks to register | Small additions |
-
-### Middleware Chain Order (server.js)
-
-The final middleware registration order must be:
-
-```javascript
-// 1. Security headers (first -- sets response headers for all responses)
-app.use(helmet({ /* hardened config */ }))
-
-// 2. CORS (must be early for preflight handling)
-app.use(cors({ /* existing config */ }))
-
-// 3. Cookie parser (MUST be before any middleware that reads cookies)
-app.use(cookieParser())
-
-// 4. Body parsing
-app.use(express.json({ limit: '1mb' }))
-app.use(express.urlencoded({ extended: true, limit: '1mb' }))
-
-// 5. Request ID (tracking for all requests)
-app.use(requestIdMiddleware)
-
-// 6. Input sanitization (BEFORE validation, AFTER body parsing)
-app.use(sanitizeMiddleware)
-
-// 7. Rate limiters (specific routes first, general fallback last)
-app.use('/api/v1/auth/login', authLimiter)
-app.use('/api/v1/auth/register', authLimiter)
-app.use('/api/v1/analyze', analyzeLimiter)
-// ... etc
-
-// 8. CSRF protection (AFTER cookie parser, BEFORE routes)
-//    Applied to state-changing routes only
-app.use('/api/v1/auth', csrfProtection)
-app.use('/api/v1/credits', csrfProtection)
-app.use('/api/v1/keys', csrfProtection)
-app.use('/api/v1/analyze', csrfProtection)
-
-// 9. Routes (existing mount points)
-// 10. 404 handler
-// 11. Error handler (LAST)
-```
-
-### Internal Boundaries
-
-| Boundary | Communication | Notes |
-|----------|---------------|-------|
-| Middleware -> CreditService | Direct function call | Transaction boundary is INSIDE the service, not the middleware |
-| Middleware -> AbuseService | Async fire-and-forget | Never blocks the request pipeline |
-| Auth Middleware -> SecurityService | Async fire-and-forget for logging | Logs failed auth attempts |
-| CreditService -> Prisma | `$transaction` callback | Interactive transaction with Serializable isolation |
-| Frontend -> CSRF | Cookie + header | Frontend reads `__csrf` cookie, sends as `X-CSRF-Token` header |
-
-## Anti-Patterns
-
-### Anti-Pattern 1: Check-Then-Act Without Transaction
-
-**What people do:** Read a balance, check if sufficient, then update in a separate query (the current implementation).
-**Why it's wrong:** Race condition. Two concurrent requests can both see sufficient balance and both deduct, resulting in a negative balance.
-**Do this instead:** Use Prisma `$transaction` with `isolationLevel: 'Serializable'` to make the check-and-deduct atomic. Use `updateMany` with a version field for optimistic locking as an additional safety net.
-
-### Anti-Pattern 2: Same JWT Secret for All Token Types
-
-**What people do:** Use a single `JWT_SECRET` for access tokens, refresh tokens, and verification tokens (the current implementation).
-**Why it's wrong:** A refresh token could be used as an access token if the middleware only checks signature validity. The current code checks `payload.type`, which is better than nothing, but a dedicated secret per type makes token confusion structurally impossible.
-**Do this instead:** Use `JWT_SECRET` for access tokens, `JWT_REFRESH_SECRET` for refresh tokens, and `JWT_VERIFY_SECRET` for email verification tokens. Each secret is a different env var.
-
-### Anti-Pattern 3: CSRF Protection on API Key Routes
-
-**What people do:** Apply CSRF protection uniformly to all routes.
-**Why it's wrong:** API keys are sent explicitly by the client (in `X-API-Key` header), not automatically by the browser. Requiring CSRF tokens for API-key-only consumers adds friction without security benefit.
-**Do this instead:** Skip CSRF for requests authenticated via API key. Only enforce CSRF for cookie-based (JWT) authentication.
-
-### Anti-Pattern 4: Blocking Security Logging
-
-**What people do:** `await securityService.logEvent(...)` in the hot path.
-**Why it's wrong:** If the logging database is slow or fails, it delays or breaks the user's request.
-**Do this instead:** Fire-and-forget with `.catch(console.error)`. Security logging must never block or fail the primary request.
-
-### Anti-Pattern 5: Network Calls Inside Interactive Transactions
-
-**What people do:** Make HTTP requests or slow queries inside a `prisma.$transaction` callback.
-**Why it's wrong:** Interactive transactions hold a database connection for the entire callback duration. Slow callbacks cause connection pool exhaustion and deadlocks.
-**Do this instead:** Do all external lookups BEFORE opening the transaction. Only include the minimum read-check-write logic inside the `$transaction` callback.
-
-## Scaling Considerations
-
-| Scale | Architecture Adjustments |
-|-------|--------------------------|
-| 0-1k users | In-memory rate limit stores (express-rate-limit default MemoryStore) are fine. Single PostgreSQL instance handles all transactions. |
-| 1k-10k users | Consider moving rate limit counters to Redis for durability across server restarts. Add database connection pooling configuration to Prisma. Monitor Serializable transaction retry rates. |
-| 10k+ users | Redis mandatory for rate limiting. Consider read replicas for security event queries. Idempotency key cleanup job (prune old keys after TTL). Dedicated security event table partitioning by date. |
-
-### Scaling Priorities
-
-1. **First bottleneck:** Serializable transactions on `CreditBalance`. Under heavy concurrent load, transactions may retry frequently. Mitigation: The optimistic locking version check means most retries resolve in one attempt. If retry rate exceeds 5%, consider relaxing to `RepeatableRead` isolation.
-2. **Second bottleneck:** SecurityEvent table growth. If logging every rate limit hit, this table grows fast. Mitigation: Only log above a severity threshold, add a TTL-based cleanup cron job.
-
-## Build Order (Dependency-Aware)
-
-The following order respects dependencies -- each phase can be built and tested independently.
-
-**Phase 1: Foundation (no new features, just fixes and schema prep)**
-1. Fix `cookieParser` registration in `server.js`
-2. Tighten `helmet()` configuration
-3. Schema migration: add `version` to CreditBalance, `idempotencyKey` to CreditTransaction, add SecurityEvent model
-
-**Phase 2: Credit System Tamper-Proofing**
-4. Rewrite `creditService.deductCredits` with `$transaction` + optimistic locking
-5. Rewrite `creditDeductionMiddleware` to use new atomic service
-6. Add `replayGuard` middleware (idempotency key)
-7. Add security event logging for credit anomalies
-
-**Phase 3: API Protection**
-8. Implement per-key dynamic rate limiting (replace `apiKeyRateLimit` stub)
-9. Add CSRF protection middleware (`csrf-csrf`)
-10. Tighten API key creation (scope validation, creation rate limits)
-11. Add abuse detection service and middleware
-
-**Phase 4: OWASP Hardening**
-12. Add input sanitization middleware
-13. Tighten Zod schemas for all remaining routes
-14. Separate JWT secrets per token type
-15. Add security event monitoring queries/endpoints
-16. Final OWASP audit pass (check all headers, error leakage, etc.)
-
-## Pre-Existing Bugs Found During Research
-
-| Bug | File | Impact | Fix Phase |
-|-----|------|--------|-----------|
-| `cookieParser` imported but never registered | `api/server.js` | Cookie-based JWT auth is broken; `req.cookies` always undefined | Phase 1 |
-| `apiKeyRateLimit` is a passthrough stub | `api/middleware/auth.js` | Per-key rate limits in DB are never enforced | Phase 3 |
-| Credit deduction is non-atomic (TOCTOU race condition) | `services/credits/creditService.js` | Possible double-spend under concurrent requests | Phase 2 |
-| Single JWT secret for all token types | `api/middleware/auth.js` | Token confusion possible (mitigated by type field check) | Phase 4 |
+**The simplest architecture that works:** One Express server with two auth paths (cookies for web UI, API keys for developers). This is exactly what the codebase already implements.
 
 ## Sources
 
-- [Prisma Transactions and Batch Queries Documentation](https://www.prisma.io/docs/orm/prisma-client/queries/transactions) - HIGH confidence
-- [OWASP Node.js Security Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Nodejs_Security_Cheat_Sheet.html) - HIGH confidence
-- [Express.js Security Best Practices](https://expressjs.com/en/advanced/best-practice-security.html) - HIGH confidence
-- [csrf-csrf npm package (Double Submit Cookie)](https://www.npmjs.com/package/csrf-csrf) - HIGH confidence
-- [Express.js csurf deprecation announcement](https://expressjs.com/2025/05/16/express-cleanup-legacy-packages.html) - HIGH confidence
-- [Helmet.js documentation](https://helmetjs.github.io/) - HIGH confidence
-- [express-rate-limit npm package](https://www.npmjs.com/package/express-rate-limit) - HIGH confidence
-- [API Rate Limiting and Abuse Prevention in Node.js](https://arunangshudas.com/blog/api-rate-limiting-and-abuse-prevention-strategies-in-node-js-for-high-traffic-apis/) - MEDIUM confidence
-- [How to Secure Node.js APIs Against OWASP Top 10 (2026)](https://oneuptime.com/blog/post/2026-01-06-nodejs-api-security-owasp-top-10/view) - MEDIUM confidence
-- [Prisma Optimistic Concurrency Discussion](https://github.com/prisma/prisma/discussions/24993) - MEDIUM confidence
-- [Fingerprint.js for Duplicate Account Prevention](https://fingerprint.com/blog/prevent-multiple-signups-tutorial) - MEDIUM confidence
+- [Vercel Free Tier Limits](https://vercel.com/docs/limits) - HIGH confidence
+- [Vercel Express.js Deployment Guide](https://vercel.com/docs/frameworks/backend/express) - HIGH confidence
+- [Render Free Tier Documentation](https://render.com/docs/free) - HIGH confidence
+- [Render PostgreSQL 30-Day Expiry Changelog](https://render.com/changelog/free-postgresql-instances-now-expire-after-30-days-previously-90) - HIGH confidence
+- [Neon PostgreSQL Plans and Limits](https://neon.com/docs/introduction/plans) - HIGH confidence
+- [Neon Prisma Connection Guide](https://neon.com/docs/guides/prisma) - HIGH confidence
+- [Neon Connection Pooling (PgBouncer)](https://neon.com/docs/connect/connection-pooling) - HIGH confidence
+- [Prisma Neon Serverless Driver](https://www.prisma.io/docs/orm/overview/databases/neon) - HIGH confidence
+- [Next.js Standalone Output Documentation](https://nextjs.org/docs/pages/api-reference/config/next-config-js/output) - HIGH confidence
+- [Koyeb PostgreSQL Free Tiers Comparison (2026)](https://www.koyeb.com/blog/top-postgresql-database-free-tiers-in-2026) - MEDIUM confidence
+- [Railway Pricing and Plans](https://railway.com/pricing) - MEDIUM confidence
+- [Northflank Render vs Vercel Comparison](https://northflank.com/blog/render-vs-vercel) - MEDIUM confidence
+- [Express.js API Versioning Discussion](https://github.com/expressjs/express/discussions/5893) - MEDIUM confidence
+- [Render Keep-Alive with UptimeRobot](https://medium.com/@prajju.18gryphon/keep-your-render-free-apps-alive-24-7-41aa85d71256) - MEDIUM confidence
+- [Coolify Self-Hosted PaaS](https://coolify.io/) - LOW confidence (future option, not recommended for initial launch)
 
 ---
-*Architecture research for: Security Hardening (v1.1) -- YouTube Comment Analyzer*
+*Architecture research for: Deployment & API Offering (v1.2) -- YouTube Comment Analyzer*
 *Researched: 2026-02-22*

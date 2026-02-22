@@ -1,281 +1,306 @@
 # Project Research Summary
 
-**Project:** v1.1 Security Hardening
-**Domain:** Web application security -- credit system integrity, API protection, OWASP compliance
+**Project:** YouTube Comment Analyzer - Deployment & API Monetization (v1.2)
+**Domain:** API-first SaaS deployment on $0 infrastructure
 **Researched:** 2026-02-22
 **Confidence:** HIGH
 
 ## Executive Summary
 
-The v1.1 security hardening milestone requires surprisingly minimal new dependencies while delivering comprehensive protection. The existing stack (Express.js, Prisma, JWT, helmet, express-rate-limit) provides a strong foundation, but critical vulnerabilities exist: atomic credit deductions are broken (TOCTOU race condition), API key rate limiting is a no-op stub, and cookie-based authentication is silently broken due to missing cookieParser middleware registration.
+The YouTube Comment Analyzer is transitioning from a local Docker deployment to a production-ready API offering on $0 free-tier infrastructure. Research confirms that no single free-tier platform can host all three components (Next.js 15 frontend, Express.js API, PostgreSQL) effectively. The optimal architecture is a split deployment: Vercel (frontend), Render (backend), and Neon (database). This preserves the existing clean separation between frontend and backend while mapping each component to the platform where it excels.
 
-The recommended approach prioritizes fixing the credit system race condition first (financial integrity cannot be compromised), then addressing API protection gaps, and finally implementing OWASP compliance layers. The entire hardening requires only 4 new production dependencies: csrf-csrf (CSRF protection), sanitize-html (XSS prevention), rate-limiter-flexible (granular abuse detection), and zod (missing backend dependency fix). Most improvements are configuration changes and service-layer rewrites using existing Prisma transaction capabilities.
+The API monetization research reveals a clear market gap: competitors sell either raw YouTube scraping OR generic sentiment analysis, requiring developers to combine 2-3 services. Our bundled pipeline (comment extraction + 7-emotion analysis + transcript insights) is unique. Credit-based pricing at $0-79/month positions below enterprise tools ($100-300/month) while significantly above raw scraper APIs ($20-50/month). The recommended pricing model is hybrid subscriptions with credit allowances, aligning with the dominant 2026 SaaS pricing trend.
 
-The key risk is introducing CSRF protection carelessly -- the app already uses SameSite=strict cookies which provide strong CSRF defense. Over-engineering CSRF could break legitimate frontend flows. The mitigation strategy is to use Double Submit Cookie pattern (csrf-csrf package) only on state-changing routes, exempting API key authentication which is inherently CSRF-safe. With atomic transactions for credits, per-key rate limiting enforcement, and systematic input validation, this milestone transforms the security posture from "vulnerable in multiple dimensions" to "production-hardened."
+Critical deployment risks center on authentication, data sourcing, and resource constraints. Cookie-based auth breaks silently on cross-origin deployments due to `sameSite: 'strict'` and `__Host-` prefix restrictions. InnerTube scraping fails from datacenter IPs, requiring migration to YouTube Data API v3. Gemini free tier limits (250 RPD, down from 1,500) are 6x lower than the codebase assumes. In-memory rate limiting and cleanup jobs reset on every cold start. These issues must be resolved in Phase 1 to avoid complete application failure in production.
 
 ## Key Findings
 
 ### Recommended Stack
 
-The research reveals that 90% of security hardening uses existing dependencies with better configuration. Only four new packages are needed, all with high confidence recommendations based on official OWASP guidance and Express.js best practices.
+**Deployment topology:** Split across three platforms, each chosen for its strengths at the free tier. Vercel provides zero-config Next.js deployment with CDN and edge caching (100 GB bandwidth, 150K function invocations/month). Render offers the only credible free tier for long-running Node.js processes (750 hours/month, 512 MB RAM, 15-min sleep timer). Neon provides permanent serverless PostgreSQL with no 30-day expiry (0.5 GB storage, 100 CU-hours/month, sub-second cold starts).
 
-**Core technologies (NEW):**
-- **csrf-csrf ^4.0.3**: Double Submit Cookie CSRF protection — modern replacement for deprecated csurf, works with stateless JWT architecture
-- **sanitize-html ^2.16.0**: Server-side XSS input sanitization — lightweight HTML stripping without DOM dependency
-- **rate-limiter-flexible ^5.0.4**: Per-user/per-key atomic rate limiting — supports in-memory + future Redis, complements express-rate-limit
-- **zod ^3.24.2**: Input validation schemas (MISSING DEPENDENCY FIX) — already used in middleware but not in package.json
+**Core technologies:**
+- **Vercel Hobby (frontend):** Next.js 15 SSR hosting — built by the Next.js team, zero config, best ISR/SSR support, 100 GB bandwidth
+- **Render Free (backend):** Express.js API server — only free option for persistent Node.js, 750 hrs/month covers 24/7, no credit card required
+- **Neon Free (database):** PostgreSQL 16 serverless — never expires (vs Render's 30-day deletion), pgBouncer pooling included, Prisma-compatible
+- **UptimeRobot Free (keep-alive):** Ping every 14 min to prevent Render sleep — free 50 monitors, eliminates 30-60s cold starts
+- **YouTube Data API v3 (data source):** Official comment extraction — 10,000 units/day free, required because InnerTube is blocked from datacenter IPs
+- **Gemini 2.5 Flash (analysis):** 7-emotion detection — 250 RPD free tier (not 1,500 as codebase assumes), upgrade to paid at scale
 
-**Existing dependencies to reconfigure:**
-- **helmet ^8.1.0**: Tighten CSP directives, add formAction/baseUri, explicit HSTS with preload
-- **express-rate-limit ^8.2.1**: Add keyGenerator for per-user/per-key awareness instead of IP-only
-- **@prisma/client ^5.10.0**: Use $transaction with FOR UPDATE for atomic credit operations
-- **jsonwebtoken ^9.0.3**: Separate secrets for access/refresh tokens, remove hardcoded fallback
-
-**Critical finding:** The app imports `cookie-parser` but never registers it via `app.use(cookieParser())` — cookie-based JWT authentication is completely broken. This is a pre-existing bug that must be fixed before any security hardening work begins.
+**Anti-patterns to avoid:**
+- Render free PostgreSQL (expires and deletes after 30 days)
+- Vercel for Express backend (breaks in-memory state, 60s timeout kills analysis)
+- Railway/Fly.io (no free tier for new users)
+- Oracle Cloud Always Free (instance reclamation after 7 days idle, operational burden)
+- Separate API gateway (unnecessary complexity at solo-project scale)
 
 ### Expected Features
 
-**Must have (table stakes — all security liabilities if missing):**
-- **Atomic credit deductions** — current check-then-deduct pattern has race condition; two concurrent requests can overdraw balance
-- **Idempotency keys on credit operations** — network retries or double-clicks cause double charges without this
-- **Per-key rate limiting enforcement** — ApiKey.rateLimit field exists in DB but middleware is a no-op stub
-- **API key scope enforcement** — permissions array exists but not validated on most routes
-- **CSRF protection** — required for cookie-based auth per OWASP despite SameSite=strict
-- **Comprehensive input validation** — Zod schemas exist on auth routes but missing on analyze, blog, leaderboard
-- **XSS prevention** — sanitize stored user content (comment text, names, blog content)
-- **Security headers hardening** — current helmet config allows unsafe-inline, missing Permissions-Policy
-- **Secure JWT configuration** — remove hardcoded 'dev-secret-change-in-production' fallback
-- **Security logging** — log failed logins, permission denials, rate limit violations, CSRF failures
+**Must have (table stakes for developer APIs):**
+- Comment emotion analysis endpoint (core product, already exists)
+- API key authentication (already exists)
+- Rate limiting with clear headers (exists but in-memory, needs persistence)
+- JSON response format with structured errors (exists)
+- OpenAPI/Swagger documentation (NEW - blocks public launch)
+- Free tier with meaningful limits (50 credits/month recommended)
+- Credit balance and usage tracking endpoints (exist)
+- Async job system with polling (NEW - long-running analysis needs status endpoint)
 
-**Should have (competitive differentiators for solo project):**
-- **Duplicate account detection** — IP + email normalization + disposable domain blocking (prevents credit abuse)
-- **Refresh token rotation** — invalidate old tokens, detect reuse (theft protection)
-- **Abuse pattern detection** — flag users hitting 90%+ of rate limits consistently
-- **Request signing for API keys** — HMAC-based replay protection (advanced, defer to v2)
+**Should have (competitive differentiators):**
+- 7-emotion model (joy, anger, sadness, fear, surprise, disgust, love) — competitors offer 2-5 max
+- Bundled pipeline (scrape + analyze in one call) — competitors require 2-3 separate APIs
+- Transcript-based insights — unique, no YouTube API competitor offers this
+- Multi-video comparison endpoint (exists, needs API packaging)
+- Emotion leaderboard data (exists, needs API packaging)
+- Per-comment emotion scores (exists, enables downstream filtering)
+- Multi-language support (100+ via Gemini, competitors support 2-6 languages)
 
-**Defer (v2+ or unnecessary):**
-- **Blockchain credit ledger** — PostgreSQL transactions solve this; blockchain adds massive overhead
-- **In-app WAF** — use Cloudflare/nginx instead; in-app WAFs are brittle
-- **Client-side credit enforcement** — always bypassable; server is authority
-- **CSP nonces for Next.js** — significant frontend build changes; unsafe-inline for styles is acceptable tradeoff
+**Defer (v2+ or never):**
+- Real-time streaming/websockets (massive infra complexity for solo project)
+- Full YouTube Data API proxy (zero differentiation, Google already offers this)
+- Multi-platform support (TikTok, Instagram, X) — spreading too thin
+- White-label/embed widgets (frontend product, not API product)
+- Custom model training (ML ops nightmare)
+- Historical time-series tracking (unbounded storage costs)
 
 ### Architecture Approach
 
-The security hardening integrates as middleware layers and service rewrites without changing the fundamental Express + Prisma + JWT architecture. Critical changes cluster around three integration points: credit service transaction atomicity, auth middleware token validation, and request middleware chain order.
+The codebase is already architected for split deployment. Frontend and backend have separate package.json files, separate Dockerfiles, and communicate over HTTP via `NEXT_PUBLIC_API_URL`. The deployment strategy preserves this boundary rather than combining into a monolith. The same Express server handles both web UI traffic (cookie/JWT auth) and public API traffic (API key auth), differentiating only in authentication method and rate limit tiers. This eliminates the need for a separate API gateway while reusing all existing middleware (credit deduction, usage logging, request IDs, Zod validation).
 
 **Major components:**
-1. **Credit System Integrity** — Rewrite `creditService.deductCredits` to use Prisma `$transaction` with `SELECT FOR UPDATE` row locking, add `version` column for optimistic locking, store idempotency keys in `CreditTransaction` table
-2. **API Protection Layer** — Replace IP-based rate limiting with per-key dynamic limits via `keyGenerator`, implement abandoned `apiKeyRateLimit` stub using rate-limiter-flexible, add `requirePermission` enforcement to all protected routes
-3. **OWASP Compliance Stack** — Add csrf-csrf middleware after cookieParser (which must be registered first), add sanitize-html input scrubbing before validation, tighten helmet CSP/HSTS/Permissions-Policy, separate JWT secrets per token type
-4. **Security Observability** — New `SecurityEvent` model for structured event logging, abuse detection service analyzing `UsageLog` patterns, fire-and-forget async logging (never blocks request pipeline)
+1. **Frontend (Vercel)** — Next.js 15 SSR + static generation, serves UI via CDN, proxies API calls to Render backend, zero cold start for static pages
+2. **Backend (Render)** — Express.js API server with dual auth paths (cookies for web UI, API keys for developers), shared middleware (credits, rate limiting, validation), persistent process required for in-memory rate limiters and cleanup jobs
+3. **Database (Neon)** — Serverless PostgreSQL with PgBouncer connection pooling, dual connection strings (pooled for app, direct for migrations), auto-suspend after 5 min idle with <1s wake time
+4. **Data sources** — YouTube Data API v3 for comments (InnerTube fails from datacenter IPs), Gemini 2.5 Flash for emotion analysis (250 RPD free tier), youtube-transcript-api for transcripts (open source, no cost)
+5. **Keep-alive** — UptimeRobot pings `/api/health` every 14 min to prevent Render sleep and keep Neon warm, uses ~720 of 750 free hours/month
 
-**Architecture pattern:** The credit deduction flow changes from "check in middleware → respond → deduct in response interceptor" (fragile, racy) to "reserve credits atomically in transaction → do work → confirm/refund." This eliminates race windows and makes success-only charging structurally correct instead of relying on response monkey-patching.
-
-**Schema changes (additive only):** New `SecurityEvent` model, `version` column on `CreditBalance`, `idempotencyKey` column on `CreditTransaction`, optional `RefreshToken` model for token rotation (differentiator feature).
+**Key integration points:**
+- Next.js calls Express via `NEXT_PUBLIC_API_URL` (client-side) and `BACKEND_URL` (SSR)
+- Express uses pooled `DATABASE_URL` for queries, direct `DIRECT_URL` for migrations
+- API versioning already exists (`/api/v1/*`), remove unversioned aliases before launch
+- CORS configured for Vercel domain + public API consumers
 
 ### Critical Pitfalls
 
-1. **Credit deduction TOCTOU race condition** — Current code does read-then-write without transaction; two concurrent requests both pass balance check and both deduct, going negative. Fix: Prisma `$transaction` with `SELECT FOR UPDATE`, plus database CHECK constraint `balance >= 0` as failsafe. Add version column for optimistic locking. This is the #1 financial integrity bug.
+1. **Cookie auth breaks silently on cross-origin deployment** — Current code uses `sameSite: 'strict'` and `__Host-` prefix, both incompatible with split-domain setup (Vercel frontend + Render API). Prevention: Deploy frontend and API behind same domain via Next.js rewrites, OR switch to `sameSite: 'none'` with `domain: '.example.com'` and drop `__Host-` prefix. Must fix in Phase 1 before any auth flows work.
 
-2. **Missing cookieParser() middleware registration** — Imported on line 9 of server.js but never called; `req.cookies` is always undefined; cookie-based JWT auth silently broken. Fix: Single line `app.use(cookieParser())` before any routes. Must be fixed pre-hardening as it affects auth foundation.
+2. **InnerTube scraping blocked from datacenter IPs** — YouTube fingerprints and blocks hosting provider IPs (Render, Railway, Fly.io) within hours. InnerTube is YouTube's private API and violates TOS from servers. Prevention: Migrate to YouTube Data API v3 (`commentThreads.list`), 10,000 units/day free = ~3,300 comment fetches = 66 full analyses/day. Must implement in Phase 1 as core feature depends on comment extraction.
 
-3. **IP-only rate limiting trivially bypassed** — All limiters use default `req.ip` keyGenerator; VPN rotation bypasses limits, NAT punishes innocent users, apiKeyRateLimit middleware is literally `next()` stub. Fix: Implement keyGenerator that uses `req.user.id` or `req.apiKey.id` when authenticated, fall back to IP for anonymous. Replace stub with rate-limiter-flexible using DB rateLimit field.
+3. **Gemini free tier is 250 RPD, not 1,500** — Codebase configures `dailyLimit: 1,500` but Google reduced free tier to 250 RPD in December 2025. Key rotation never triggers because configured limit exceeds actual limit. Prevention: Update `GEMINI_DAILY_LIMIT` to 250, add actual-error tracking (when Gemini returns 429, mark key exhausted regardless of counter). Fix in Phase 1 to avoid quota messaging being completely wrong.
 
-4. **Free tier abuse via disposable emails** — 100 credits/month makes bulk account creation economically worthwhile; Gmail plus-addressing and disposable domains bypass email uniqueness. Industry data: 33% of freemium accounts use disposable emails. Fix: Layer defenses (disposable-email-domains blocklist, email normalization stripping dots/plus-aliases, IP registration throttling, behavioral flagging).
+4. **In-memory state resets on every cold start** — Rate limit counters (API keys + IPs), cleanup jobs (`setInterval`), and Gemini usage tracking all use in-memory storage. Render free tier sleeps after 15 min idle, resetting all state on wake. Prevention: Move rate limit state to PostgreSQL or accept degraded limiting for launch. Auth rate limiter is highest priority. Address in Phase 2 after core app works.
 
-5. **No refresh token revocation** — Tokens are stateless JWTs; logout clears cookies but doesn't invalidate server-side; stolen token valid for 7 days. Additionally, refreshTokens() issues new token but doesn't invalidate old one — both remain valid. Fix: Store refresh tokens (or hashes) in DB with revokedAt column, implement rotation (invalidate old when issuing new), detect reuse of revoked tokens as theft signal.
+5. **Render free PostgreSQL expires after 30 days** — Database is deleted (not paused) 30 days after creation. All data becomes permanently inaccessible. Prevention: Never use Render PostgreSQL for production. Use Neon (permanent free tier, no expiry) or Supabase (pauses after 7 days idle but auto-resumes). Must choose in Phase 1 database setup.
 
 ## Implications for Roadmap
 
-Based on research, the milestone naturally divides into 4 phases ordered by dependency and risk priority. Foundations must be fixed before building on top; credit system integrity cannot wait; API protection enables OWASP hardening.
+Based on research, deployment and API offering requires a tightly sequenced 3-phase approach. Dependencies are strict: database must exist before backend deploys, backend must work before frontend can integrate, and API productization cannot happen until the deployment is stable.
 
-### Phase 1: Foundation Fixes & Credit System Tamper-Proofing
-**Rationale:** Fix pre-existing bugs that break authentication, then eliminate the critical financial race condition. Every other security layer assumes credits work correctly. This must come first because the credit system is actively exploitable.
+### Phase 1: Core Deployment (Database + Backend Foundation)
+
+**Rationale:** Database and backend form the critical path. Authentication, data sourcing, and resource constraints must be resolved before any user-facing deployment. This phase addresses the top 3 critical pitfalls (cookie auth, InnerTube blocking, Gemini quotas).
 
 **Delivers:**
-- cookieParser() registration fix (enables cookie-based auth)
-- Tightened helmet() configuration (CSP, HSTS, Permissions-Policy)
-- Schema migration (SecurityEvent model, version column, idempotencyKey)
-- Atomic credit deductions via Prisma $transaction with SELECT FOR UPDATE
-- Idempotency key enforcement on credit operations
-- Security event logging for credit anomalies
+- Neon PostgreSQL deployed with Prisma migrations
+- Render backend serving API at stable URL
+- YouTube Data API v3 integrated (replaces InnerTube for production)
+- Gemini quota limits corrected (250 RPD)
+- Cookie auth fixed for split deployment (same-origin proxy OR cross-origin compatible settings)
+- UptimeRobot keep-alive configured
+- Environment variables validated and production-ready
 
 **Addresses (from FEATURES.md):**
-- TS-1: Atomic Credit Deductions
-- TS-2: Idempotency Keys
-- TS-8: Security Headers Hardening
-- TS-9: Secure JWT Configuration (remove default secret)
-- TS-10: Security Logging Foundations
+- Core comment emotion analysis endpoint (must work end-to-end)
+- API key authentication (verify works in production)
+- Credit deduction and usage logging (test against real database)
 
 **Avoids (from PITFALLS.md):**
-- Pitfall 1: Credit deduction TOCTOU race
-- Pitfall 2: Decoupled check/deduction (middleware vs response interception)
-- Pitfall 3: Missing cookieParser registration
-- Pitfall 5: Free tier abuse (via schema prep for duplicate detection)
+- Pitfall 1: Cookie auth breakage (same-origin deployment or CORS-compatible cookies)
+- Pitfall 2: InnerTube datacenter IP blocking (YouTube Data API v3 migration)
+- Pitfall 3: Gemini quota misconfiguration (update daily limits)
+- Pitfall 5: Render PostgreSQL 30-day expiry (Neon chosen instead)
+- Pitfall 12: Environment variable mismanagement (validation on startup)
 
-**Dependencies from STACK.md:**
-- Prisma $transaction (existing capability)
-- New SecurityEvent model, version column, idempotencyKey column
+**Implementation notes:**
+- Create `render.yaml` for Infrastructure-as-Code deployment
+- Update `prisma/schema.prisma` with `directUrl` for Neon
+- Remove unversioned route aliases (`/api/analyze` -> `/api/v1/analyze` only)
+- Generate fresh production secrets (JWT, CSRF, all keys)
+- Test: analyze a video from deployed server, verify cookies/auth work
 
-### Phase 2: API Protection & Rate Limiting
-**Rationale:** With credits secure, harden the API attack surface. Per-key rate limiting prevents resource exhaustion and enforces the limits already promised in the schema. Scope enforcement closes permission bypass holes.
+### Phase 2: Frontend Deployment + API Hardening
+
+**Rationale:** With backend stable, deploy frontend to Vercel and harden API for public consumption. This phase addresses the long-running request problem (Vercel timeouts), persistent rate limiting, and cold start UX.
 
 **Delivers:**
-- Per-key dynamic rate limiting (replace apiKeyRateLimit stub)
-- API key scope enforcement on all protected routes
-- CORS header fix (add X-API-Key to allowedHeaders)
-- Abuse detection service (behavioral pattern flagging)
-- Rate limit persistence consideration (document in-memory vs Redis tradeoff)
-
-**Addresses (from FEATURES.md):**
-- TS-3: Per-Key Rate Limiting
-- TS-4: API Key Scope Enforcement
-- D-2: Abuse Detection and Anomaly Flagging (basic version)
+- Next.js frontend deployed to Vercel with correct API URLs
+- Long-running analysis uses polling pattern (not synchronous wait)
+- Rate limiting moved to PostgreSQL (persistent across restarts)
+- OpenAPI/Swagger documentation generated
+- Async job system with status endpoint (`/api/v1/jobs/{id}`)
+- Cold start experience optimized (loading states, static fallbacks)
 
 **Uses (from STACK.md):**
-- rate-limiter-flexible ^5.0.4 for granular limits
-- express-rate-limit ^8.2.1 with keyGenerator enhancement
-
-**Avoids (from PITFALLS.md):**
-- Pitfall 4: IP-only rate limiting bypassed via VPN rotation
-- Pitfall 8: CORS blocking X-API-Key header
+- Vercel Hobby tier (frontend)
+- Next.js rewrites (proxy `/api/*` to Render for same-origin auth)
+- PostgreSQL-backed rate limiting (survives cold starts)
 
 **Implements (from ARCHITECTURE.md):**
-- Pattern 3: Per-Key Dynamic Rate Limiting
-- abuseService.js and abuseDetection middleware
-
-### Phase 3: Input Validation & XSS Prevention
-**Rationale:** With credit and rate limiting integrity established, close injection vectors. Systematic input validation across all endpoints prevents both injection attacks and mass assignment. XSS sanitization protects stored user content.
-
-**Delivers:**
-- Input sanitization middleware (sanitize-html)
-- Comprehensive Zod schema audit and addition for all routes
-- Fix: Install zod ^3.24.2 in backend package.json (missing dependency)
-- XSS prevention on stored content (comments, names, blog posts)
-- Input length/depth limiting middleware
-- HTTP Parameter Pollution protection (custom middleware, not abandoned hpp package)
+- Client-side polling pattern for analysis (bypasses Vercel timeout)
+- Persistent rate limit storage (counters in database)
+- Graceful cold start handling (static pages load first)
 
 **Addresses (from FEATURES.md):**
-- TS-6: Comprehensive Input Validation
-- TS-7: XSS Prevention
-
-**Uses (from STACK.md):**
-- sanitize-html ^2.16.0 for server-side HTML stripping
-- zod ^3.24.2 (add to package.json)
+- Async job system with polling (required for long-running analysis)
+- OpenAPI/Swagger docs (blocks public API launch)
+- Persistent rate limiting (table stakes for production API)
 
 **Avoids (from PITFALLS.md):**
-- Injection via unvalidated inputs
-- Mass assignment via unexpected fields
-- Deeply nested JSON DoS payloads
+- Pitfall 4: In-memory rate limit resets (move to PostgreSQL)
+- Pitfall 6: Vercel 10s timeout kills analysis (polling pattern)
+- Pitfall 8: Cold start UX (loading states, keep-alive optimization)
 
-**Implements (from ARCHITECTURE.md):**
-- sanitize.js middleware
-- Enhanced validate.js with missing schemas
+**Implementation notes:**
+- Add `/api/v1/jobs` POST (start async job) and GET (poll status)
+- Generate OpenAPI spec (manual or via swagger-jsdoc)
+- Create rate limit tables in PostgreSQL (replace MemoryStore)
+- Update frontend to poll for analysis results (not synchronous POST)
+- Test: deploy, analyze video, verify no timeout, check rate limits persist across restart
 
-### Phase 4: CSRF Protection & Token Security
-**Rationale:** Final OWASP compliance layer. CSRF protection must be added carefully to avoid breaking existing flows. Token security improvements (separate secrets, rotation) harden the auth system without requiring frontend changes.
+### Phase 3: API Productization + Pricing Launch
+
+**Rationale:** With deployment stable and API hardened, package existing endpoints for public consumption and launch pricing tiers. This phase is purely product/marketing work, minimal engineering.
 
 **Delivers:**
-- CSRF protection via csrf-csrf (Double Submit Cookie pattern)
-- Separate JWT secrets (JWT_ACCESS_SECRET, JWT_REFRESH_SECRET)
-- Refresh token rotation with revocation (differentiator feature)
-- Duplicate account detection (email normalization, disposable blocking, IP throttling)
-- Final security audit (error message scrubbing, header verification)
+- 4-tier pricing published (Free/Starter/Pro/Business: $0/$9/$29/$79)
+- Credit costs per endpoint documented (analyze: 5 credits, transcript: 3 credits, etc.)
+- API documentation site (OpenAPI spec + examples + pricing calculator)
+- Multi-video comparison and leaderboard endpoints packaged for API
+- Public API key creation flow (web UI already exists)
+- Usage dashboard for API consumers
+- Pay-as-you-go credit top-up ($5/250 credits)
 
 **Addresses (from FEATURES.md):**
-- TS-5: CSRF Protection
-- TS-9: Secure JWT Config (separate secrets)
-- D-1: Duplicate Account Detection
-- D-4: Refresh Token Rotation
-
-**Uses (from STACK.md):**
-- csrf-csrf ^4.0.3 (successor to deprecated csurf)
-- Existing cookie-parser (now properly registered)
-
-**Avoids (from PITFALLS.md):**
-- Pitfall 6: No refresh token revocation
-- Pitfall 7: Shared JWT secret for all token types
-- Pitfall 9: CSRF over-protection breaking existing flows
-- Pitfall 5: Disposable email abuse
+- Multi-video comparison endpoint (exists internally, needs API packaging)
+- Emotion leaderboard endpoint (exists internally, needs API packaging)
+- Free tier with meaningful limits (50 credits/month)
+- Paid tiers with clear value ladder
 
 **Implements (from ARCHITECTURE.md):**
-- Pattern 2: Double Submit Cookie CSRF protection
-- csrf.js middleware with API key exemption
-- RefreshToken model (optional, for rotation)
+- Same Express server for web UI + public API (dual auth paths)
+- API versioning formalized (`/api/v1/*` only, deprecate unversioned)
+- Response envelope standardization (all responses: `{ success, data, error, meta }`)
+
+**Avoids (from PITFALLS.md):**
+- Pitfall 9: Underpricing ($9 minimum, cost-to-serve calculated)
+- Pitfall 11: Bandwidth suspension (compression middleware, pagination)
+
+**Implementation notes:**
+- Package `/api/v1/compare` and `/api/v1/leaderboard` for API use
+- Write API documentation with examples and pricing calculator
+- Enable compression middleware (`compression` for Express)
+- Add pagination headers (`X-Total-Count`, `Link` for list endpoints)
+- Test: create API key, make requests, verify credit deduction and rate limiting
 
 ### Phase Ordering Rationale
 
-- **Phase 1 first:** Credit race condition is a financial bug that must be eliminated before any other work. Pre-existing auth bugs (cookieParser) block everything else. Schema changes are additive and low-risk.
-- **Phase 2 depends on Phase 1:** Rate limiting needs security event logging (Phase 1). Abuse detection analyzes patterns from the logging foundation.
-- **Phase 3 builds on Phase 2:** Input validation benefits from knowing which endpoints are high-risk (rate limit data). Sanitization complements rate limiting for defense-in-depth.
-- **Phase 4 last:** CSRF and token rotation are the most delicate changes (potential to break auth flows). Doing them last means if they cause issues, the core security (credits, rate limits, validation) is already solid. Refresh token rotation is optional (differentiator), can be deferred if timeline pressures.
+**Why this order:**
+1. Database first: Backend and frontend both depend on a working database. Neon must be chosen over Render PostgreSQL to avoid 30-day expiry disaster.
+2. Backend before frontend: Authentication, data sourcing, and quota configuration must be stable before deploying the UI. Frontend deployment is fast (Vercel auto-deploys on git push) so it makes sense to validate the harder backend deployment first.
+3. API hardening before productization: Cannot sell an API that times out or loses rate limit state. Polling pattern and persistent rate limiting are prerequisites for launch.
+4. Productization last: Pricing and documentation are pure presentation layer. Engineering work must be complete before packaging for sale.
 
-**Dependency chain:**
-```
-Phase 1 (Foundation) → Phase 2 (API Protection) → Phase 3 (Input Validation) → Phase 4 (CSRF/Tokens)
-      ↓                        ↓                          ↓                           ↓
-  Logging enables       Limit data feeds           Validated inputs          Auth foundation
-  all monitoring        abuse detection            reduce attack surface      hardened last
-```
+**Why this grouping:**
+- Phase 1 addresses all "complete failure" pitfalls (auth broken, scraping blocked, database deleted)
+- Phase 2 addresses all "bad UX" pitfalls (timeouts, cold starts, rate limit resets)
+- Phase 3 is pure product work with no engineering risk
+
+**How this avoids pitfalls:**
+- Tackling database provider and backend deployment together prevents the 30-day Render PostgreSQL cliff
+- Fixing cookie auth and InnerTube blocking in Phase 1 means they are discovered early in a controlled environment, not during user-facing launch
+- Moving rate limiting to PostgreSQL before API launch prevents abusable API from day one
+- Separating deployment (Phase 1-2) from productization (Phase 3) means the app can be validated with internal testing before external users arrive
 
 ### Research Flags
 
-**Phases needing deeper research during planning:**
-- **Phase 1:** Prisma transaction patterns — research `SELECT FOR UPDATE` syntax and isolation level behavior with PostgreSQL to ensure correct row locking
-- **Phase 4:** CSRF integration — research csrf-csrf configuration for Next.js frontend token handling and verify compatibility with existing auth flow
+**Phases likely needing deeper research during planning:**
+- **Phase 1:** YouTube Data API v3 integration — need to verify quota math (10,000 units/day = how many analyses realistically?), understand `commentThreads.list` vs `comments.list` difference, test pagination for videos with 1,000+ comments
+- **Phase 2:** PostgreSQL-backed rate limiting — need to choose implementation (rate-limit-postgresql package vs custom table), test performance impact, design schema for sliding window counters
 
 **Phases with standard patterns (skip research-phase):**
-- **Phase 2:** Rate limiting patterns well-documented in express-rate-limit and rate-limiter-flexible docs
-- **Phase 3:** Input validation and sanitization are standard OWASP patterns with clear implementation guides
+- **Phase 3:** API documentation and pricing — OpenAPI spec generation is well-documented, pricing page is standard web dev, no novel research needed
 
 ## Confidence Assessment
 
 | Area | Confidence | Notes |
 |------|------------|-------|
-| Stack | HIGH | All recommended packages are official OWASP/Express community standards with active maintenance; alternatives evaluated and rejected with clear rationale |
-| Features | HIGH | Table stakes derived from OWASP Top 10 2025 + codebase vulnerability audit; differentiators based on industry anti-abuse patterns |
-| Architecture | HIGH | Integration points verified via codebase audit; Prisma transaction patterns confirmed in official docs; middleware ordering tested in existing stack |
-| Pitfalls | HIGH | All critical pitfalls confirmed via actual codebase bugs (cookieParser, apiKeyRateLimit stub, credit race condition found by grep/audit) |
+| Stack | HIGH | Vercel/Render/Neon recommendations verified against official docs and multiple community sources. All free tier limits cross-referenced. Alternative platforms evaluated and ruled out with clear rationale. |
+| Features | MEDIUM | Competitor pricing found for established tools (vidIQ, TubeBuddy, Social Blade) but RapidAPI marketplace pricing often behind login walls. Credit-based pricing model validated by multiple SaaS pricing reports. Feature differentiation (7 emotions, bundled pipeline) confirmed unique via web search. |
+| Architecture | HIGH | Split deployment topology matches existing codebase structure (separate frontend/backend). Same-server dual-auth pattern confirmed by auditing middleware code. All integration points (Prisma, CORS, env vars) verified in codebase. |
+| Pitfalls | HIGH | All critical pitfalls confirmed by direct codebase audit + official documentation. Cookie auth issues verified in Next.js GitHub discussions. InnerTube blocking confirmed in yt-dlp and youtube-transcript-api issue trackers. Gemini quota reduction confirmed on official pricing page. Render free tier behavior confirmed in docs and community forums. |
 
 **Overall confidence:** HIGH
 
-All recommendations are grounded in official documentation (Prisma, Express, OWASP), community consensus (csrf-csrf as csurf successor), and direct codebase audit. No speculative features or experimental packages. The only MEDIUM-confidence area is exact transaction retry rates under load (requires real traffic profiling), but the mitigation (optimistic locking version field) is standard practice.
+Research is comprehensive and actionable. All critical risks have documented prevention strategies. Recommended stack is validated against official platform limits. Architecture preserves existing codebase structure.
 
 ### Gaps to Address
 
-- **Transaction retry rates under concurrent load:** Research identifies the pattern (Serializable isolation + optimistic locking) but cannot predict retry frequency without load testing. Plan to add monitoring on transaction retries and adjust isolation level if retry rate exceeds 5%.
+**YouTube Data API v3 quota budgeting:** Research confirms 10,000 units/day but the exact per-video cost depends on comment volume and whether `replies` part is requested. Need to instrument actual usage in Phase 1 to validate that free quota supports the target user base.
 
-- **Disposable email domain list maintenance:** Using a static blocklist (disposable-email-domains npm package) requires periodic updates as new domains emerge. Plan to add a cron job or manual review process for updating the list quarterly.
+**Gemini 2.5 Flash reliability:** Free tier quotas are confirmed at 250 RPD, but community reports suggest some accounts get as low as 20-50 RPD. Need to monitor actual error rates in production and have a plan for "all keys exhausted" fallback (show cached results only, queue requests, upgrade to paid tier).
 
-- **Rate limit tuning:** Research provides starting limits (10/hr analyze for free tier, 60 req/min per key) but actual optimal limits require real usage data. Plan to start conservative and adjust based on monitoring after launch.
+**Rate limiting performance:** Moving rate limit state to PostgreSQL adds a database query to every request. For free-tier Neon with auto-suspend, this could add 1-3s latency on the first request after idle. Need to measure and potentially implement local caching with database write-through.
 
-- **CSRF token handling in Next.js frontend:** The csrf-csrf package is backend-only. During Phase 4 planning, research Next.js patterns for reading CSRF cookies and injecting X-CSRF-Token headers. The existing frontend auth code may need refactoring.
+**Cookie auth on cross-origin:** Research confirms `__Host-` prefix is incompatible with cross-origin setups, but the optimal fix (same-origin proxy vs cross-origin-compatible cookies) depends on whether Vercel rewrites introduce unacceptable latency. Need to test both approaches in Phase 1.
 
-- **Refresh token rotation migration:** Implementing token rotation (Phase 4 differentiator) requires a migration strategy for existing sessions. Plan to either force re-login for all users (acceptable for a solo project pre-launch) or implement graceful migration where old-style tokens continue working until natural expiry.
+**Render sleep timer in practice:** UptimeRobot pinging every 14 min should prevent sleep, but need to verify this actually works (some reports suggest Render may still sleep under certain conditions). If pinging fails, fallback is accept cold starts or upgrade to Starter ($7/month).
 
 ## Sources
 
 ### Primary (HIGH confidence)
-- [Prisma Transactions Documentation](https://www.prisma.io/docs/orm/prisma-client/queries/transactions) — interactive transactions, isolation levels, SELECT FOR UPDATE patterns
-- [OWASP Node.js Security Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Nodejs_Security_Cheat_Sheet.html) — input validation, session management, CSRF defense
-- [OWASP Top 10:2025](https://owasp.org/Top10/2025/en/) — current web application security risks
-- [Express.js Security Best Practices](https://expressjs.com/en/advanced/best-practice-security.html) — helmet, rate limiting, CORS configuration
-- [csrf-csrf npm package](https://www.npmjs.com/package/csrf-csrf) — Double Submit Cookie implementation, csurf deprecation rationale
-- [rate-limiter-flexible GitHub](https://github.com/animir/node-rate-limiter-flexible) — atomic counters, per-key patterns
-- [sanitize-html npm package](https://www.npmjs.com/package/sanitize-html) — server-side HTML sanitization
-- [Helmet.js documentation](https://helmetjs.github.io/) — security header configuration
-- Direct codebase audit — all file paths and bugs verified via grep/read
+
+**Stack research:**
+- [Vercel Pricing](https://vercel.com/pricing) — Plan limits and feature comparison
+- [Vercel Hobby Plan Docs](https://vercel.com/docs/plans/hobby) — Free tier specifications
+- [Render Free Docs](https://render.com/docs/free) — 750 hours/month, 15-min sleep, 512 MB RAM
+- [Render PostgreSQL Docs](https://render.com/docs/postgresql-refresh) — 30-day expiry confirmation
+- [Neon Plans](https://neon.com/docs/introduction/plans) — Free tier: 0.5 GB, 100 CU-hours, no expiry
+- [Neon Pricing](https://neon.com/pricing) — Upgrade paths and limits
+- [Gemini API Pricing](https://ai.google.dev/gemini-api/docs/pricing) — Free tier token costs
+- [Gemini Rate Limits](https://ai.google.dev/gemini-api/docs/rate-limits) — 250 RPD for Flash free tier
+
+**Features research:**
+- [Social Blade Developers](https://socialblade.com/developers) — Credit-based API model
+- [RapidAPI Twinword Sentiment Pricing](https://rapidapi.com/twinword/api/sentiment-analysis/pricing) — $19-250/month tiers
+- [Apify YouTube Comments Scraper](https://apify.com/streamers/youtube-comments-scraper) — $0.50/1K comments benchmark
+- [YouTube Data API Quota Calculator](https://developers.google.com/youtube/v3/determine_quota_cost) — Per-operation unit costs
+
+**Architecture research:**
+- [Vercel Functions Limitations](https://vercel.com/docs/functions/limitations) — 10-60s timeout depending on plan
+- [Neon Prisma Guide](https://neon.com/docs/guides/prisma) — Dual connection string setup
+- [Neon Connection Pooling](https://neon.com/docs/connect/connection-pooling) — PgBouncer configuration
+
+**Pitfalls research:**
+- [Wisp CMS: Next.js 15 Cookies](https://www.wisp.blog/blog/why-your-nextjs-15-cookies-work-locally-but-break-in-production-and-how-to-fix-it) — SameSite issues
+- [yt-dlp Issue #9890](https://github.com/yt-dlp/yt-dlp/issues/9890) — YouTube datacenter IP blocking
+- [youtube-transcript-api Issue #511](https://github.com/jdepoix/youtube-transcript-api/issues/511) — InnerTube blocking from servers
 
 ### Secondary (MEDIUM confidence)
-- [API Rate Limiting and Abuse Prevention in Node.js](https://arunangshudas.com/blog/api-rate-limiting-and-abuse-prevention-strategies-in-node-js-for-high-traffic-apis/) — per-user rate limiting patterns
-- [How Bots Exploit Free Tiers in AI SaaS](https://securityboulevard.com/2025/02/how-bots-and-fraudsters-exploit-free-tiers-in-ai-saas/) — 33% disposable email usage statistic
-- [JWT Security Best Practices (Curity)](https://curity.io/resources/learn/jwt-best-practices/) — separate secrets per token type
-- [SameSite Cookie Bypass Techniques (PortSwigger)](https://portswigger.net/web-security/csrf/bypassing-samesite-restrictions) — when SameSite alone is insufficient
-- [10 Prisma Transaction Patterns That Avoid Deadlocks](https://medium.com/@connect.hashblock/10-prisma-transaction-patterns-that-avoid-deadlocks-4f52a174760b) — practical transaction patterns
+
+**Pricing strategy:**
+- [Growth Unhinged: 2025 SaaS Pricing](https://www.growthunhinged.com/p/2025-state-of-saas-pricing-changes) — Credit model trend (79 of 500 companies)
+- [SaaS Credits System Guide](https://colorwhistle.com/saas-credits-system-guide/) — Credit-based pricing patterns
+- [Freemius Micro-SaaS Pricing](https://freemius.com/blog/micro-saas-pricing-strategies/) — Solo project pricing lessons
+
+**Platform comparisons:**
+- [Northflank: Render vs Vercel](https://northflank.com/blog/render-vs-vercel) — Platform comparison 2026
+- [Koyeb: PostgreSQL Free Tiers 2026](https://www.koyeb.com/blog/top-postgresql-database-free-tiers-in-2026) — Database comparison
 
 ### Tertiary (LOW confidence, needs validation)
-- [Fingerprint.js for Duplicate Account Prevention](https://fingerprint.com/blog/prevent-multiple-signups-tutorial) — device fingerprinting (commercial solution, deferred to v2+)
-- [Refresh Tokens Are Trickier Than Developers Think](https://medium.com/node-js-cybersecurity/refresh-tokens-are-trickier-than-many-developers-think-46190800ff92) — rotation edge cases
+
+- NoxInfluencer pricing ($239/mo) — Single source, could not verify
+- RapidAPI marketplace prices — Many behind login walls
+- Komprehend pricing ($79/mo) — Single source
 
 ---
 *Research completed: 2026-02-22*
