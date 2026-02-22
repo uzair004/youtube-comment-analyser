@@ -25,7 +25,8 @@ const transcriptInsightsRoutes = require('./routes/transcriptInsights')
 const blogRoutes = require('./routes/blog')
 const newsletterRoutes = require('./routes/newsletter')
 const { requestIdMiddleware, notFoundHandler, errorHandler } = require('./middleware/errorHandler')
-const { securityLogger } = require('./lib/logger')
+const { securityLogger, creditLogger } = require('./lib/logger')
+const { cleanupExpiredKeys } = require('../services/credits/idempotencyService')
 
 // Rate Limiting Configuration
 // General API limiter - generous for normal browsing
@@ -298,6 +299,18 @@ app.use(errorHandler)
 app.listen(PORT, () => {
   console.log(`Server running on http://localhost:${PORT}`)
   console.log(`API available at http://localhost:${PORT}/api`)
+
+  // Cleanup expired idempotency keys on startup and every hour
+  cleanupExpiredKeys().catch(err =>
+    creditLogger.error({ event: 'idempotency_cleanup_error', error: err.message }, 'Failed to cleanup expired idempotency keys')
+  )
+
+  const CLEANUP_INTERVAL = 60 * 60 * 1000 // 1 hour
+  setInterval(() => {
+    cleanupExpiredKeys().catch(err =>
+      creditLogger.error({ event: 'idempotency_cleanup_error', error: err.message }, 'Failed to cleanup expired idempotency keys')
+    )
+  }, CLEANUP_INTERVAL)
 })
 
 module.exports = app

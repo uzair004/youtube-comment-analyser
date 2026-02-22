@@ -10,6 +10,7 @@ const {
   skipCreditDeduction,
   CREDIT_COSTS,
 } = require('../middleware/credits')
+const { idempotencyMiddleware } = require('../middleware/idempotency')
 const { setResourceInfo, markAsCached } = require('../middleware/usage')
 
 /**
@@ -114,6 +115,7 @@ router.get('/:id/transcript-insights', optionalAuth, async (req, res, next) => {
 router.post(
   '/:id/transcript-insights/analyze',
   optionalAuth,
+  idempotencyMiddleware,
   creditDeductionMiddleware('TRANSCRIPT_ANALYSIS', CREDIT_COSTS.TRANSCRIPT_ANALYSIS),
   async (req, res, next) => {
     try {

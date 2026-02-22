@@ -7,6 +7,7 @@ const {
   skipCreditDeduction,
   CREDIT_COSTS,
 } = require('../middleware/credits')
+const { idempotencyMiddleware } = require('../middleware/idempotency')
 const { setResourceInfo, markAsCached } = require('../middleware/usage')
 const db = require('../../db')
 
@@ -54,6 +55,7 @@ function extractVideoId(url) {
 router.post(
   '/',
   optionalAuth,
+  idempotencyMiddleware,
   creditDeductionMiddleware('VIDEO_ANALYSIS', CREDIT_COSTS.VIDEO_ANALYSIS),
   async (req, res, _next) => {
     try {
