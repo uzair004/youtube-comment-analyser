@@ -49,6 +49,14 @@ Users can instantly understand the emotional landscape of any YouTube video's co
 
 ### Active
 
+<!-- v1.2 Market Research — current milestone -->
+- [ ] Deployment infrastructure research with real cost analysis ($0 free-tier target)
+- [ ] Competitor landscape research (vidIQ, TubeBuddy, Social Blade, RapidAPI, Apify, solo projects)
+- [ ] API catalog definition — what endpoints to offer, grouped by capability
+- [ ] Pricing model research — competitor pricing, cost-to-serve, recommended tiers
+- [ ] Decision documents: deployment recommendation + API offering & pricing plan
+
+<!-- Deferred to post-v1.2 implementation milestone -->
 - [ ] API key endpoint scoping and granular permissions
 - [ ] Security headers (Helmet CSP, HSTS, X-Frame-Options)
 - [ ] Duplicate account detection via server-side fingerprinting
@@ -61,6 +69,18 @@ Users can instantly understand the emotional landscape of any YouTube video's co
 - Persistent search input in navbar (search only on home page) — accepted tech debt from v1.0
 - Light mode toggle — dark-mode-only by design
 - Redis-backed rate limiting — in-memory sufficient for single-instance deployment
+
+## Context
+
+## Current Milestone: v1.2 Market Research
+
+**Goal:** Research-backed decisions for deployment infrastructure ($0 free tiers) and API offering/pricing, grounded in comprehensive competitor analysis — no code, only decisions.
+
+**Target features:**
+- Deployment strategy: where to host Next.js + Express + PostgreSQL for $0, with real free-tier limits and gotchas
+- API catalog: what endpoints to expose (comments, emotion analysis, transcript, insights, comparison), grouped by capability
+- Pricing model: competitor-benchmarked pricing tiers, cost-to-serve analysis, recommended model
+- Decision documents ready to implement in the next milestone
 
 ## Context
 
@@ -116,4 +136,4 @@ Users can instantly understand the emotional landscape of any YouTube video's co
 | Pino structured logging | JSON in prod, pino-pretty in dev; child loggers per domain | ✓ Good — queryable security events |
 
 ---
-*Last updated: 2026-02-22 after v1.1 milestone completion*
+*Last updated: 2026-02-22 after v1.2 milestone started*

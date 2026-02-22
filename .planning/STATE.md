@@ -5,13 +5,14 @@
 See: .planning/PROJECT.md (updated 2026-02-22)
 
 **Core value:** Users can instantly understand the emotional landscape of any YouTube video's comments
-**Current focus:** Planning next milestone
+**Current focus:** v1.2 Market Research
 
 ## Current Position
 
-Milestone: v1.1 Security Hardening — SHIPPED 2026-02-22
-Status: Milestone complete, archived to .planning/milestones/
-Last activity: 2026-02-22 — Milestone v1.1 archived
+Phase: Not started (defining requirements)
+Plan: —
+Status: Defining requirements
+Last activity: 2026-02-22 — Milestone v1.2 started
 
 ## Performance Metrics
 
@@ -39,5 +40,5 @@ None.
 ## Session Continuity
 
 Last session: 2026-02-22
-Stopped at: Milestone v1.1 archived
+Stopped at: Milestone v1.2 started — defining requirements
 Resume file: None
