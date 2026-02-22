@@ -25,8 +25,10 @@ const transcriptInsightsRoutes = require('./routes/transcriptInsights')
 const blogRoutes = require('./routes/blog')
 const newsletterRoutes = require('./routes/newsletter')
 const { requestIdMiddleware, notFoundHandler, errorHandler } = require('./middleware/errorHandler')
-const { securityLogger, creditLogger } = require('./lib/logger')
+const { securityLogger, creditLogger, authLogger } = require('./lib/logger')
 const { cleanupExpiredKeys } = require('../services/credits/idempotencyService')
+const { cleanupExpiredRefreshTokens } = require('../services/auth/authService')
+const { csrfProtection } = require('./middleware/csrf')
 
 // Rate Limiting Configuration
 // General API limiter - generous for normal browsing
@@ -163,7 +165,7 @@ app.use(cors({
     }
   },
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
-  allowedHeaders: ['Content-Type', 'Authorization', 'X-API-Key'],
+  allowedHeaders: ['Content-Type', 'Authorization', 'X-API-Key', 'x-csrf-token'],
   credentials: true,
   maxAge: 86400, // Cache preflight for 24 hours
 }))
@@ -177,6 +179,10 @@ app.use(cookieParser())
 
 // Request ID for error tracking
 app.use(requestIdMiddleware)
+
+// CSRF protection (after cookieParser and requestId, before routes)
+// Skips API key requests and non-cookie-authenticated requests
+app.use(csrfProtection)
 
 // API Version header
 const API_VERSION = '1.0.0'
@@ -305,10 +311,18 @@ app.listen(PORT, () => {
     creditLogger.error({ event: 'idempotency_cleanup_error', error: err.message }, 'Failed to cleanup expired idempotency keys')
   )
 
+  // Cleanup expired refresh tokens on startup
+  cleanupExpiredRefreshTokens().catch(err =>
+    authLogger.error({ event: 'refresh_token_cleanup_error', error: err.message }, 'Failed to cleanup expired refresh tokens')
+  )
+
   const CLEANUP_INTERVAL = 60 * 60 * 1000 // 1 hour
   setInterval(() => {
     cleanupExpiredKeys().catch(err =>
       creditLogger.error({ event: 'idempotency_cleanup_error', error: err.message }, 'Failed to cleanup expired idempotency keys')
+    )
+    cleanupExpiredRefreshTokens().catch(err =>
+      authLogger.error({ event: 'refresh_token_cleanup_error', error: err.message }, 'Failed to cleanup expired refresh tokens')
     )
   }, CLEANUP_INTERVAL)
 })

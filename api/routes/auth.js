@@ -14,6 +14,7 @@ const authService = require('../../services/auth/authService')
 const { prisma } = require('../../db')
 const { generateVerificationToken, sendVerificationEmail } = require('../../services/auth/emailService')
 const { sanitizeText } = require('../lib/sanitize')
+const { generateCsrfToken } = require('../middleware/csrf')
 
 // ============ Validation Schemas ============
 
@@ -58,6 +59,15 @@ const resendVerificationSchema = z.object({
 })
 
 // ============ Routes ============
+
+/**
+ * GET /api/v1/auth/csrf-token
+ * Get a CSRF token for SPA use (Double Submit Cookie pattern)
+ */
+router.get('/csrf-token', (req, res) => {
+  const csrfToken = generateCsrfToken(req, res)
+  res.json({ success: true, data: { csrfToken } })
+})
 
 /**
  * POST /api/v1/auth/register
