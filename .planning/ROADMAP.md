@@ -58,10 +58,10 @@ Plans:
 **Success Criteria** (what must be TRUE):
   1. An API key with a configured rate limit is blocked after exceeding its allowed requests per window, receiving a 429 response
   2. Burst request patterns (e.g., 50 requests in 1 second) trigger automatic throttling and produce a security log entry
-**Plans**: TBD
+**Plans**: 1 plan
 
 Plans:
-- [ ] 11-01: TBD
+- [ ] 11-01-PLAN.md — In-memory per-key rate limiting (sliding window), burst detection with progressive throttling, wired into requireAuth
 
 ### Phase 12: OWASP Hardening & Token Security
 **Goal**: All API inputs are validated, user content is XSS-safe, cookie-authenticated mutations are CSRF-protected, and tokens use separate secrets with rotation
