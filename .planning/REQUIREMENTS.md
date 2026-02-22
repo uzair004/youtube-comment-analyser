@@ -12,7 +12,7 @@ Requirements for security hardening milestone. Each maps to roadmap phases.
 - [x] **AUTH-01**: cookieParser middleware is registered so cookie-based JWT auth functions correctly
 - [x] **AUTH-02**: JWT secret fallback is removed -- app refuses to start without explicit JWT_SECRET env var
 - [x] **AUTH-03**: CORS configuration allows X-API-Key header for browser-based API key auth
-- [ ] **AUTH-04**: Access, refresh, and email verification tokens use separate JWT secrets
+- [x] **AUTH-04**: Access, refresh, and email verification tokens use separate JWT secrets
 - [ ] **AUTH-05**: Refresh tokens are rotated on each use and old tokens are revoked
 
 ### Credit Integrity
@@ -76,7 +76,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | AUTH-01 | Phase 9 | Complete |
 | AUTH-02 | Phase 9 | Complete |
 | AUTH-03 | Phase 9 | Complete |
-| AUTH-04 | Phase 12 | Pending |
+| AUTH-04 | Phase 12 | Complete |
 | AUTH-05 | Phase 12 | Pending |
 | CRED-01 | Phase 10 | Complete |
 | CRED-02 | Phase 10 | Complete |
