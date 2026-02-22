@@ -16,7 +16,7 @@ Enforce per-key rate limits on all API endpoints and detect/throttle abusive usa
 ### Rate limit strategy
 - Global rate limit per API key (single bucket across all endpoints, not per-endpoint)
 - Sliding window algorithm for fair request distribution
-- Redis-backed storage for rate limit state (persistent across restarts, supports horizontal scaling)
+- In-memory storage for rate limit state (no Redis — avoid extra dependency not needed elsewhere). Resets on restart are acceptable.
 - Default limit: 60 requests per minute per API key
 
 ### Abuse detection
@@ -25,11 +25,16 @@ Enforce per-key rate limits on all API endpoints and detect/throttle abusive usa
 - No database flagging or external notifications — log-only approach, reviewed via log monitoring
 - Rate limit headers (X-RateLimit-Remaining, Retry-After) included only on 429 responses, not on every request
 
+### Deployment context
+- APIs will be published on RapidAPI / Apify or similar platforms
+- Those platforms handle payments, API key management, and some usage tracking
+- Simplify where the platform already provides capabilities — don't over-engineer what the host handles
+
 ### Claude's Discretion
 - Escalation model for repeated abuse (auto-suspend after N violations vs throttle-only)
 - Exact burst detection thresholds (requests per second that trigger throttling)
 - Throttle delay curve (how aggressively delays increase)
-- Redis key structure and TTL management
+- In-memory data structure design and cleanup strategy
 
 </decisions>
 
