@@ -9,7 +9,9 @@ const requiredVars = {
     'POSTGRES_PASSWORD',
   ],
   always: [
-    'JWT_SECRET',
+    'JWT_ACCESS_SECRET',
+    'JWT_REFRESH_SECRET',
+    'JWT_EMAIL_SECRET',
   ],
 }
 

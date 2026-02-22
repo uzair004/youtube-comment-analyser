@@ -14,7 +14,9 @@ const { authLogger } = require('../lib/logger')
 const { burstDetector } = require('./burstDetector')
 const { apiKeyRateLimiter } = require('./apiKeyRateLimiter')
 
-const JWT_SECRET = process.env.JWT_SECRET
+const JWT_ACCESS_SECRET = process.env.JWT_ACCESS_SECRET
+const JWT_REFRESH_SECRET = process.env.JWT_REFRESH_SECRET
+const JWT_EMAIL_SECRET = process.env.JWT_EMAIL_SECRET
 const JWT_EXPIRES_IN = process.env.JWT_EXPIRES_IN || '15m'
 const JWT_REFRESH_EXPIRES_IN = process.env.JWT_REFRESH_EXPIRES_IN || '7d'
 
@@ -33,7 +35,7 @@ function generateAccessToken(user) {
       role: user.role,
       type: 'access',
     },
-    JWT_SECRET,
+    JWT_ACCESS_SECRET,
     { expiresIn: JWT_EXPIRES_IN }
   )
 }
@@ -49,19 +51,45 @@ function generateRefreshToken(user) {
       userId: user.id,
       type: 'refresh',
     },
-    JWT_SECRET,
+    JWT_REFRESH_SECRET,
     { expiresIn: JWT_REFRESH_EXPIRES_IN }
   )
 }
 
 /**
- * Verify JWT token
- * @param {string} token - JWT token to verify
+ * Verify JWT access token
+ * @param {string} token - JWT access token to verify
  * @returns {Object|null} Decoded token payload or null if invalid
  */
-function verifyToken(token) {
+function verifyAccessToken(token) {
   try {
-    return jwt.verify(token, JWT_SECRET)
+    return jwt.verify(token, JWT_ACCESS_SECRET)
+  } catch {
+    return null
+  }
+}
+
+/**
+ * Verify JWT refresh token
+ * @param {string} token - JWT refresh token to verify
+ * @returns {Object|null} Decoded token payload or null if invalid
+ */
+function verifyRefreshToken(token) {
+  try {
+    return jwt.verify(token, JWT_REFRESH_SECRET)
+  } catch {
+    return null
+  }
+}
+
+/**
+ * Verify JWT email verification token
+ * @param {string} token - JWT email verification token to verify
+ * @returns {Object|null} Decoded token payload or null if invalid
+ */
+function verifyEmailToken(token) {
+  try {
+    return jwt.verify(token, JWT_EMAIL_SECRET)
   } catch {
     return null
   }
@@ -180,7 +208,7 @@ async function requireAuth(req, res, next) {
   // Try JWT token
   const token = extractToken(req)
   if (token) {
-    const payload = verifyToken(token)
+    const payload = verifyAccessToken(token)
 
     if (!payload) {
       authLogger.warn({ event: 'auth_rejected', reason: 'invalid_or_expired_token', ip: req.ip, userAgent: req.headers['user-agent'], path: req.path, method: req.method }, 'Authentication rejected')
@@ -316,8 +344,12 @@ module.exports = {
   // JWT utilities
   generateAccessToken,
   generateRefreshToken,
-  verifyToken,
-  JWT_SECRET,
+  verifyAccessToken,
+  verifyRefreshToken,
+  verifyEmailToken,
+  JWT_ACCESS_SECRET,
+  JWT_REFRESH_SECRET,
+  JWT_EMAIL_SECRET,
   JWT_EXPIRES_IN,
   JWT_REFRESH_EXPIRES_IN,
 
