@@ -5,24 +5,24 @@
 See: .planning/PROJECT.md (updated 2026-02-22)
 
 **Core value:** Users can instantly understand the emotional landscape of any YouTube video's comments
-**Current focus:** Phase 10 - Credit System Integrity
+**Current focus:** Phase 10 - Credit System Integrity (Complete)
 
 ## Current Position
 
 Milestone: v1.1 Security Hardening
 Phase: 10 of 12 (Credit System Integrity)
-Plan: 1 of 2 complete
-Status: Executing Phase 10
-Last activity: 2026-02-22 -- Completed 10-01-PLAN.md
+Plan: 2 of 2 complete
+Status: Phase 10 Complete
+Last activity: 2026-02-22 -- Completed 10-02-PLAN.md
 
-Progress: [███░░░░░░░] 30%
+Progress: [████░░░░░░] 40%
 
 ## Performance Metrics
 
 **v1.1 Velocity:**
-- Total plans completed: 3
+- Total plans completed: 4
 - Average duration: 3 min
-- Total execution time: 0.15 hours
+- Total execution time: 0.18 hours
 
 **v1.0 Reference:** 20 plans, 2.8 hours, 9 min avg
 
@@ -31,7 +31,7 @@ Progress: [███░░░░░░░] 30%
 | Phase | Plans | Total | Avg/Plan |
 |-------|-------|-------|----------|
 | 09 - Foundation & Security Logging | 2/2 | 6 min | 3 min |
-| 10 - Credit System Integrity | 1/2 | 3 min | 3 min |
+| 10 - Credit System Integrity | 2/2 | 5 min | 2.5 min |
 
 *Updated after each plan completion*
 
@@ -48,6 +48,9 @@ Progress: [███░░░░░░░] 30%
 - Phase 10-01: MAX_RETRIES=3 for version conflict retries before user-facing error
 - Phase 10-01: disposable-email-domains-js for signup email validation (community blocklist)
 - Phase 10-01: Disposable email check at signup only; existing accounts unaffected
+- Phase 10-02: Idempotency is optional -- requests without Idempotency-Key header proceed normally
+- Phase 10-02: Idempotency save is fire-and-forget to avoid blocking the response
+- Phase 10-02: On middleware errors, requests proceed without idempotency rather than blocking
 
 ### Pending Todos
 
@@ -62,5 +65,5 @@ None.
 ## Session Continuity
 
 Last session: 2026-02-22
-Stopped at: Completed 10-01-PLAN.md
+Stopped at: Completed 10-02-PLAN.md (Phase 10 complete)
 Resume file: None
