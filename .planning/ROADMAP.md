@@ -42,11 +42,11 @@ Research-backed decision documents for deployment infrastructure, API offering, 
   2. A deployment recommendation document exists selecting specific platforms for frontend, backend, and database, with rationale referencing free-tier limits, gotchas, and anti-patterns from research
   3. Every risk entry cross-references which deployment decision it influences (traceability between risk and platform choice)
   4. Cost ceiling analysis exists showing at what user/request threshold each platform's free tier breaks
-**Plans**: TBD
+**Plans**: 2 plans
 
 Plans:
-- [ ] 13-01: Risk register document
-- [ ] 13-02: Deployment recommendation document
+- [ ] 13-01-PLAN.md -- Risk register document with 7 risk cards (RISK-01 through RISK-07)
+- [ ] 13-02-PLAN.md -- Deployment recommendation with platform selection, cost ceiling, and traceability matrix (DEPLOY-01)
 
 ### Phase 14: API Endpoint Specifications
 **Goal**: Every product endpoint the API will offer is fully defined with request/response schemas and credit costs, ready for implementation
