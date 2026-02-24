@@ -1464,3 +1464,105 @@ Sum of individual endpoint costs. No bundle discount.
 - `force_refresh: true` re-runs all analyses from scratch.
 - Even with cached sub-results, the async job flow is followed (job_id returned, poll for results).
 - Each sub-result's data reflects whether it was freshly computed or from cache, but the bundle always charges full cost regardless.
+
+---
+
+## 5. Credit Cost Summary Table
+
+All credit costs are **placeholders** -- exact values finalized in Phase 16 with cost-to-serve analysis.
+
+| Endpoint | Credit Cost Formula | Floor | Ceiling | Free/Paid | When Charged |
+|----------|-------------------|-------|---------|-----------|--------------|
+| Comment Fetch | `ceil(limit / 50)` | 1 | 4 | Paid | On response (sync) |
+| Emotion Analysis | `ceil(comment_count / 25)` | 1 | 8 | Paid | On job completion (async) |
+| Transcript + Insights | `ceil(duration_minutes / 10)` | 1 | 12 | Paid | On job completion (async) |
+| Multi-Video Comparison | 0 (flat) | 0 | 0 | Free | N/A |
+| Emotion Leaderboard | 0 (flat) | 0 | 0 | Free | N/A |
+| Full Analysis Bundle | Sum of parts (no discount) | 3 | 24 | Paid | On job completion (async) |
+| Job Polling | 0 (flat) | 0 | 0 | Free | N/A |
+
+**Notes:**
+- Cache hits cost 0 credits on individual endpoints (when `force_refresh` is `false`).
+- The Full Analysis Bundle always charges full cost regardless of which sub-parts were cached.
+- Async endpoints charge on job completion, not on submission. Failed/timed-out jobs are not charged.
+- The Transcript + Insights endpoint charges 0 credits when no transcript is available.
+
+---
+
+## 6. Endpoint Summary Matrix
+
+Quick-reference table for all API endpoints.
+
+| Endpoint | Method | URL Path | Behavior | Auth Required | Credit Cost | Cacheable |
+|----------|--------|----------|----------|---------------|-------------|-----------|
+| Comment Fetch | POST | `/api/v1/comments` | SYNC | Yes | 1-4 credits | Yes |
+| Emotion Analysis | POST | `/api/v1/emotions/analyze` | ASYNC | Yes | 1-8 credits | Yes |
+| Transcript + Insights | POST | `/api/v1/transcripts/analyze` | ASYNC | Yes | 0-12 credits | Yes |
+| Multi-Video Comparison | GET | `/api/v1/compare` | SYNC | Yes | Free | No (live query) |
+| Emotion Leaderboard | GET | `/api/v1/leaderboard` | SYNC | Yes | Free | No (live query) |
+| Full Analysis Bundle | POST | `/api/v1/analyze/full` | ASYNC | Yes | 3-24 credits | Yes |
+| Job Polling | GET | `/api/v1/jobs/{job_id}` | SYNC | Yes | Free | No |
+
+---
+
+## 7. Design Decisions & Rationale
+
+| # | Decision | Rationale |
+|---|----------|-----------|
+| 1 | **snake_case field naming** for public API | Industry standard for public APIs (Stripe, GitHub, Twilio). Existing internal routes keep camelCase. A serialization layer transforms field names at the API boundary. |
+| 2 | **Merged Transcript + Insights** into single endpoint | User decision. Simpler for developers: one call returns both transcript and AI insights. Avoids forcing two calls for tightly coupled data. |
+| 3 | **Compare requires pre-analyzed videos** (no auto-analysis) | Keeps the endpoint fast and predictable. Auto-triggering analysis would make a GET endpoint behave like a long-running POST with credit charges -- confusing. |
+| 4 | **Bundle always charges full cost** regardless of cached sub-parts | Simpler billing model. Avoids complex partial-charge calculations. Developers can use individual endpoints to benefit from per-endpoint caching savings. |
+| 5 | **Consistent async pattern** even for cached results | No mixed sync/async behavior per endpoint. Async endpoints always return a job_id, even when serving from cache (job instantly resolves). Simplifies client implementation to one code path. |
+| 6 | **Emotion set: 12 canonical values**, open-ended enum | Sourced from `constants/emotions.js` in the codebase (JOY, LOVE, SURPRISE, SADNESS, ANGER, FEAR, FUNNY, EDUCATIONAL, INSPIRING, QUESTIONS, SUGGESTIONS, SPAM). Open-ended to allow future additions without breaking clients. |
+| 7 | **Job timeout: 5 minutes (300 seconds)** | Backend runs on Render (persistent Node.js, no function timeout). Normal analysis completes in 15-60s. 5 minutes provides ample buffer for Gemini API retries while preventing zombie jobs. |
+| 8 | **Concurrency limit: 3 per API key** | Protects shared Gemini 250 RPD quota from single-user monopolization. At ~7.5 Gemini calls per analysis with 250 RPD, max ~33 analyses/day across all users. Adjustable per pricing tier in Phase 16. |
+| 9 | **Cursor format: opaque string** | Implementation detail hidden from clients. Could be base64-encoded offset or YouTube pageToken wrapper. Clients must treat cursors as opaque strings, enabling internal format changes without breaking the API contract. |
+| 10 | **Job ID format: `job_{type}_{random}`** | Self-describing (type prefix indicates which endpoint created it), non-guessable (random suffix), follows Stripe-style prefixed ID convention. More informative than bare UUIDs while remaining unique. |
+
+---
+
+## 8. Phase 13 Cross-References
+
+This specification was directly influenced by Phase 13 risk assessment and deployment decisions.
+
+| Phase 13 Reference | How It Influenced This Spec |
+|--------------------|-----------------------------|
+| **RISK-01** (Cookie auth cross-origin) | API key authentication assumed for the public API, not cookie-based. API keys avoid cross-origin complexities entirely. |
+| **RISK-02** (InnerTube migration risk) | YouTube Data API v3 assumed for comment fetching (stable, documented, quota-tracked). InnerTube scraping rejected as unreliable. |
+| **RISK-03** (Gemini 250 RPD quota) | Concurrency limit (3 per API key) and credit scaling protect the shared quota. Emotion analysis costs scale with comment count to reflect Gemini call consumption. |
+| **RISK-06** (Vercel 60s timeout) | Async job pattern adopted for heavy endpoints (Emotion Analysis, Transcript+Insights, Full Bundle). Sync reserved for lightweight read operations (Comment Fetch, Compare, Leaderboard). |
+| **DEPLOY-01** (Split deployment: Vercel + Render + Neon) | Backend on Render has no function timeout, justifying the 5-minute job timeout. pg-boss on Neon provides the async job queue infrastructure at $0 cost. |
+
+---
+
+## 9. Deferred Items
+
+The following items are explicitly **out of scope** for this specification:
+
+| Item | Reason Deferred |
+|------|----------------|
+| **Video/Channel Details Endpoint** | Not in API-01 through API-06 requirements. User requested it but agreed to defer to a future phase. |
+| **Batching (multiple videos per call)** | One video per call for simplicity. Batching adds complexity to error handling, credit charging, and response format. |
+| **Cost estimation endpoint** | Developers calculate costs from the documented formulas above. A dedicated endpoint adds maintenance burden for marginal value. |
+| **Exact credit cost values** | Finalized in Phase 16 with first-principles cost-to-serve analysis. This spec documents the formulas and scaling patterns. |
+| **Webhook delivery for job completion** | Polling is sufficient for v1. Webhooks add infrastructure complexity (delivery guarantees, retry logic, endpoint validation). |
+| **Streaming/partial responses** | Full Analysis Bundle returns one complete response. Streaming partial results adds protocol complexity. |
+
+---
+
+## 10. Next Steps
+
+### Phase 15 (API Platform Design) will define:
+- Rate limits per tier per endpoint (requests/minute, requests/day matrix)
+- Error response standardization and error handling patterns
+- API versioning strategy (URL-based versioning, deprecation timeline, backward compatibility)
+- Developer authentication flow (API key lifecycle: creation, rotation, revocation, per-request mechanism)
+- Credit balance and usage endpoints (check remaining credits, query usage history)
+
+### Phase 16 (Pricing Strategy) will finalize:
+- Exact credit costs from first-principles cost-to-serve analysis (Gemini token cost, YouTube API units, compute time, storage)
+- Pricing tiers (Free/Starter/Pro/Business) with credit allowances
+- Free tier sustainability analysis
+- Concurrency limit adjustments per pricing tier
+- Pay-as-you-go overage pricing
