@@ -114,3 +114,99 @@ Prices as of Feb 2026. Free tier limits change frequently.
 | **pg-boss** | PostgreSQL (Neon) | $0 | Scales with Neon CU | No |
 | BullMQ + Upstash | Redis (Upstash) | $0 (500K cmd/mo) | ~6,600 users at free tier | Yes |
 | BullMQ + self-hosted Redis | VPS | $5+/month | Unlimited | Yes |
+
+---
+
+## Cost Ceiling Analysis
+
+Infrastructure costs only. Gemini/YouTube API costs covered in Phase 16. Prices as of Feb 2026.
+
+### Requests-Per-User Model
+
+- 7.5 analyses/user/month (mid-point of user's 5-10 estimate)
+- ~6 HTTP requests per analysis (1 submit + 5 polls)
+- ~20 additional read-only requests per user per month
+- **Total: ~65 HTTP requests per user per month**
+- Bandwidth: ~0.20 MB/user/month (with gzip compression)
+
+### Cost at Growth Tiers
+
+| Component | 100 MAU | 1K MAU | 10K MAU |
+|-----------|---------|--------|---------|
+| Vercel Hobby | $0 | $0 | $0-20 (Pro if invocations exceeded) |
+| Render | $0 (Free) | $7 (Starter: no sleep) | $25 (Standard: 2 GB RAM) |
+| Neon | $0 (Free) | $0 (Free) | $5-19 (Launch plan) |
+| pg-boss | $0 (uses Neon) | $0 | $0 (scales with Neon) |
+| UptimeRobot | $0 | $0 | $0 |
+| **Total** | **$0** | **$7** | **$30-64** |
+
+### Free-Tier Bottleneck Analysis
+
+- **Bandwidth:** Not the bottleneck. ~500K users before Render 100 GB limit at 0.20 MB/user.
+- **Compute:** Render 512 MB RAM is the practical limit (~500-1K concurrent connections before OOM).
+- **Invocations:** Vercel 150K/month limits to ~15K MAU (at ~10 SSR page loads per user).
+- **Database:** Neon 100 CU-hrs/month sufficient to ~1K MAU with normal query patterns.
+- **Async queue costs:** pg-boss adds $0 (uses Neon). BullMQ + Upstash alternative adds $0 up to ~6,600 users, then ~$0.20/100K commands.
+- **Egress:** All platforms offer 100 GB+ free egress. At 0.20 MB/user, egress is not material below 500K MAU.
+
+### Danger Zone
+
+```
+DANGER ZONE: ~5K MAU
+At ~5,000 monthly active users, Render Free 512 MB RAM becomes insufficient.
+Render Starter ($7/month) may also hit limits. Render Standard ($25/month) kicks in.
+Combined with Neon Launch ($5-19/month), infrastructure costs hit $30-44/month
+BEFORE any API revenue. This is the threshold where monetization must be active.
+```
+
+---
+
+## Migration Path
+
+| Stage | When | Action | Monthly Cost |
+|-------|------|--------|-------------|
+| Launch | 0-500 MAU | Vercel Hobby + Render Free + Neon Free | $0 |
+| First upgrade | ~500-1K MAU | Render Free -> Render Starter (eliminate sleep) | $7 |
+| Growth | ~1K-5K MAU | Add Neon Launch for compute headroom | $12-26 |
+| Scale | ~5K-10K MAU | Render Starter -> Standard, Vercel Pro if needed | $30-64 |
+| Beyond | 10K+ MAU | Consider dedicated infra, evaluate Railway or Coolify on VPS | $100+ |
+
+---
+
+## Vendor Lock-in Assessment
+
+- **Vercel:** Low risk for this project. No edge middleware, no Vercel-specific APIs used. Standard Next.js SSR only. Can move to any Node.js host with Docker.
+- **Render:** Zero lock-in. Standard Docker/Node.js deployment. Express runs anywhere.
+- **Neon:** Zero lock-in. Standard PostgreSQL. `pg_dump` works. Any PostgreSQL host is compatible.
+- **Overall:** Stack is highly portable. Only migration cost is DNS/environment reconfiguration.
+
+---
+
+## Risk-Deployment Traceability Matrix
+
+Cross-references each risk from [RISK-REGISTER.md](./RISK-REGISTER.md) to the deployment decisions it influences.
+
+| Risk | Frontend (Vercel) | Backend (Render) | Database (Neon) | Job Queue (pg-boss) | Primary Impact |
+|------|-------------------|------------------|-----------------|---------------------|----------------|
+| RISK-01: Cookie auth cross-origin | Direct | Direct | - | - | CORS config, cookie SameSite settings between Vercel and Render domains |
+| RISK-02: InnerTube datacenter blocking | - | Direct | - | - | Render datacenter IPs trigger YouTube blocking; migration to Data API v3 needed regardless of platform |
+| RISK-03: Gemini quota (250 RPD) | - | Direct | - | Direct | Backend must enforce quota; job queue must respect daily limits and retry with backoff |
+| RISK-04: In-memory state loss | - | Direct | Direct | - | Render restarts lose state; Neon must store rate limit counters and session data |
+| RISK-05: Database provider viability | - | - | Direct | Direct | Neon selected specifically for never-expiring free tier; pg-boss depends on Neon stability |
+| RISK-06: Async pattern needed | Direct | Direct | - | Direct | Vercel frontend polls, Render backend processes, pg-boss manages job lifecycle |
+| RISK-07: Cost ceiling | Direct | Direct | Direct | Direct | All platforms have free-tier limits; cost ceiling analysis above models breakpoints |
+
+---
+
+## Next Steps
+
+- **Phase 14 (API Endpoint Specifications):** Use async job queue pattern (from RISK-06) to design sync vs async endpoints. Vercel timeout (60s/300s) informs which endpoints can be synchronous.
+- **Phase 15 (API Platform Design):** Use Gemini quota limits (RISK-03, 250 RPD) and cost ceiling (RISK-07) to set rate limit tiers. Cookie auth fix (RISK-01) informs developer auth flow.
+- **Phase 16 (Pricing Sustainability):** Use cost ceiling analysis ($0 -> $7 -> $30-64 per tier) as input to pricing sustainability model. Infrastructure costs are the floor that pricing must exceed.
+- **v1.3 Implementation:** Each risk mitigation becomes an implementation task. Deployment configuration follows platform selections documented here.
+
+---
+
+*Deployment Recommendation for: YouTube Comment Analyzer v1.2*
+*Created: 2026-02-23*
+*Prices as of Feb 2026. Verify before implementing.*
