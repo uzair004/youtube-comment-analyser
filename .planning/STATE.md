@@ -5,16 +5,16 @@
 See: .planning/PROJECT.md (updated 2026-02-22)
 
 **Core value:** Users can instantly understand the emotional landscape of any YouTube video's comments
-**Current focus:** v1.2 Market Research -- Phase 14: API Endpoint Specifications
+**Current focus:** v1.2 Market Research -- Phase 15: API Platform Design
 
 ## Current Position
 
-Phase: 14 (second of 4 in v1.2 milestone)
+Phase: 15 (third of 4 in v1.2 milestone)
 Plan: 1 of 1 in current phase
 Status: Ready
-Last activity: 2026-02-24 -- Completed 13-02 Deployment Recommendation
+Last activity: 2026-02-25 -- Completed 14-01 API Endpoint Specification
 
-Progress: [████░░░░░░] 40% (2/5 plans across 4 phases)
+Progress: [██████░░░░] 60% (3/5 plans across 4 phases)
 
 ## Performance Metrics
 
@@ -25,12 +25,13 @@ Progress: [████░░░░░░] 40% (2/5 plans across 4 phases)
 
 **v1.0 Reference:** 20 plans, 2.8 hours, 9 min avg
 
-**v1.2:** 2 plans completed
+**v1.2:** 3 plans completed
 
 | Phase | Plan | Duration | Tasks | Files |
 |-------|------|----------|-------|-------|
 | 13 | 01 | 2min | 1 | 1 |
 | 13 | 02 | 8min | 2 | 1 |
+| 14 | 01 | 6min | 2 | 1 |
 
 ## Accumulated Context
 
@@ -51,6 +52,13 @@ See PROJECT.md Key Decisions table for full history.
 - [Phase 13-02]: Same-platform preference acknowledged but split recommended for performance
 - [Phase 13-02]: Danger zone at ~5K MAU where infrastructure costs hit $30-44/month before revenue
 - [Phase 13-02]: All 7 risks mapped to deployment components via traceability matrix
+- [Phase 14-01]: snake_case for public API field naming (industry standard; internal routes keep camelCase)
+- [Phase 14-01]: Merged Transcript+Insights as single endpoint (user decision; simpler for developers)
+- [Phase 14-01]: Consistent async pattern even for cached results (no mixed sync/async per endpoint)
+- [Phase 14-01]: Bundle always charges full cost regardless of cached sub-parts (simpler billing)
+- [Phase 14-01]: 12 canonical emotions from codebase, open-ended enum for extensibility
+- [Phase 14-01]: Job timeout 5 min, concurrency limit 3 per API key, job_id format job_{type}_{random}
+- [Phase 14-01]: Credit cost formulas: ceil(limit/50) for comments, ceil(count/25) for emotions, ceil(min/10) for transcript
 
 ### Pending Todos
 
@@ -62,6 +70,6 @@ None.
 
 ## Session Continuity
 
-Last session: 2026-02-24
-Stopped at: Completed 13-02-PLAN.md
+Last session: 2026-02-25
+Stopped at: Completed 14-01-PLAN.md
 Resume file: None

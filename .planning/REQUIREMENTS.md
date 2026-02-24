@@ -13,12 +13,12 @@ Requirements for Market Research milestone. Each maps to roadmap phases. All del
 
 ### API Catalog (API)
 
-- [ ] **API-01**: Comment fetching endpoint defined with request/response schema and credit cost
-- [ ] **API-02**: Emotion analysis endpoint defined with request/response schema and credit cost
-- [ ] **API-03**: Transcript extraction endpoint defined with request/response schema and credit cost
-- [ ] **API-04**: Transcript insights endpoint defined with request/response schema and credit cost
-- [ ] **API-05**: Multi-video comparison endpoint defined with request/response schema and credit cost
-- [ ] **API-06**: Emotion leaderboard endpoint defined with request/response schema and credit cost
+- [x] **API-01**: Comment fetching endpoint defined with request/response schema and credit cost
+- [x] **API-02**: Emotion analysis endpoint defined with request/response schema and credit cost
+- [x] **API-03**: Transcript extraction endpoint defined with request/response schema and credit cost
+- [x] **API-04**: Transcript insights endpoint defined with request/response schema and credit cost
+- [x] **API-05**: Multi-video comparison endpoint defined with request/response schema and credit cost
+- [x] **API-06**: Emotion leaderboard endpoint defined with request/response schema and credit cost
 - [ ] **API-07**: Credit balance and usage endpoints documented
 - [ ] **API-08**: Rate limits per tier per endpoint documented
 - [ ] **API-09**: Standardized error response format defined across all endpoints
@@ -80,12 +80,12 @@ Deferred to implementation milestone (v1.3+).
 | Requirement | Phase | Status |
 |-------------|-------|--------|
 | DEPLOY-01 | Phase 13 | Complete |
-| API-01 | Phase 14 | Pending |
-| API-02 | Phase 14 | Pending |
-| API-03 | Phase 14 | Pending |
-| API-04 | Phase 14 | Pending |
-| API-05 | Phase 14 | Pending |
-| API-06 | Phase 14 | Pending |
+| API-01 | Phase 14 | Complete |
+| API-02 | Phase 14 | Complete |
+| API-03 | Phase 14 | Complete |
+| API-04 | Phase 14 | Complete |
+| API-05 | Phase 14 | Complete |
+| API-06 | Phase 14 | Complete |
 | API-07 | Phase 15 | Pending |
 | API-08 | Phase 15 | Pending |
 | API-09 | Phase 15 | Pending |

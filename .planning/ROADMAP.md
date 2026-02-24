@@ -27,7 +27,7 @@ See milestones/v1.1-ROADMAP.md for full details.
 Research-backed decision documents for deployment infrastructure, API offering, and pricing strategy. No code -- only decisions ready to implement in v1.3.
 
 - [x] **Phase 13: Risk Register and Deployment Decision** - Document all technical risks and select deployment platforms with rationale
-- [ ] **Phase 14: API Endpoint Specifications** - Define core product endpoints with schemas and credit costs
+- [x] **Phase 14: API Endpoint Specifications** - Define core product endpoints with schemas and credit costs
 - [ ] **Phase 15: API Platform Design** - Define API infrastructure: rate limits, errors, versioning, auth flow
 - [ ] **Phase 16: Pricing Strategy** - Competitor-benchmarked pricing tiers with cost-to-serve analysis
 
@@ -60,7 +60,7 @@ Plans:
 **Plans**: 1 plan
 
 Plans:
-- [ ] 14-01-PLAN.md -- Complete API endpoint specification with conventions, async job system, 6 endpoint definitions, credit cost summary, and cross-reference appendices (API-01 through API-06)
+- [x] 14-01-PLAN.md -- Complete API endpoint specification with conventions, async job system, 6 endpoint definitions, credit cost summary, and cross-reference appendices (API-01 through API-06)
 
 ### Phase 15: API Platform Design
 **Goal**: The API platform infrastructure is fully specified -- developers know how to authenticate, what errors look like, how rate limits work, and how the API evolves over time
@@ -100,6 +100,6 @@ Plans:
 | Phase | Milestone | Plans Complete | Status | Completed |
 |-------|-----------|----------------|--------|-----------|
 | 13. Risk Register and Deployment Decision | 2/2 | Complete    | 2026-02-24 |
-| 14. API Endpoint Specifications | v1.2 | 0/1 | Not started | - |
+| 14. API Endpoint Specifications | v1.2 | 1/1 | Complete | 2026-02-25 |
 | 15. API Platform Design | v1.2 | 0/1 | Not started | - |
 | 16. Pricing Strategy | v1.2 | 0/1 | Not started | - |
