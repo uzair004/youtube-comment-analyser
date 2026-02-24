@@ -57,10 +57,10 @@ Plans:
   2. Each endpoint has a credit cost assigned with justification (referencing cost-to-serve from Gemini tokens, YouTube API units, and compute)
   3. Request/response schemas use consistent field naming conventions and data types across all endpoints
   4. Async vs sync behavior is specified for each endpoint (referencing Vercel timeout constraints from Phase 13)
-**Plans**: TBD
+**Plans**: 1 plan
 
 Plans:
-- [ ] 14-01: Core endpoint specifications document
+- [ ] 14-01-PLAN.md -- Complete API endpoint specification with conventions, async job system, 6 endpoint definitions, credit cost summary, and cross-reference appendices (API-01 through API-06)
 
 ### Phase 15: API Platform Design
 **Goal**: The API platform infrastructure is fully specified -- developers know how to authenticate, what errors look like, how rate limits work, and how the API evolves over time
