@@ -37,13 +37,13 @@ Requirements for Market Research milestone. Each maps to roadmap phases. All del
 
 ### Risk Register (RISK)
 
-- [ ] **RISK-01**: Cookie auth cross-origin risk documented with recommended fix approach
-- [ ] **RISK-02**: InnerTube to YouTube Data API v3 migration plan documented
-- [ ] **RISK-03**: Gemini quota correction plan documented (250 RPD, not 1,500)
-- [ ] **RISK-04**: In-memory state loss mitigation plan documented
-- [ ] **RISK-05**: Database provider decision documented (Neon vs alternatives)
-- [ ] **RISK-06**: Vercel timeout mitigation strategy documented (async job polling)
-- [ ] **RISK-07**: Cost ceiling analysis -- at what usage/user threshold do free tiers break for each platform
+- [x] **RISK-01**: Cookie auth cross-origin risk documented with recommended fix approach
+- [x] **RISK-02**: InnerTube to YouTube Data API v3 migration plan documented
+- [x] **RISK-03**: Gemini quota correction plan documented (250 RPD, not 1,500)
+- [x] **RISK-04**: In-memory state loss mitigation plan documented
+- [x] **RISK-05**: Database provider decision documented (Neon vs alternatives)
+- [x] **RISK-06**: Vercel timeout mitigation strategy documented (async job polling)
+- [x] **RISK-07**: Cost ceiling analysis -- at what usage/user threshold do free tiers break for each platform
 
 ## Future Requirements
 
@@ -98,13 +98,13 @@ Deferred to implementation milestone (v1.3+).
 | PRICE-05 | Phase 16 | Pending |
 | PRICE-06 | Phase 16 | Pending |
 | PRICE-07 | Phase 16 | Pending |
-| RISK-01 | Phase 13 | Pending |
-| RISK-02 | Phase 13 | Pending |
-| RISK-03 | Phase 13 | Pending |
-| RISK-04 | Phase 13 | Pending |
-| RISK-05 | Phase 13 | Pending |
-| RISK-06 | Phase 13 | Pending |
-| RISK-07 | Phase 13 | Pending |
+| RISK-01 | Phase 13 | Complete |
+| RISK-02 | Phase 13 | Complete |
+| RISK-03 | Phase 13 | Complete |
+| RISK-04 | Phase 13 | Complete |
+| RISK-05 | Phase 13 | Complete |
+| RISK-06 | Phase 13 | Complete |
+| RISK-07 | Phase 13 | Complete |
 
 **Coverage:**
 - v1.2 requirements: 26 total

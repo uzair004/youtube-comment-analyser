@@ -99,7 +99,7 @@ Plans:
 
 | Phase | Milestone | Plans Complete | Status | Completed |
 |-------|-----------|----------------|--------|-----------|
-| 13. Risk Register and Deployment Decision | v1.2 | 0/2 | Not started | - |
+| 13. Risk Register and Deployment Decision | 1/2 | In Progress|  | - |
 | 14. API Endpoint Specifications | v1.2 | 0/1 | Not started | - |
 | 15. API Platform Design | v1.2 | 0/1 | Not started | - |
 | 16. Pricing Strategy | v1.2 | 0/1 | Not started | - |
