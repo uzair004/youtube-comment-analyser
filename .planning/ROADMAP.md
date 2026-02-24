@@ -26,7 +26,7 @@ See milestones/v1.1-ROADMAP.md for full details.
 
 Research-backed decision documents for deployment infrastructure, API offering, and pricing strategy. No code -- only decisions ready to implement in v1.3.
 
-- [ ] **Phase 13: Risk Register and Deployment Decision** - Document all technical risks and select deployment platforms with rationale
+- [x] **Phase 13: Risk Register and Deployment Decision** - Document all technical risks and select deployment platforms with rationale
 - [ ] **Phase 14: API Endpoint Specifications** - Define core product endpoints with schemas and credit costs
 - [ ] **Phase 15: API Platform Design** - Define API infrastructure: rate limits, errors, versioning, auth flow
 - [ ] **Phase 16: Pricing Strategy** - Competitor-benchmarked pricing tiers with cost-to-serve analysis
@@ -45,8 +45,8 @@ Research-backed decision documents for deployment infrastructure, API offering, 
 **Plans**: 2 plans
 
 Plans:
-- [ ] 13-01-PLAN.md -- Risk register document with 7 risk cards (RISK-01 through RISK-07)
-- [ ] 13-02-PLAN.md -- Deployment recommendation with platform selection, cost ceiling, and traceability matrix (DEPLOY-01)
+- [x] 13-01-PLAN.md -- Risk register document with 7 risk cards (RISK-01 through RISK-07)
+- [x] 13-02-PLAN.md -- Deployment recommendation with platform selection, cost ceiling, and traceability matrix (DEPLOY-01)
 
 ### Phase 14: API Endpoint Specifications
 **Goal**: Every product endpoint the API will offer is fully defined with request/response schemas and credit costs, ready for implementation
@@ -99,7 +99,7 @@ Plans:
 
 | Phase | Milestone | Plans Complete | Status | Completed |
 |-------|-----------|----------------|--------|-----------|
-| 13. Risk Register and Deployment Decision | 1/2 | In Progress|  | - |
+| 13. Risk Register and Deployment Decision | 2/2 | Complete | 2026-02-24 |
 | 14. API Endpoint Specifications | v1.2 | 0/1 | Not started | - |
 | 15. API Platform Design | v1.2 | 0/1 | Not started | - |
 | 16. Pricing Strategy | v1.2 | 0/1 | Not started | - |

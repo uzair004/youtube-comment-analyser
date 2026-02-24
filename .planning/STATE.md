@@ -5,16 +5,16 @@
 See: .planning/PROJECT.md (updated 2026-02-22)
 
 **Core value:** Users can instantly understand the emotional landscape of any YouTube video's comments
-**Current focus:** v1.2 Market Research -- Phase 13: Risk Register and Deployment Decision
+**Current focus:** v1.2 Market Research -- Phase 14: API Endpoint Specifications
 
 ## Current Position
 
-Phase: 13 (first of 4 in v1.2 milestone)
-Plan: 1 of 2 in current phase
-Status: Executing
-Last activity: 2026-02-24 -- Completed 13-01 Risk Register
+Phase: 14 (second of 4 in v1.2 milestone)
+Plan: 1 of 1 in current phase
+Status: Ready
+Last activity: 2026-02-24 -- Completed 13-02 Deployment Recommendation
 
-Progress: [██░░░░░░░░] 20% (1/5 plans across 4 phases)
+Progress: [████░░░░░░] 40% (2/5 plans across 4 phases)
 
 ## Performance Metrics
 
@@ -25,11 +25,12 @@ Progress: [██░░░░░░░░] 20% (1/5 plans across 4 phases)
 
 **v1.0 Reference:** 20 plans, 2.8 hours, 9 min avg
 
-**v1.2:** 1 plan completed
+**v1.2:** 2 plans completed
 
 | Phase | Plan | Duration | Tasks | Files |
 |-------|------|----------|-------|-------|
 | 13 | 01 | 2min | 1 | 1 |
+| 13 | 02 | 8min | 2 | 1 |
 
 ## Accumulated Context
 
@@ -45,6 +46,11 @@ See PROJECT.md Key Decisions table for full history.
 - [Phase 13-01]: Neon identified as only viable free PostgreSQL provider
 - [Phase 13-01]: pg-boss recommended for async job queue ($0 on existing Neon)
 - [Phase 13-01]: Danger zone at ~5K MAU where $25+/month infrastructure costs kick in
+- [Phase 13-02]: Vercel + Render + Neon split deployment recommended over single-platform
+- [Phase 13-02]: pg-boss recommended over BullMQ for job queue ($0 on existing Neon)
+- [Phase 13-02]: Same-platform preference acknowledged but split recommended for performance
+- [Phase 13-02]: Danger zone at ~5K MAU where infrastructure costs hit $30-44/month before revenue
+- [Phase 13-02]: All 7 risks mapped to deployment components via traceability matrix
 
 ### Pending Todos
 
@@ -57,5 +63,5 @@ None.
 ## Session Continuity
 
 Last session: 2026-02-24
-Stopped at: Completed 13-01-PLAN.md
+Stopped at: Completed 13-02-PLAN.md
 Resume file: None

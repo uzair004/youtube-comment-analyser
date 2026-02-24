@@ -9,7 +9,7 @@ Requirements for Market Research milestone. Each maps to roadmap phases. All del
 
 ### Deployment (DEPLOY)
 
-- [ ] **DEPLOY-01**: Deployment platform selection documented with rationale for each component (frontend, backend, database)
+- [x] **DEPLOY-01**: Deployment platform selection documented with rationale for each component (frontend, backend, database)
 
 ### API Catalog (API)
 
@@ -79,7 +79,7 @@ Deferred to implementation milestone (v1.3+).
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| DEPLOY-01 | Phase 13 | Pending |
+| DEPLOY-01 | Phase 13 | Complete |
 | API-01 | Phase 14 | Pending |
 | API-02 | Phase 14 | Pending |
 | API-03 | Phase 14 | Pending |
