@@ -28,7 +28,7 @@ Research-backed decision documents for deployment infrastructure, API offering, 
 
 - [x] **Phase 13: Risk Register and Deployment Decision** - Document all technical risks and select deployment platforms with rationale
 - [x] **Phase 14: API Endpoint Specifications** - Define core product endpoints with schemas and credit costs
-- [ ] **Phase 15: API Platform Design** - Define API infrastructure: rate limits, errors, versioning, auth flow
+- [x] **Phase 15: API Platform Design** - Define API infrastructure: rate limits, errors, versioning, auth flow (completed 2026-03-17)
 - [ ] **Phase 16: Pricing Strategy** - Competitor-benchmarked pricing tiers with cost-to-serve analysis
 
 ## Phase Details
@@ -101,5 +101,5 @@ Plans:
 |-------|-----------|----------------|--------|-----------|
 | 13. Risk Register and Deployment Decision | 2/2 | Complete    | 2026-02-24 |
 | 14. API Endpoint Specifications | v1.2 | Complete    | 2026-02-24 | 2026-02-25 |
-| 15. API Platform Design | v1.2 | 0/1 | Not started | - |
+| 15. API Platform Design | 1/1 | Complete   | 2026-03-17 | - |
 | 16. Pricing Strategy | v1.2 | 0/1 | Not started | - |

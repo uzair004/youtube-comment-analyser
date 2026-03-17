@@ -1,3 +1,19 @@
+---
+gsd_state_version: 1.0
+milestone: v1.2
+milestone_name: Market Research
+status: Ready
+stopped_at: Completed 15-01-PLAN.md
+last_updated: "2026-03-17T05:47:21.363Z"
+last_activity: 2026-02-25 -- Completed 14-01 API Endpoint Specification
+progress:
+  total_phases: 4
+  completed_phases: 3
+  total_plans: 4
+  completed_plans: 4
+  percent: 100
+---
+
 # Project State
 
 ## Project Reference
@@ -5,16 +21,16 @@
 See: .planning/PROJECT.md (updated 2026-02-22)
 
 **Core value:** Users can instantly understand the emotional landscape of any YouTube video's comments
-**Current focus:** v1.2 Market Research -- Phase 15: API Platform Design
+**Current focus:** v1.2 Market Research -- Phase 16: Pricing Strategy
 
 ## Current Position
 
 Phase: 15 (third of 4 in v1.2 milestone)
 Plan: 1 of 1 in current phase
-Status: Ready
-Last activity: 2026-02-25 -- Completed 14-01 API Endpoint Specification
+Status: Complete
+Last activity: 2026-03-17 -- Completed 15-01 API Platform Design
 
-Progress: [██████░░░░] 60% (3/5 plans across 4 phases)
+Progress: [██████████] 100%
 
 ## Performance Metrics
 
@@ -25,13 +41,14 @@ Progress: [██████░░░░] 60% (3/5 plans across 4 phases)
 
 **v1.0 Reference:** 20 plans, 2.8 hours, 9 min avg
 
-**v1.2:** 3 plans completed
+**v1.2:** 4 plans completed
 
 | Phase | Plan | Duration | Tasks | Files |
 |-------|------|----------|-------|-------|
 | 13 | 01 | 2min | 1 | 1 |
 | 13 | 02 | 8min | 2 | 1 |
 | 14 | 01 | 6min | 2 | 1 |
+| 15 | 01 | 4min | 2 | 1 |
 
 ## Accumulated Context
 
@@ -59,6 +76,11 @@ See PROJECT.md Key Decisions table for full history.
 - [Phase 14-01]: 12 canonical emotions from codebase, open-ended enum for extensibility
 - [Phase 14-01]: Job timeout 5 min, concurrency limit 3 per API key, job_id format job_{type}_{random}
 - [Phase 14-01]: Credit cost formulas: ceil(limit/50) for comments, ceil(count/25) for emotions, ceil(min/10) for transcript
+- [Phase 15]: Bearer auth for standalone (Authorization: Bearer sk_live_...) per industry standard
+- [Phase 15]: Response envelope drops Phase 14 success boolean; data vs error key is discriminator (Stripe pattern)
+- [Phase 15]: 15 error codes, 7 typed categories, SCREAMING_SNAKE_CASE format, flat error structure
+- [Phase 15]: 12-month deprecation timeline (announce month 0, sunset header month 6, remove month 12)
+- [Phase 15]: Rate limit headers only on 429; credit balance endpoint for proactive capacity checking
 
 ### Pending Todos
 
@@ -70,6 +92,6 @@ None.
 
 ## Session Continuity
 
-Last session: 2026-02-25
-Stopped at: Completed 14-01-PLAN.md
+Last session: 2026-03-17T05:47:21.361Z
+Stopped at: Completed 15-01-PLAN.md
 Resume file: None

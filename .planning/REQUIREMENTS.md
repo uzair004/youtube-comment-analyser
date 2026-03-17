@@ -19,11 +19,11 @@ Requirements for Market Research milestone. Each maps to roadmap phases. All del
 - [x] **API-04**: Transcript insights endpoint defined with request/response schema and credit cost
 - [x] **API-05**: Multi-video comparison endpoint defined with request/response schema and credit cost
 - [x] **API-06**: Emotion leaderboard endpoint defined with request/response schema and credit cost
-- [ ] **API-07**: Credit balance and usage endpoints documented
-- [ ] **API-08**: Rate limits per tier per endpoint documented
-- [ ] **API-09**: Standardized error response format defined across all endpoints
-- [ ] **API-10**: API versioning and deprecation strategy documented
-- [ ] **API-11**: Developer authentication flow documented (API key lifecycle)
+- [x] **API-07**: Credit balance and usage endpoints documented
+- [x] **API-08**: Rate limits per tier per endpoint documented
+- [x] **API-09**: Standardized error response format defined across all endpoints
+- [x] **API-10**: API versioning and deprecation strategy documented
+- [x] **API-11**: Developer authentication flow documented (API key lifecycle)
 
 ### Pricing Strategy (PRICE)
 
@@ -86,11 +86,11 @@ Deferred to implementation milestone (v1.3+).
 | API-04 | Phase 14 | Complete |
 | API-05 | Phase 14 | Complete |
 | API-06 | Phase 14 | Complete |
-| API-07 | Phase 15 | Pending |
-| API-08 | Phase 15 | Pending |
-| API-09 | Phase 15 | Pending |
-| API-10 | Phase 15 | Pending |
-| API-11 | Phase 15 | Pending |
+| API-07 | Phase 15 | Complete |
+| API-08 | Phase 15 | Complete |
+| API-09 | Phase 15 | Complete |
+| API-10 | Phase 15 | Complete |
+| API-11 | Phase 15 | Complete |
 | PRICE-01 | Phase 16 | Pending |
 | PRICE-02 | Phase 16 | Pending |
 | PRICE-03 | Phase 16 | Pending |
