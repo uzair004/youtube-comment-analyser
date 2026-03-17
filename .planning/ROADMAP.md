@@ -72,10 +72,10 @@ Plans:
   3. A standardized error response format is defined with error codes, HTTP status mapping, and example error payloads for common failure modes (auth failure, rate limit exceeded, insufficient credits, invalid input, not found)
   4. API versioning strategy is documented specifying URL-based versioning scheme, deprecation timeline, and backward compatibility guarantees
   5. Developer authentication flow is documented covering API key creation, rotation, revocation, and per-request authentication mechanism
-**Plans**: TBD
+**Plans**: 1 plan
 
 Plans:
-- [ ] 15-01: API platform design document
+- [ ] 15-01-PLAN.md -- API platform design specification (channels, auth, errors, rate limits, credits, versioning)
 
 ### Phase 16: Pricing Strategy
 **Goal**: A complete, competitor-benchmarked pricing model exists that is sustainable from first principles and ready to implement
