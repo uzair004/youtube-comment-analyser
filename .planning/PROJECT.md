@@ -89,6 +89,7 @@ Users can instantly understand the emotional landscape of any YouTube video's co
 **Current state:**
 - Frontend: Next.js 15 + React 19 + Tailwind CSS 4 + shadcn/ui components
 - Backend: Express.js + Node.js 20 with structured pino logging, Zod validation on all routes
+- LLM: pennyllm router with multi-provider fallback (Google > Groq > Cerebras), Vercel AI SDK, Zod-validated structured output
 - Database: PostgreSQL + Prisma with RefreshToken model, CreditBalance optimistic locking, IdempotencyKey store
 - Auth: Per-type JWT secrets (access/refresh/email), DB-backed refresh token rotation with replay detection, CSRF protection
 - Security: XSS sanitization on write paths, per-API-key rate limiting with burst detection, disposable email blocking
@@ -99,6 +100,7 @@ Users can instantly understand the emotional landscape of any YouTube video's co
 - NAV-04: Search only on home page, not in persistent navbar
 - Sidebar replaced by top navbar (accepted architectural deviation)
 - Orphaned directory: .planning/phases/02-shareable-sentiment-foundation/
+- pennyllm GitHub install lacks built dist/ — needs npm publish or prepare script for CI/production
 
 **Codebase map:** See `.planning/codebase/` for detailed architecture.
 
@@ -136,4 +138,4 @@ Users can instantly understand the emotional landscape of any YouTube video's co
 | Pino structured logging | JSON in prod, pino-pretty in dev; child loggers per domain | ✓ Good — queryable security events |
 
 ---
-*Last updated: 2026-02-22 after v1.2 milestone started*
+*Last updated: 2026-03-23 after Phase 15.1 pennyllm LLM Router Integration completed*
