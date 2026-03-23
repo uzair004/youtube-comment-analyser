@@ -1,0 +1,26 @@
+# pennyllm LLM Router Configuration
+# Env vars are interpolated at load time via pennyllm's ${VAR} syntax.
+# Secrets live in .env -- this file is committed to the repo.
+
+providers:
+  google:
+    keys:
+      - ${GOOGLE_GENERATIVE_AI_API_KEY_1}
+      - ${GOOGLE_GENERATIVE_AI_API_KEY_2}
+    priority: 1
+  groq:
+    keys:
+      - ${GROQ_API_KEY_1}
+    priority: 2
+  cerebras:
+    keys:
+      - ${CEREBRAS_API_KEY_1}
+    priority: 3
+
+models:
+  - google/gemini-2.5-flash
+  - groq/meta-llama/llama-4-scout-17b-16e-instruct
+  - cerebras/llama3.1-8b
+
+budget:
+  monthlyLimit: 0
