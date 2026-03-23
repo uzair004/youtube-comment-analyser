@@ -10,11 +10,18 @@ const ERROR_CODES = Object.freeze({
   COMMENTS_DISABLED: 'COMMENTS_DISABLED',
   NETWORK_ERROR: 'NETWORK_ERROR',
 
-  // Gemini errors
-  GEMINI_RATE_LIMIT: 'GEMINI_RATE_LIMIT',
-  GEMINI_PARSE_ERROR: 'GEMINI_PARSE_ERROR',
-  GEMINI_SAFETY_BLOCK: 'GEMINI_SAFETY_BLOCK',
-  GEMINI_API_ERROR: 'GEMINI_API_ERROR',
+  // LLM errors (replaces GEMINI_* codes)
+  LLM_RATE_LIMIT: 'LLM_RATE_LIMIT',
+  LLM_PARSE_ERROR: 'LLM_PARSE_ERROR',
+  LLM_SAFETY_BLOCK: 'LLM_SAFETY_BLOCK',
+  LLM_API_ERROR: 'LLM_API_ERROR',
+  LLM_ALL_PROVIDERS_EXHAUSTED: 'LLM_ALL_PROVIDERS_EXHAUSTED',
+
+  // Legacy aliases (for backward compat during migration)
+  GEMINI_RATE_LIMIT: 'LLM_RATE_LIMIT',
+  GEMINI_PARSE_ERROR: 'LLM_PARSE_ERROR',
+  GEMINI_SAFETY_BLOCK: 'LLM_SAFETY_BLOCK',
+  GEMINI_API_ERROR: 'LLM_API_ERROR',
 
   // General
   INVALID_URL: 'INVALID_URL',
@@ -40,10 +47,10 @@ class ScrapingError extends Error {
   }
 }
 
-class GeminiError extends Error {
+class LLMError extends Error {
   constructor(message, code, retryable = false, details = null) {
     super(message)
-    this.name = 'GeminiError'
+    this.name = 'LLMError'
     this.code = code
     this.retryable = retryable
     this.details = details
@@ -62,5 +69,6 @@ class GeminiError extends Error {
 module.exports = {
   ERROR_CODES,
   ScrapingError,
-  GeminiError,
+  LLMError,
+  GeminiError: LLMError, // Backward compat alias
 }

@@ -32,10 +32,12 @@ const logger = pino({
 const authLogger = logger.child({ component: 'auth' })
 const creditLogger = logger.child({ component: 'credits' })
 const securityLogger = logger.child({ component: 'security' })
+const llmLogger = logger.child({ component: 'llm' })
 
 module.exports = {
   logger,
   authLogger,
   creditLogger,
   securityLogger,
+  llmLogger,
 }
