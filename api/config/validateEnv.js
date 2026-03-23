@@ -1,6 +1,8 @@
 /**
  * Environment Variable Validation
- * Validates required environment variables at startup
+ * Validates required environment variables at startup.
+ * NOTE: LLM provider keys are NOT validated here -- pennyllm config
+ * handles provider key validation when loading pennyllm.config.yaml.
  */
 
 const requiredVars = {
@@ -15,16 +17,6 @@ const requiredVars = {
     'CSRF_SECRET',
   ],
 }
-
-const optionalVars = [
-  'GEMINI_API_KEY',
-  'GEMINI_API_KEYS',
-  'YOUTUBE_API_KEY',
-  'OPENAI_API_KEY',
-  'HUGGING_FACE_API_KEY',
-  'ALLOWED_ORIGINS',
-  'GEMINI_DAILY_LIMIT',
-]
 
 function validateEnv() {
   const errors = []
@@ -50,11 +42,10 @@ function validateEnv() {
     }
   }
 
-  // Check Gemini API key (at least one must be present)
-  const hasGeminiKey = process.env.GEMINI_API_KEY || process.env.GEMINI_API_KEYS
-  if (!hasGeminiKey) {
-    errors.push('Missing Gemini API key. Set GEMINI_API_KEY or GEMINI_API_KEYS')
-  }
+  // NOTE: LLM provider keys (GOOGLE_GENERATIVE_AI_API_KEY_*, GROQ_API_KEY_*, CEREBRAS_API_KEY_*)
+  // are NOT validated here. pennyllm validates them when loading pennyllm.config.yaml.
+  // If keys are missing, pennyllm throws a ConfigError at router initialization time,
+  // which is caught in server.js initRouter().catch() and causes server to exit.
 
   // Validate DATABASE_URL format
   if (process.env.DATABASE_URL) {
@@ -74,14 +65,6 @@ function validateEnv() {
       if (!origin.startsWith('http://') && !origin.startsWith('https://')) {
         warnings.push(`Invalid origin in ALLOWED_ORIGINS: ${origin}`)
       }
-    }
-  }
-
-  // Validate GEMINI_DAILY_LIMIT
-  if (process.env.GEMINI_DAILY_LIMIT) {
-    const limit = parseInt(process.env.GEMINI_DAILY_LIMIT, 10)
-    if (isNaN(limit) || limit <= 0) {
-      errors.push('GEMINI_DAILY_LIMIT must be a positive integer')
     }
   }
 
@@ -115,14 +98,20 @@ function validateEnv() {
     }
   }
 
-  // Print config summary in development
+  // Print config summary in development (informational only)
   if (!isProduction) {
+    const countKeys = (prefix) => {
+      // Count env vars matching a prefix pattern (e.g., GOOGLE_GENERATIVE_AI_API_KEY_*)
+      return Object.keys(process.env).filter(k => k.startsWith(prefix)).length
+    }
+
     console.log('\n=== Environment Config ===')
     console.log(`NODE_ENV: ${process.env.NODE_ENV || 'development'}`)
     console.log(`PORT: ${process.env.PORT || 3456}`)
     console.log(`DATABASE_URL: ${process.env.DATABASE_URL ? '***configured***' : 'NOT SET'}`)
-    console.log(`GEMINI_API_KEY: ${process.env.GEMINI_API_KEY ? '***configured***' : 'NOT SET'}`)
-    console.log(`GEMINI_API_KEYS: ${process.env.GEMINI_API_KEYS ? `${process.env.GEMINI_API_KEYS.split(',').length} keys` : 'NOT SET'}`)
+    console.log(`Google API keys: ${countKeys('GOOGLE_GENERATIVE_AI_API_KEY_')} key(s)`)
+    console.log(`Groq API keys: ${countKeys('GROQ_API_KEY_')} key(s)`)
+    console.log(`Cerebras API keys: ${countKeys('CEREBRAS_API_KEY_')} key(s)`)
     console.log(`YOUTUBE_API_KEY: ${process.env.YOUTUBE_API_KEY ? '***configured***' : 'NOT SET'}`)
     console.log(`ALLOWED_ORIGINS: ${process.env.ALLOWED_ORIGINS || '*'}`)
     console.log('==========================\n')

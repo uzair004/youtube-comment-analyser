@@ -1,9 +1,7 @@
 const express = require('express')
 const router = express.Router()
 const db = require('../../db')
-const {
-  createTranscriptAnalysisService,
-} = require('../../services/analysis/transcriptAnalysis')
+const { analyzeTranscript } = require('../../services/llm/transcript')
 const { optionalAuth, isPremiumUser } = require('../middleware/auth')
 const {
   creditDeductionMiddleware,
@@ -168,9 +166,8 @@ router.post(
 
       // Perform analysis
       console.log(`Analyzing transcript for video ${id}...`)
-      const analysisService = createTranscriptAnalysisService()
 
-      const insights = await analysisService.analyzeTranscript(
+      const insights = await analyzeTranscript(
         {
           content: video.transcript.content,
           segments: video.transcript.segments,
