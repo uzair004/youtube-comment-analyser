@@ -4,12 +4,12 @@ milestone: v1.2
 milestone_name: Market Research
 status: unknown
 stopped_at: Completed 15.1-02-PLAN.md
-last_updated: "2026-03-23T10:32:29.997Z"
+last_updated: "2026-03-23T10:39:32.311Z"
 progress:
   total_phases: 5
-  completed_phases: 3
+  completed_phases: 4
   total_plans: 8
-  completed_plans: 7
+  completed_plans: 8
 ---
 
 # Project State
@@ -23,8 +23,8 @@ See: .planning/PROJECT.md (updated 2026-02-22)
 
 ## Current Position
 
-Phase: 15.1 (pennyllm-llm-router-integration) — EXECUTING
-Plan: 3 of 4
+Phase: 15.1 (pennyllm-llm-router-integration) — COMPLETE
+Plan: 4 of 4
 
 ## Performance Metrics
 
@@ -47,6 +47,7 @@ Plan: 3 of 4
 | Phase 15.1 P01 | 8min | 2 tasks | 8 files |
 | Phase 15.1 P03 | 6min | 2 tasks | 4 files |
 | Phase 15.1 P02 | 9min | 2 tasks | 4 files |
+| Phase 15.1 P04 | 2min | 1 task | 12 files |
 
 ## Accumulated Context
 
@@ -83,6 +84,8 @@ See PROJECT.md Key Decisions table for full history.
 - [Phase 15.1]: GeminiError exported as backward-compat alias for LLMError during migration
 - [Phase 15.1]: pennyllm config handles all LLM key validation -- validateEnv only checks non-LLM vars
 - [Phase 15.1]: Default batch size 25 (not 50) matching CONFIG.SENTIMENT_BATCH_SIZE
+- [Phase 15.1-04]: Kept api/server.js comment referencing geminiKeyManager as historical context
+- [Phase 15.1-04]: Removed sentiment_analysers/ and analysis/ directories entirely (empty after cleanup)
 
 ### Roadmap Evolution
 
@@ -98,6 +101,6 @@ None.
 
 ## Session Continuity
 
-Last session: 2026-03-23T10:32:29.995Z
-Stopped at: Completed 15.1-02-PLAN.md
+Last session: 2026-03-23T10:39:00Z
+Stopped at: Completed 15.1-04-PLAN.md
 Resume file: None
