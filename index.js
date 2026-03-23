@@ -1,14 +1,11 @@
 require('dotenv').config()
 
 const { CommentServiceManager } = require('./service_managers/scraper_manager')
-const {
-  SentimentServiceManager,
-  SENTIMENT_SERVICE_ENUMS,
-} = require('./service_managers/sentiment_manager')
+const { SentimentServiceManager } = require('./service_managers/sentiment_manager')
 const { getVideoInfo } = require('./services/scrapers/innertube/video')
 const { getTranscript } = require('./services/scrapers/transcript')
 const db = require('./db')
-const { ScrapingError, GeminiError } = require('./constants/errors')
+const { ScrapingError, LLMError } = require('./constants/errors')
 
 /**
  * Extract timestamp mentions from comment text (e.g., "2:34", "12:05", "1:23:45")
@@ -38,10 +35,7 @@ class YouTubeCommentAnalyzer {
       MAX_COMMENT_LENGTH: CONFIG.MAX_COMMENT_LENGTH,
     })
 
-    this.sentimentManager = new SentimentServiceManager({
-      geminiApiKey: process.env.GEMINI_API_KEY,
-      huggingFaceApiKey: process.env.HUGGING_FACE_API_KEY,
-    })
+    this.sentimentManager = new SentimentServiceManager()
   }
 
   extractVideoId(url) {
@@ -123,30 +117,18 @@ class YouTubeCommentAnalyzer {
     }
 
     // Analyze sentiment
-    console.log(`Analyzing sentiment with Gemini...`)
+    console.log(`Analyzing sentiment...`)
     const commentTexts = filteredComments.map((c) => c.text)
-
-    const metrics = {
-      gemini: {
-        requests: { minute: 0, day: 0 },
-        tokens: { minute: 0, input: 0, output: 0 },
-      },
-    }
 
     let sentimentResults
     try {
       sentimentResults = await this.sentimentManager.analyzeComments(
         commentTexts,
-        {
-          batchSize: CONFIG.SENTIMENT_BATCH_SIZE,
-          preferredService: SENTIMENT_SERVICE_ENUMS.GEMINI,
-        },
-        metrics
+        { batchSize: CONFIG.SENTIMENT_BATCH_SIZE }
       )
     } catch (error) {
-      if (error instanceof GeminiError) {
-        console.error(`Gemini error: ${error.message} (${error.code})`)
-        // Re-throw with user-friendly context
+      if (error instanceof LLMError) {
+        console.error(`LLM error: ${error.message} (${error.code})`)
         throw new Error(`Sentiment analysis failed: ${error.message}`)
       }
       throw error
