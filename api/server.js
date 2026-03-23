@@ -29,6 +29,7 @@ const { securityLogger, creditLogger, authLogger } = require('./lib/logger')
 const { cleanupExpiredKeys } = require('../services/credits/idempotencyService')
 const { cleanupExpiredRefreshTokens } = require('../services/auth/authService')
 const { csrfProtection } = require('./middleware/csrf')
+const { initRouter, getRouter, closeRouter } = require('../services/llm/router')
 
 // Rate Limiting Configuration
 // General API limiter - generous for normal browsing
@@ -239,8 +240,6 @@ app.get('/api/health', (req, res) => {
 
 // Health check - detailed (for testing)
 app.get('/api/health/detailed', async (req, res) => {
-  const { geminiKeyManager } = require('./config/apiKeys')
-
   const status = {
     status: 'ok',
     timestamp: new Date().toISOString(),
@@ -263,20 +262,23 @@ app.get('/api/health/detailed', async (req, res) => {
     status.status = 'degraded'
   }
 
-  // Check Gemini API keys status with usage stats
-  const geminiStats = geminiKeyManager.getStats()
-  status.services.gemini = {
-    status: geminiKeyManager.hasKeys() ? 'configured' : 'missing',
-    keyCount: geminiStats.totalKeys,
-    dailyLimit: geminiStats.dailyLimit,
-    totalUsedToday: geminiStats.totalUsed,
-    totalRemainingToday: geminiStats.totalRemaining,
-    hasCapacity: geminiKeyManager.hasCapacity(),
-  }
-
-  // Don't expose per-key details in production
-  if (process.env.NODE_ENV !== 'production') {
-    status.services.gemini.keys = geminiStats.keys
+  // Check LLM router status (replaces geminiKeyManager.getStats())
+  try {
+    const router = getRouter()
+    const chainStatus = router.getStatus()
+    status.services.llm = {
+      status: chainStatus.availableModels > 0 ? 'ok' : 'degraded',
+      totalModels: chainStatus.totalModels,
+      availableModels: chainStatus.availableModels,
+      depletedProviders: chainStatus.depletedProviders,
+    }
+    // Expose detailed entries only in non-production
+    if (process.env.NODE_ENV !== 'production') {
+      status.services.llm.entries = chainStatus.entries
+    }
+  } catch (err) {
+    status.services.llm = { status: 'error', error: 'Router not initialized' }
+    status.status = 'degraded'
   }
 
   // Check transcript insights feature
@@ -284,7 +286,7 @@ app.get('/api/health/detailed', async (req, res) => {
     transcriptInsights: true,
     leaderboard: true,
     emotionAnalysis: true,
-    keyRotation: geminiStats.totalKeys > 1,
+    multiProvider: true,
   }
 
   res.json(status)
@@ -301,30 +303,46 @@ app.use('/api', notFoundHandler)
 // Centralized error handling (must be last)
 app.use(errorHandler)
 
-// Start server
-app.listen(PORT, () => {
-  console.log(`Server running on http://localhost:${PORT}`)
-  console.log(`API available at http://localhost:${PORT}/api`)
+// Initialize LLM router before accepting requests
+initRouter()
+  .then(() => {
+    app.listen(PORT, () => {
+      console.log(`Server running on http://localhost:${PORT}`)
+      console.log(`API available at http://localhost:${PORT}/api`)
 
-  // Cleanup expired idempotency keys on startup and every hour
-  cleanupExpiredKeys().catch(err =>
-    creditLogger.error({ event: 'idempotency_cleanup_error', error: err.message }, 'Failed to cleanup expired idempotency keys')
-  )
+      // Cleanup expired idempotency keys on startup and every hour
+      cleanupExpiredKeys().catch(err =>
+        creditLogger.error({ event: 'idempotency_cleanup_error', error: err.message }, 'Failed to cleanup expired idempotency keys')
+      )
 
-  // Cleanup expired refresh tokens on startup
-  cleanupExpiredRefreshTokens().catch(err =>
-    authLogger.error({ event: 'refresh_token_cleanup_error', error: err.message }, 'Failed to cleanup expired refresh tokens')
-  )
+      // Cleanup expired refresh tokens on startup
+      cleanupExpiredRefreshTokens().catch(err =>
+        authLogger.error({ event: 'refresh_token_cleanup_error', error: err.message }, 'Failed to cleanup expired refresh tokens')
+      )
 
-  const CLEANUP_INTERVAL = 60 * 60 * 1000 // 1 hour
-  setInterval(() => {
-    cleanupExpiredKeys().catch(err =>
-      creditLogger.error({ event: 'idempotency_cleanup_error', error: err.message }, 'Failed to cleanup expired idempotency keys')
-    )
-    cleanupExpiredRefreshTokens().catch(err =>
-      authLogger.error({ event: 'refresh_token_cleanup_error', error: err.message }, 'Failed to cleanup expired refresh tokens')
-    )
-  }, CLEANUP_INTERVAL)
-})
+      const CLEANUP_INTERVAL = 60 * 60 * 1000 // 1 hour
+      setInterval(() => {
+        cleanupExpiredKeys().catch(err =>
+          creditLogger.error({ event: 'idempotency_cleanup_error', error: err.message }, 'Failed to cleanup expired idempotency keys')
+        )
+        cleanupExpiredRefreshTokens().catch(err =>
+          authLogger.error({ event: 'refresh_token_cleanup_error', error: err.message }, 'Failed to cleanup expired refresh tokens')
+        )
+      }, CLEANUP_INTERVAL)
+    })
+  })
+  .catch((err) => {
+    console.error('Failed to initialize LLM router:', err)
+    process.exit(1)
+  })
+
+// Graceful shutdown -- close router on SIGTERM/SIGINT
+const shutdown = async (signal) => {
+  console.log(`${signal} received, shutting down gracefully...`)
+  await closeRouter()
+  process.exit(0)
+}
+process.on('SIGTERM', () => shutdown('SIGTERM'))
+process.on('SIGINT', () => shutdown('SIGINT'))
 
 module.exports = app
