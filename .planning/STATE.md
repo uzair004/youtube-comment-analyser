@@ -2,16 +2,14 @@
 gsd_state_version: 1.0
 milestone: v1.2
 milestone_name: Market Research
-status: completed
-stopped_at: Phase 15.1 plans created and verified
-last_updated: "2026-03-23T07:53:59.635Z"
-last_activity: 2026-03-17 -- Completed 15-01 API Platform Design
+status: unknown
+stopped_at: Completed 15.1-01-PLAN.md
+last_updated: "2026-03-23T10:19:42.757Z"
 progress:
   total_phases: 5
   completed_phases: 3
   total_plans: 8
-  completed_plans: 4
-  percent: 100
+  completed_plans: 5
 ---
 
 # Project State
@@ -21,16 +19,12 @@ progress:
 See: .planning/PROJECT.md (updated 2026-02-22)
 
 **Core value:** Users can instantly understand the emotional landscape of any YouTube video's comments
-**Current focus:** v1.2 Market Research -- Phase 16: Pricing Strategy
+**Current focus:** Phase 15.1 — pennyllm-llm-router-integration
 
 ## Current Position
 
-Phase: 15 (third of 4 in v1.2 milestone)
-Plan: 1 of 1 in current phase
-Status: Complete
-Last activity: 2026-03-17 -- Completed 15-01 API Platform Design
-
-Progress: [██████████] 100%
+Phase: 15.1 (pennyllm-llm-router-integration) — EXECUTING
+Plan: 2 of 4
 
 ## Performance Metrics
 
@@ -50,6 +44,7 @@ Progress: [██████████] 100%
 | 13 | 02 | 8min | 2 | 1 |
 | 14 | 01 | 6min | 2 | 1 |
 | 15 | 01 | 4min | 2 | 1 |
+| Phase 15.1 P01 | 8min | 2 tasks | 8 files |
 
 ## Accumulated Context
 
@@ -82,6 +77,8 @@ See PROJECT.md Key Decisions table for full history.
 - [Phase 15]: 15 error codes, 7 typed categories, SCREAMING_SNAKE_CASE format, flat error structure
 - [Phase 15]: 12-month deprecation timeline (announce month 0, sunset header month 6, remove month 12)
 - [Phase 15]: Rate limit headers only on 429; credit balance endpoint for proactive capacity checking
+- [Phase 15.1]: YAML config file approach for pennyllm (not programmatic defineConfig)
+- [Phase 15.1]: GeminiError exported as backward-compat alias for LLMError during migration
 
 ### Roadmap Evolution
 
@@ -97,6 +94,6 @@ None.
 
 ## Session Continuity
 
-Last session: 2026-03-23T07:53:59.626Z
-Stopped at: Phase 15.1 plans created and verified
-Resume file: .planning/phases/15.1-pennyllm-llm-router-integration/15.1-01-PLAN.md
+Last session: 2026-03-23T10:19:42.755Z
+Stopped at: Completed 15.1-01-PLAN.md
+Resume file: None
