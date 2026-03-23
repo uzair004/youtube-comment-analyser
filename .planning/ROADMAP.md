@@ -77,6 +77,19 @@ Plans:
 Plans:
 - [ ] 15-01-PLAN.md -- API platform design specification (channels, auth, errors, rate limits, credits, versioning)
 
+### Phase 15.1: pennyllm LLM Router Integration (INSERTED)
+
+**Goal:** Replace custom Gemini SDK integration and ApiKeyManager with pennyllm router + Vercel AI SDK, enabling multi-provider fallback (Google, Groq, Cerebras) with automatic key rotation, health scoring, and structured output via Zod schemas
+**Requirements**: None (inserted phase, no mapped requirements)
+**Depends on:** Phase 15
+**Plans:** 4 plans
+
+Plans:
+- [ ] 15.1-01-PLAN.md -- Foundation: install packages, create router singleton, Zod schemas, update errors and logger
+- [ ] 15.1-02-PLAN.md -- Service migration: rewrite sentiment and transcript services with pennyllm + AI SDK
+- [ ] 15.1-03-PLAN.md -- Integration: wire server lifecycle, health endpoint, env validation, transcript route
+- [ ] 15.1-04-PLAN.md -- Cleanup: remove old Gemini services, placeholder dirs, ApiKeyManager
+
 ### Phase 16: Pricing Strategy
 **Goal**: A complete, competitor-benchmarked pricing model exists that is sustainable from first principles and ready to implement
 **Depends on**: Phase 14 (need endpoint catalog to price per-endpoint), Phase 15 (need tier structure for rate limit matrix), Phase 13 (need cost ceiling analysis for sustainability)
@@ -102,4 +115,5 @@ Plans:
 | 13. Risk Register and Deployment Decision | 2/2 | Complete    | 2026-02-24 |
 | 14. API Endpoint Specifications | v1.2 | Complete    | 2026-02-24 | 2026-02-25 |
 | 15. API Platform Design | 1/1 | Complete    | 2026-03-17 | - |
+| 15.1 pennyllm LLM Router Integration | v1.2 | 0/4 | Not started | - |
 | 16. Pricing Strategy | v1.2 | 0/1 | Not started | - |
