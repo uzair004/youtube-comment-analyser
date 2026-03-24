@@ -101,10 +101,11 @@ Plans:
   4. Free tier limits are justified with a sustainability analysis showing monthly cost at expected free-tier usage and the threshold where upgrade becomes necessary
   5. Pay-as-you-go overage pricing and feature gating strategy are documented, specifying which capabilities are free-only vs paid-only and how overage credits are purchased
 
-**Plans**: TBD
+**Plans**: 2 plans
 
 Plans:
-- [ ] 16-01: Pricing strategy document
+- [ ] 16-01-PLAN.md -- Cost-to-serve analysis from first principles and competitor benchmarking (15+ competitors)
+- [ ] 16-02-PLAN.md -- Tier pricing table, free tier sustainability, overage/top-up packs, feature gating, billing lifecycle, abuse prevention, per-channel revenue, risk flags
 
 ## Progress
 
@@ -116,4 +117,4 @@ Plans:
 | 14. API Endpoint Specifications | v1.2 | Complete    | 2026-02-24 | 2026-02-25 |
 | 15. API Platform Design | 1/1 | Complete    | 2026-03-17 | - |
 | 15.1 pennyllm LLM Router Integration | 4/4 | Complete    | 2026-03-23 | - |
-| 16. Pricing Strategy | v1.2 | 0/1 | Not started | - |
+| 16. Pricing Strategy | v1.2 | 0/2 | Not started | - |
