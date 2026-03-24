@@ -405,3 +405,109 @@ Free tier's share of the system-wide Gemini 250 RPD limit:
 ### 7.3 Rationale
 
 Simplicity for a solo project. No feature matrix to maintain, no conditional logic per tier in the API layer. Tiers differ only in quantity (credits, limits), not quality (features, depth).
+
+---
+
+## 8. Billing Lifecycle
+
+User journey from signup through cancellation:
+
+1. **Signup:** Email registration, no credit card required. User receives Free tier (100 credits/month, 10 daily cap). API key (sk_live_ + sk_test_) generated immediately.
+
+2. **Free tier usage:** User tests all endpoints with sk_test_ (no cost) and sk_live_ (costs credits). Hard stop at daily cap (10 credits) or monthly cap (100 credits) with 402 error.
+
+3. **Upgrade to Starter/Pro:** Immediate access to new tier. Prorated charge for remaining days in current billing cycle. Monthly credits reset to new tier allowance. Old daily cap removed (Starter/Pro have no daily cap).
+
+4. **Monthly renewal:** Credits reset to tier allowance. Unused credits do not roll over. Billing charged on anniversary of signup date.
+
+5. **Top-up purchase:** User buys credit pack (100/500/1,000 credits). Immediate credit to account. Top-up credits persist until used (no expiry). Consumed after monthly allowance exhausted.
+
+6. **Credit exhaustion:** Monthly credits exhausted -> top-up credits consumed -> both exhausted -> hard stop (402 error). User can buy more top-up packs or wait for monthly reset.
+
+7. **Downgrade:** Takes effect at next billing cycle. User keeps current tier access until renewal date. At renewal, credits reset to lower tier allowance.
+
+8. **Cancellation:** Access continues until end of current billing cycle. No refund for partial month. After cycle ends, account reverts to Free tier (100 credits/month, daily cap reinstated).
+
+---
+
+## 9. Abuse Prevention
+
+How pricing and credits serve as economic guardrails:
+
+| Guardrail | Mechanism | Protects Against |
+|-----------|-----------|-----------------|
+| Free tier daily cap (10 credits) | Hard daily limit on credit consumption | Burst abuse from single free account |
+| Monthly credit caps per tier | Hard monthly limit, 402 on exhaustion | Runaway costs from compromised keys |
+| Rate limits per endpoint | Per-minute and per-day request caps | DDoS-style abuse, scraping |
+| Concurrent job limit (1/2/3) | Max async jobs per API key | Resource exhaustion from parallel heavy tasks |
+| No credit card on Free | Email signup + disposable email blocking (v1.1) | Throwaway account farming |
+| Rate-limited signups | Signup rate limiting (v1.1 infrastructure) | Mass account creation |
+| Top-up balance cap (10,000 credits) | Maximum outstanding top-up credits | Credit hoarding, refund abuse |
+| Per-API-key rate limiting | Sliding window per key (v1.1) | Single-key abuse even within tier limits |
+
+**Note:** These are economic guardrails, not security controls. Security controls (CORS, Helmet, JWT validation) are covered in v1.1. Pricing abuse prevention is complementary.
+
+---
+
+## 10. Per-Channel Revenue
+
+### 10.1 Net Revenue Table
+
+| Tier | Gross Price | Standalone (100%) | RapidAPI (75%) | Apify (80%) |
+|------|------------|-------------------|----------------|-------------|
+| Free | $0 | $0 | $0 | $0 |
+| Starter | $15/mo | $15.00 | $11.25 | $12.00 |
+| Pro | $49/mo | $49.00 | $36.75 | $39.20 |
+| Top-up 100 | $1.00 | $1.00 | $0.75 | $0.80 |
+| Top-up 500 | $4.50 | $4.50 | $3.38 | $3.60 |
+| Top-up 1,000 | $8.00 | $8.00 | $6.00 | $6.40 |
+
+### 10.2 Break-Even Analysis Per Channel
+
+Worst-case: all users on most expensive operations (emotion analysis at $0.004/credit cost).
+
+- **Starter on RapidAPI (worst channel):** $11.25 net revenue, ~$8.24 max Gemini cost (2,000 credits all on emotion analysis) = $2.99 profit
+- **Starter on Apify:** $12.00 net revenue, ~$8.24 max Gemini cost = $3.76 profit
+- **Starter on Standalone:** $15.00 net revenue, ~$8.24 max Gemini cost = $6.76 profit
+- **Pro on RapidAPI (worst channel):** $36.75 net revenue, ~$24.72 max Gemini cost (6,000 credits all on emotion analysis) = $12.03 profit
+- **Pro on Apify:** $39.20 net revenue, ~$24.72 max Gemini cost = $14.48 profit
+- **Pro on Standalone:** $49.00 net revenue, ~$24.72 max Gemini cost = $24.28 profit
+
+**Conclusion:** All tier/channel combinations are profitable even at worst-case Gemini costs on the lowest-net-revenue channel (RapidAPI at 75% net).
+
+---
+
+## 11. Price Change Policy
+
+- 30-day advance notice via email for any price increase
+- Existing subscribers grandfathered at current rate for 90 days after notice
+- After 90-day grace period, new pricing applies to all subscribers
+- Price decreases take effect immediately for all subscribers
+- Credit allowance changes follow the same policy (increase = immediate, decrease = 30-day notice + 90-day grace)
+- New signups always get current pricing (no legacy pricing for new accounts)
+
+---
+
+## 12. Risk Flags
+
+Known risks that may require pricing adjustments:
+
+### 12.1 InnerTube to YouTube Data API v3 Migration (RISK-02)
+
+Comment fetching currently costs $0 (free scraping). After migration, YouTube API units will be consumed. Current 400x margin on comment fetch absorbs this easily. Re-evaluate pricing if YouTube API costs become significant (unlikely given 10,000 free units/day).
+
+### 12.2 Gemini 250 RPD Free Tier Reduction (RISK-03)
+
+Google has already reduced from 1,500 to 250 RPD (Dec 2025). Further reductions would require earlier switch to paid Gemini tier. Impact: $0.04/analysis average cost becomes real instead of theoretical. Current pricing already accounts for this (priced from paid tier, not free tier).
+
+### 12.3 Gemini Pricing Changes
+
+Current model based on Gemini 2.5 Flash at $0.30/M input, $2.50/M output (March 2026). Google may increase prices. The 3-5x margin provides buffer for up to 3x Gemini price increase before pricing adjustment needed.
+
+### 12.4 Platform Commission Changes
+
+RapidAPI at 25%, Apify at 20%. If commissions increase, net revenue decreases. Break-even analysis shows ~$3-12 profit per subscription on RapidAPI -- a 5-10% commission increase would still be profitable. Monitor annually.
+
+### 12.5 pennyllm Fallback Providers
+
+Groq and Cerebras provide cheaper LLM inference than Gemini. If these providers are stable, actual cost-to-serve decreases well below Gemini-only pricing. This creates additional margin, not a risk. Consider passing savings to users as higher credit allowances (not lower prices) to avoid price change policy triggers.
