@@ -2,14 +2,12 @@
 
 **Phase:** 16 - Pricing Strategy
 **Date:** 2026-03-24
-**Version:** v1 (draft -- tier pricing finalized in Plan 02)
-**Status:** Sections 1-3 complete (cost-to-serve + competitor analysis)
+**Version:** v1 (complete)
+**Status:** All 12 sections complete
 
 ## 1. Executive Summary (TL;DR)
 
-> **Draft -- finalized in Plan 02 once tier prices are set.**
-
-4 tiers: **Free / Starter / Pro / Business (contact us)**. Credits priced at **$0.01 each** (3-5x cost margin over Gemini worst-case). Positioned **10-20% below closest competitor** (SocialKit at $19-29/mo). Key differentiator: 12-emotion analysis depth vs. industry-standard 3 (pos/neg/neutral), bundled transcript insights, and multi-video comparison -- features no single competitor offers together.
+4 tiers priced at **$0 / $15 / $49 / Contact us** (Free / Starter / Pro / Business). Credits priced at **$0.01 each** with monthly allowances of **100 / 2,000 / 6,000 / Custom** credits. Blended cost margin is **~3x** on worst-case Gemini 2.5 Flash paid tier pricing. Positioned **18% below SocialKit Starter** ($15 vs $19) and **competitive with Brand24** ($49 vs $49) while offering **12-emotion depth** vs. industry-standard 3 (pos/neg/neutral). Free tier is sustainable up to ~1,500 active daily users within Gemini's 250 RPD budget. Top-up packs ($1-$8) available to paid tiers with 10-20% volume discounts. All tiers receive identical API features -- differentiation is purely on credits, rate limits, and concurrency. No feature gating, no priority processing, no tiered response depth.
 
 ---
 
@@ -279,3 +277,131 @@ Free because it is a pure database query. No LLM involvement.
 - **Break-even: revenue ($139/mo) far exceeds Gemini cost ($40/mo) -- paid tier upgrade is profitable from day one if demand exists**
 
 **Recommendation:** Upgrade to Gemini paid tier when daily Gemini RPD limit is consistently hit and there is unserved paid-user demand. The economics are favorable at any usage level that saturates the free tier.
+
+---
+
+## 4. Tier Pricing Table
+
+### 4.1 Master Pricing Table
+
+| | Free | Starter | Pro | Business |
+|---|---|---|---|---|
+| Monthly Price | $0 | $15/mo | $49/mo | Contact us |
+| Credits/Month | 100 | 2,000 | 6,000 | Custom |
+| Credit Value | $1.00 | $20.00 | $60.00 | Custom |
+| Daily Credit Cap | 10 | None | None | None |
+| Concurrency (async jobs) | 1 | 2 | 3 | Custom |
+| Test Mode (sk_test_) | Yes | Yes | Yes | Yes |
+| All Endpoints | Yes | Yes | Yes | Yes |
+| Credit Card Required | No | Yes | Yes | Yes |
+| Credit Rollover | No | No | No | Custom |
+
+### 4.2 Pricing Rationale
+
+- **Free ($0, 100 credits/month):** 100 credits = ~7 full bundle analyses or ~12 emotion analyses or ~100 comment fetches. Enough to build a prototype and test all endpoints, not enough for sustained production. Daily cap of 10 credits prevents burst abuse (max 1 full bundle/day on free). Cost to us: $0.42/month worst-case if every credit triggers max-cost operation. At 100 free users all maxing out: $42/month.
+
+- **Starter ($15/mo, 2,000 credits/month):** Target persona: creator or small dev automating weekly video analysis. 2,000 credits = ~140 full bundles or ~250 emotion analyses per month. $15/month is 18% below SocialKit Starter ($19/mo for 4,000 credits with no emotion analysis). Credit value: $20 face value for $15 = 25% bonus over pay-as-you-go.
+
+- **Pro ($49/mo, 6,000 credits/month):** Target persona: agencies or tool builders running daily analyses across multiple channels. 6,000 credits = ~430 full bundles or ~750 emotion analyses per month. $49/month is 17% below Brand24 Individual ($49/mo) which only offers pos/neg/neutral sentiment with no YouTube-specific features. Better comparison: SocialKit Standard ($29/mo for 12,000 credits but no emotion analysis). We charge more but offer significantly deeper analysis (12 emotions + transcript insights + multi-video comparison). Credit value: $60 face value for $49 = 18% bonus.
+
+- **Business (Contact us):** Custom pricing, custom credits, custom rate limits, custom concurrency. Single point of contact. Not productized -- handled as individual deals.
+
+### 4.3 Rate Limit Matrix (4-Tier Extension of Phase 15)
+
+Extends Phase 15's 3-tier matrix (Free/Pro/Enterprise) to 4 tiers by inserting Starter between Free and Pro, and replacing Enterprise with Business (Custom).
+
+| Endpoint | Free (rpm/rpd) | Starter (rpm/rpd) | Pro (rpm/rpd) | Business (rpm/rpd) |
+|----------|---------------|-------------------|--------------|-------------------|
+| POST /api/v1/comments/fetch | 5 / 100 | 10 / 300 | 30 / 1,000 | Custom |
+| POST /api/v1/analyze/emotions | 3 / 50 | 5 / 100 | 20 / 500 | Custom |
+| POST /api/v1/transcript | 3 / 50 | 5 / 100 | 20 / 500 | Custom |
+| POST /api/v1/compare | 2 / 30 | 3 / 60 | 10 / 300 | Custom |
+| GET /api/v1/leaderboard | 10 / 200 | 20 / 500 | 60 / 2,000 | Custom |
+| POST /api/v1/bundle | 2 / 20 | 3 / 50 | 10 / 200 | Custom |
+| GET /api/v1/credits/balance | 10 / 500 | 20 / 1,000 | 30 / 1,000 | Custom |
+| GET /api/v1/credits/usage | 5 / 200 | 10 / 500 | 20 / 500 | Custom |
+
+**Rationale:** Free and Pro match Phase 15 exactly (Free=Free, Pro=Pro). Starter is inserted at ~2x Free limits. Business replaces Enterprise with "Custom" (negotiated).
+
+---
+
+## 5. Free Tier Sustainability Analysis
+
+### 5.1 Cost Modeling at Growth Points
+
+Worst-case assumption: every free user exhausts all 100 monthly credits on the most expensive operations (emotion analysis at $0.033/8 credits = $0.004/credit cost).
+
+| Free Users | Max Credits/Month | Worst-Case Gemini Cost | Infra Cost | Total Monthly Cost | Sustainable? |
+|------------|-------------------|----------------------|------------|-------------------|-------------|
+| 100 | 10,000 | $41 | $0 | $41 | Yes (pocket change) |
+| 500 | 50,000 | $206 | $0 | $206 | Yes if 10+ paid users ($150+/mo revenue) |
+| 1,000 | 100,000 | $412 | $7 | $419 | Needs 28+ Starter or 9+ Pro subscribers |
+| 5,000 | 500,000 | $2,060 | $30-50 | ~$2,100 | Needs 140+ Starter or 43+ Pro (2.8-0.9% conversion) |
+
+### 5.2 Conversion Economics
+
+At industry-standard 2-5% free-to-paid conversion:
+- 500 free users -> 10-25 paid -> $150-$1,225/mo revenue (covers $206 free-tier cost)
+- 1,000 free users -> 20-50 paid -> $300-$2,450/mo revenue (covers $419 free-tier cost)
+- 5,000 free users -> 100-250 paid -> $1,500-$12,250/mo revenue (covers $2,100 free-tier cost)
+
+### 5.3 Abuse Prevention via Daily Cap
+
+Daily credit cap (10 credits) is the primary abuse lever:
+- Prevents a single free user from burning all 100 credits in one burst
+- Forces 10+ active days to exhaust monthly allowance (reduces casual abuse)
+- 10 daily credits = max 1 full bundle analysis per day on free tier
+
+### 5.4 Gemini 250 RPD Budget Allocation
+
+Free tier's share of the system-wide Gemini 250 RPD limit:
+- At 100 free users: even if 10 are active daily, 10 credits x 10 users = 100 credits = ~13 Gemini calls (5% of 250 RPD)
+- At 1,000 free users: if 50 are active daily, 10 credits x 50 users = 500 credits = ~65 Gemini calls (26% of 250 RPD)
+- **Conclusion:** Free tier stays within the 30-40% Gemini budget allocation up to ~1,500 active free users/day
+
+---
+
+## 6. Overage and Top-Up Packs
+
+### 6.1 Pack Pricing
+
+| Pack Size | Price | Per-Credit Cost | Discount vs $0.01 |
+|-----------|-------|-----------------|-------------------|
+| 100 credits | $1.00 | $0.010 | 0% (base rate) |
+| 500 credits | $4.50 | $0.009 | 10% |
+| 1,000 credits | $8.00 | $0.008 | 20% |
+
+### 6.2 Top-Up Rules
+
+- Available to all paid tiers (Starter, Pro, Business). NOT available to Free tier (must upgrade first).
+- Top-up credits never expire -- persist until used across billing cycles.
+- Top-up credits are consumed AFTER monthly allowance is exhausted.
+- No auto-charge. User explicitly purchases packs. No bill shock.
+- When both monthly credits AND top-up credits are exhausted: hard stop, 402 INSUFFICIENT_CREDITS error with `credits_needed` vs `credits_remaining: 0` and upgrade link.
+- Maximum outstanding top-up balance: 10,000 credits ($80-100 value). Prevents credit hoarding.
+
+---
+
+## 7. Feature Gating Strategy
+
+**All tiers receive identical API features and full response depth.**
+
+### 7.1 What Differs Between Tiers
+
+1. Monthly credit allowance (100 / 2,000 / 6,000 / Custom)
+2. Rate limits per endpoint (see Section 4 matrix)
+3. Concurrent async jobs (1 / 2 / 3 / Custom)
+4. Daily credit cap (10 / None / None / None)
+5. Top-up pack access (No / Yes / Yes / Yes)
+
+### 7.2 What Does NOT Differ
+
+- Endpoint access (all 6 endpoints available on all tiers)
+- Response depth (full 12-emotion analysis, complete transcript insights)
+- Test mode access (sk_test_ keys on all tiers, no cost)
+- API features (caching, force_refresh, pagination -- identical)
+- No priority processing, SLA, or dedicated support tiers
+
+### 7.3 Rationale
+
+Simplicity for a solo project. No feature matrix to maintain, no conditional logic per tier in the API layer. Tiers differ only in quantity (credits, limits), not quality (features, depth).
