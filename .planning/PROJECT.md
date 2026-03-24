@@ -47,14 +47,13 @@ Users can instantly understand the emotional landscape of any YouTube video's co
 - ✓ CSRF double-submit cookie protection on cookie-authenticated mutations — v1.1
 - ✓ Structured security logging for auth, credit, and rate limit events — v1.1
 
-### Active
+- ✓ Deployment infrastructure research with real cost analysis ($0 free-tier target) — v1.2
+- ✓ Competitor landscape research (vidIQ, TubeBuddy, Social Blade, RapidAPI, Apify, solo projects) — v1.2
+- ✓ API catalog definition — what endpoints to offer, grouped by capability — v1.2
+- ✓ Pricing model research — competitor pricing, cost-to-serve, recommended tiers — v1.2
+- ✓ Decision documents: deployment recommendation + API offering & pricing plan — v1.2
 
-<!-- v1.2 Market Research — current milestone -->
-- [ ] Deployment infrastructure research with real cost analysis ($0 free-tier target)
-- [ ] Competitor landscape research (vidIQ, TubeBuddy, Social Blade, RapidAPI, Apify, solo projects)
-- [ ] API catalog definition — what endpoints to offer, grouped by capability
-- [ ] Pricing model research — competitor pricing, cost-to-serve, recommended tiers
-- [ ] Decision documents: deployment recommendation + API offering & pricing plan
+### Active
 
 <!-- Deferred to post-v1.2 implementation milestone -->
 - [ ] API key endpoint scoping and granular permissions
@@ -72,15 +71,16 @@ Users can instantly understand the emotional landscape of any YouTube video's co
 
 ## Context
 
-## Current Milestone: v1.2 Market Research
+## Current Milestone: v1.2 Market Research — COMPLETE
 
 **Goal:** Research-backed decisions for deployment infrastructure ($0 free tiers) and API offering/pricing, grounded in comprehensive competitor analysis — no code, only decisions.
 
-**Target features:**
-- Deployment strategy: where to host Next.js + Express + PostgreSQL for $0, with real free-tier limits and gotchas
-- API catalog: what endpoints to expose (comments, emotion analysis, transcript, insights, comparison), grouped by capability
-- Pricing model: competitor-benchmarked pricing tiers, cost-to-serve analysis, recommended model
-- Decision documents ready to implement in the next milestone
+**Delivered:**
+- Deployment strategy: Vercel + Render + Neon split deployment with danger zone at ~5K MAU
+- API catalog: 6 product endpoints with credit cost formulas, async job system, caching
+- API platform: Multi-channel (standalone/RapidAPI/Apify), rate limits, errors, versioning, auth
+- Pricing strategy: 4-tier model (Free $0/Starter $15/Pro $49/Business custom), $0.01/credit, 22-competitor benchmark, cost-to-serve from first principles
+- pennyllm LLM router integration replacing custom Gemini SDK (inserted phase 15.1)
 
 ## Context
 
@@ -138,4 +138,4 @@ Users can instantly understand the emotional landscape of any YouTube video's co
 | Pino structured logging | JSON in prod, pino-pretty in dev; child loggers per domain | ✓ Good — queryable security events |
 
 ---
-*Last updated: 2026-03-23 after Phase 15.1 pennyllm LLM Router Integration completed*
+*Last updated: 2026-03-24 after Phase 16 Pricing Strategy completed — v1.2 Market Research milestone complete*
