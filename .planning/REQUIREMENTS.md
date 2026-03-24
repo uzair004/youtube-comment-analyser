@@ -27,12 +27,12 @@ Requirements for Market Research milestone. Each maps to roadmap phases. All del
 
 ### Pricing Strategy (PRICE)
 
-- [ ] **PRICE-01**: 4-tier pricing structure documented with rationale
+- [x] **PRICE-01**: 4-tier pricing structure documented with rationale
 - [x] **PRICE-02**: Cost-to-serve analysis per endpoint completed (first-principles: Gemini tokens, compute, storage)
 - [x] **PRICE-03**: Competitor pricing comparison table with 15+ competitors (RapidAPI, Apify, SaaS tools)
-- [ ] **PRICE-04**: Free tier limits justified with sustainability analysis
-- [ ] **PRICE-05**: Pay-as-you-go overage pricing documented
-- [ ] **PRICE-06**: Feature gating strategy documented (free vs paid-only capabilities)
+- [x] **PRICE-04**: Free tier limits justified with sustainability analysis
+- [x] **PRICE-05**: Pay-as-you-go overage pricing documented
+- [x] **PRICE-06**: Feature gating strategy documented (free vs paid-only capabilities)
 - [x] **PRICE-07**: First-principles pricing model -- each endpoint priced from cost-to-serve upward, competitor data used for validation only
 
 ### Risk Register (RISK)
@@ -91,12 +91,12 @@ Deferred to implementation milestone (v1.3+).
 | API-09 | Phase 15 | Complete |
 | API-10 | Phase 15 | Complete |
 | API-11 | Phase 15 | Complete |
-| PRICE-01 | Phase 16 | Pending |
+| PRICE-01 | Phase 16 | Complete |
 | PRICE-02 | Phase 16 | Complete |
 | PRICE-03 | Phase 16 | Complete |
-| PRICE-04 | Phase 16 | Pending |
-| PRICE-05 | Phase 16 | Pending |
-| PRICE-06 | Phase 16 | Pending |
+| PRICE-04 | Phase 16 | Complete |
+| PRICE-05 | Phase 16 | Complete |
+| PRICE-06 | Phase 16 | Complete |
 | PRICE-07 | Phase 16 | Complete |
 | RISK-01 | Phase 13 | Complete |
 | RISK-02 | Phase 13 | Complete |

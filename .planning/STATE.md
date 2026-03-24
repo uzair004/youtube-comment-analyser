@@ -3,13 +3,13 @@ gsd_state_version: 1.0
 milestone: v1.2
 milestone_name: Market Research
 status: unknown
-stopped_at: Phase 16 context gathered
-last_updated: "2026-03-24T05:56:15.163Z"
+stopped_at: Completed 16-02-PLAN.md
+last_updated: "2026-03-24T06:07:27.021Z"
 progress:
   total_phases: 5
-  completed_phases: 4
+  completed_phases: 5
   total_plans: 10
-  completed_plans: 9
+  completed_plans: 10
 ---
 
 # Project State
@@ -23,8 +23,8 @@ See: .planning/PROJECT.md (updated 2026-02-22)
 
 ## Current Position
 
-Phase: 16 (pricing-strategy) — EXECUTING
-Plan: 2 of 2
+Phase: 16 (pricing-strategy) — COMPLETE
+Plan: 2 of 2 (all complete)
 
 ## Performance Metrics
 
@@ -36,7 +36,7 @@ Plan: 2 of 2
 
 **v1.0 Reference:** 20 plans, 2.8 hours, 9 min avg
 
-**v1.2:** 4 plans completed
+**v1.2:** 5 plans completed
 
 | Phase | Plan | Duration | Tasks | Files |
 |-------|------|----------|-------|-------|
@@ -49,6 +49,7 @@ Plan: 2 of 2
 | Phase 15.1 P02 | 9min | 2 tasks | 4 files |
 | Phase 15.1 P04 | 2min | 1 task | 12 files |
 | Phase 16 P01 | 3min | 1 tasks | 1 files |
+| Phase 16 P02 | 5min | 2 tasks | 1 files |
 
 ## Accumulated Context
 
@@ -91,6 +92,11 @@ See PROJECT.md Key Decisions table for full history.
 - [Phase 16-01]: Worst-case 1.2x margin on 10-min transcript acceptable -- blended average targets 3x
 - [Phase 16-01]: 22 competitors analyzed (exceeded 15+ requirement) across RapidAPI, Apify, SaaS, Solo/Indie
 - [Phase 16-01]: Gemini paid tier pricing used as baseline even though free tier currently active
+- [Phase 16-02]: Free $0/100cr, Starter $15/2Kcr, Pro $49/6Kcr, Business contact-us -- 18% below SocialKit
+- [Phase 16-02]: All tiers get identical API features -- differentiation purely on credits, rate limits, concurrency
+- [Phase 16-02]: Top-up packs (100/$1, 500/$4.50, 1K/$8) paid-tiers-only with 10-20% volume discounts
+- [Phase 16-02]: Free tier sustainable up to ~1,500 active daily users within Gemini 250 RPD budget
+- [Phase 16-02]: 30-day notice + 90-day grandfathering for price increases
 
 ### Roadmap Evolution
 
@@ -106,6 +112,6 @@ None.
 
 ## Session Continuity
 
-Last session: 2026-03-24T05:55:19Z
-Stopped at: Completed 16-01-PLAN.md
-Resume file: .planning/phases/16-pricing-strategy/16-01-SUMMARY.md
+Last session: 2026-03-24T06:06:27Z
+Stopped at: Completed 16-02-PLAN.md
+Resume file: .planning/phases/16-pricing-strategy/16-02-SUMMARY.md

@@ -29,7 +29,7 @@ Research-backed decision documents for deployment infrastructure, API offering, 
 - [x] **Phase 13: Risk Register and Deployment Decision** - Document all technical risks and select deployment platforms with rationale
 - [x] **Phase 14: API Endpoint Specifications** - Define core product endpoints with schemas and credit costs
 - [x] **Phase 15: API Platform Design** - Define API infrastructure: rate limits, errors, versioning, auth flow (completed 2026-03-17)
-- [ ] **Phase 16: Pricing Strategy** - Competitor-benchmarked pricing tiers with cost-to-serve analysis
+- [x] **Phase 16: Pricing Strategy** - Competitor-benchmarked pricing tiers with cost-to-serve analysis (completed 2026-03-24)
 
 ## Phase Details
 
@@ -117,4 +117,4 @@ Plans:
 | 14. API Endpoint Specifications | v1.2 | Complete    | 2026-02-24 | 2026-02-25 |
 | 15. API Platform Design | 1/1 | Complete    | 2026-03-17 | - |
 | 15.1 pennyllm LLM Router Integration | 4/4 | Complete    | 2026-03-23 | - |
-| 16. Pricing Strategy | 1/2 | In Progress|  | - |
+| 16. Pricing Strategy | 2/2 | Complete   | 2026-03-24 | - |
