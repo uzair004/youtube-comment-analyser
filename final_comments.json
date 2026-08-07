@@ -1,6 +1,6 @@
 [
   {
-    "comment_id": "UgzCdbchqOuG-k9uSt94AaABAg",
+    "comment_id": "Ugz00cf0188efc7a65b4bba94",
     "has_replies": true,
     "is_moderated_elq_comment": false,
     "is_pinned": false,
@@ -8,12 +8,12 @@
     "reply_count": 50,
     "is_member": false,
     "author_details": {
-      "id": "UCsvF6w4UAucKbi9FdBVyqaA",
-      "name": "@floofybear",
+      "id": "UC073e2a29848ca4baa7f980",
+      "name": "@commenter_01",
       "is_verified": false,
-      "url": "https://www.youtube.com/@floofybear",
+      "url": "https://www.youtube.com/@commenter_01",
       "thumbnail": {
-        "url": "https://yt3.ggpht.com/vr0YciusMCL8VPwCB8mj13u0U4vyfGiwk2s6pMsjJGqLGnLcEsyl77e4gT7bE9NZv3j7GlN21A=s88-c-k-c0x00ffffff-no-rj",
+        "url": "https://example.invalid/avatar.png",
         "width": 88,
         "height": 88
       }
@@ -24,7 +24,7 @@
     "certainty": 0.9
   },
   {
-    "comment_id": "UgxLTmfWfDieah2JKGN4AaABAg",
+    "comment_id": "Ugz89dc71f0f2029ea3c6bdad",
     "has_replies": true,
     "is_moderated_elq_comment": false,
     "is_pinned": false,
@@ -32,12 +32,12 @@
     "reply_count": 76,
     "is_member": false,
     "author_details": {
-      "id": "UCpJv0V6zvSy5LqruANY5EMA",
-      "name": "@andzagorulko",
+      "id": "UC2aa18c2769ab04c0bcb7ad",
+      "name": "@commenter_02",
       "is_verified": false,
-      "url": "https://www.youtube.com/@andzagorulko",
+      "url": "https://www.youtube.com/@commenter_02",
       "thumbnail": {
-        "url": "https://yt3.ggpht.com/ytc/AIdro_khjzVcaPPbIgXkTkMbU3vaD61Oaz2KdaHB0MxLKmI=s88-c-k-c0x00ffffff-no-rj",
+        "url": "https://example.invalid/avatar.png",
         "width": 88,
         "height": 88
       }
@@ -48,7 +48,7 @@
     "certainty": 0.8
   },
   {
-    "comment_id": "UgxJeykDWq2wMZuYuoV4AaABAg",
+    "comment_id": "Ugz2f0f00e11dce6b99468b16",
     "has_replies": true,
     "is_moderated_elq_comment": false,
     "is_pinned": false,
@@ -56,12 +56,12 @@
     "reply_count": 34,
     "is_member": false,
     "author_details": {
-      "id": "UC9vPXIcCH5XxzAUMxmDkBsw",
-      "name": "@kelogorn",
+      "id": "UC91fd44ace6f4ae270a41f2",
+      "name": "@commenter_03",
       "is_verified": false,
-      "url": "https://www.youtube.com/@kelogorn",
+      "url": "https://www.youtube.com/@commenter_03",
       "thumbnail": {
-        "url": "https://yt3.ggpht.com/uMG7UJKFLW-89DD1a8ZkID7ccu3PzcPthTxRRLt9gtot2ifVAxz0fZXKW-in0XUUSd3aAOGc=s88-c-k-c0x00ffffff-no-rj",
+        "url": "https://example.invalid/avatar.png",
         "width": 88,
         "height": 88
       }
@@ -72,7 +72,7 @@
     "certainty": 0.9
   },
   {
-    "comment_id": "Ugz36E71iC1cfShOKOZ4AaABAg",
+    "comment_id": "Ugz97de4307cb41a5be8810a2",
     "has_replies": true,
     "is_moderated_elq_comment": false,
     "is_pinned": false,
@@ -80,12 +80,12 @@
     "reply_count": 14,
     "is_member": false,
     "author_details": {
-      "id": "UC1EWel3xz9LRlcbsJtzgWOg",
-      "name": "@im-luke",
+      "id": "UC7049048b2b1590ee9a417b",
+      "name": "@commenter_04",
       "is_verified": false,
-      "url": "https://www.youtube.com/@im-luke",
+      "url": "https://www.youtube.com/@commenter_04",
       "thumbnail": {
-        "url": "https://yt3.ggpht.com/KC4I2j0QIeJnbOxzjWcVa2jzFI7t0zgSlFf7qfWeqE-3PVw0BYQI6cQ0GOBTxws7cuT3jDiQ=s88-c-k-c0x00ffffff-no-rj",
+        "url": "https://example.invalid/avatar.png",
         "width": 88,
         "height": 88
       }
