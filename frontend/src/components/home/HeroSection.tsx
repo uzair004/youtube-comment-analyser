@@ -1,6 +1,7 @@
 'use client';
 
-import { useState, FormEvent } from 'react';
+import { useState, useEffect, FormEvent } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui';
 import { Container } from '@/components/layout';
@@ -18,7 +19,22 @@ export default function HeroSection({ totalVideos }: HeroSectionProps) {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
 
-  const videosCounter = useCountUp(totalVideos || 42847, 2000);
+  const videosCounter = useCountUp(totalVideos || 0, 1200);
+  const [canAnalyze, setCanAnalyze] = useState(true);
+  const [limits, setLimits] = useState({ default: 200, max: 1000 });
+  const [commentCount, setCommentCount] = useState('');
+  const wanted = Number(commentCount) || limits.default;
+
+  useEffect(() => {
+    const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3456/api';
+    fetch(`${apiUrl}/health`)
+      .then((res) => res.json())
+      .then((health) => {
+        setCanAnalyze(health.liveAnalysis !== false);
+        if (health.comments) setLimits(health.comments);
+      })
+      .catch(() => {});
+  }, []);
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -34,7 +50,14 @@ export default function HeroSection({ totalVideos }: HeroSectionProps) {
 
     try {
       const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3456/api';
-      const response = await fetch(`${apiUrl}/analyze/${videoId}`, { method: 'POST' });
+      const response = await fetch(`${apiUrl}/analyze`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          url: `https://www.youtube.com/watch?v=${videoId}`,
+          maxComments: wanted,
+        }),
+      });
       if (!response.ok) {
         const data = await response.json();
         throw new Error(data.error || 'Failed to analyze video');
@@ -58,7 +81,7 @@ export default function HeroSection({ totalVideos }: HeroSectionProps) {
         <div className="text-center max-w-4xl mx-auto">
           {/* Category pill */}
           <div className="inline-flex items-center rounded-full border border-border bg-card px-4 py-1.5 text-sm text-muted-foreground mb-6">
-            AI-Powered YouTube Comment Analysis
+            How did people really react?
           </div>
 
           {/* Headline */}
@@ -71,8 +94,8 @@ export default function HeroSection({ totalVideos }: HeroSectionProps) {
 
           {/* Subheadline */}
           <p className="text-xl text-muted-foreground mb-10 max-w-2xl mx-auto">
-            Instant emotion analysis for any YouTube video. Uncover what audiences
-            truly feel — the drama, the love, and everything in between.
+            Paste a YouTube link and see the real reaction to the video, judged by
+            what people wrote in the comments instead of the like count.
           </p>
 
           {/* URL Input Form */}
@@ -87,7 +110,7 @@ export default function HeroSection({ totalVideos }: HeroSectionProps) {
                     setError('');
                   }}
                   placeholder="Paste YouTube URL here..."
-                  className={`w-full px-5 py-4 text-lg rounded-xl border-2 bg-card shadow-sm transition-all duration-200 focus:outline-none focus:shadow-lg ${
+                  className={`w-full h-14 px-5 text-lg rounded-xl border-2 bg-card shadow-sm transition-all duration-200 focus:outline-none focus:shadow-lg ${
                     error
                       ? 'border-red-400 focus:border-red-500'
                       : 'border-border focus:border-purple-500'
@@ -104,25 +127,52 @@ export default function HeroSection({ totalVideos }: HeroSectionProps) {
                 type="submit"
                 size="lg"
                 loading={isLoading}
-                className="px-8 py-4 text-lg bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 shadow-lg hover:shadow-xl transition-all duration-200"
+                className="h-14 rounded-xl px-8 text-lg bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 shadow-lg hover:shadow-xl transition-all duration-200"
               >
                 {isLoading ? 'Analyzing...' : 'Analyze Video'}
               </Button>
             </div>
+            <label className="mt-4 flex items-center justify-center gap-2 text-sm text-muted-foreground">
+              Read the top
+              <input
+                type="number"
+                min={1}
+                max={limits.max}
+                value={commentCount}
+                placeholder={String(limits.default)}
+                onChange={(e) => setCommentCount(e.target.value)}
+                disabled={isLoading}
+                className="w-20 rounded-lg border border-border bg-card px-2 py-1.5 text-center text-foreground focus:border-purple-500 focus:outline-none"
+              />
+              comments
+            </label>
             {error && <p className="mt-3 text-red-500 text-sm">{error}</p>}
           </form>
 
-          {/* Social proof */}
-          <div className="flex items-center justify-center gap-2 text-muted-foreground">
-            <svg className="w-5 h-5 text-green-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
-            <span ref={videosCounter.ref}>
-              <strong className="text-foreground">{formatNumber(videosCounter.count)}</strong> videos analyzed
-              <span className="mx-1.5 text-border">&middot;</span>
-              100% Free to start
-            </span>
-          </div>
+          {isLoading && (
+            <p className="text-sm text-muted-foreground">
+              Reading up to {wanted.toLocaleString()} comments. Bigger numbers take longer.
+            </p>
+          )}
+
+          {!canAnalyze && (
+            <p className="text-sm text-muted-foreground mb-3">
+              No LLM key set, so new links won&apos;t analyse yet.{' '}
+              <Link href="/explore" className="text-purple-400 hover:text-purple-300">
+                Browse the library
+              </Link>{' '}
+              or add a free key to <code>.env</code>.
+            </p>
+          )}
+
+          <p ref={videosCounter.ref} className="text-muted-foreground">
+            {!!totalVideos && (
+              <>
+                <strong className="text-foreground">{formatNumber(videosCounter.count)}</strong>{' '}
+                videos in this library
+              </>
+            )}
+          </p>
         </div>
       </Container>
     </section>

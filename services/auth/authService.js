@@ -71,7 +71,7 @@ async function cleanupExpiredRefreshTokens() {
  * @returns {Object} { user, accessToken, refreshToken }
  */
 async function register({ email, password, name }, context = {}) {
-  const { ip, userAgent, requestId } = context
+  const { ip, requestId } = context
 
   // Check disposable email BEFORE any database operations
   if (isDisposableEmailAddress(email)) {
@@ -107,15 +107,19 @@ async function register({ email, password, name }, context = {}) {
       email: email.toLowerCase(),
       passwordHash,
       name,
+      // Without a mail server nobody could ever verify, so don't ask them to
+      emailVerified: !process.env.SMTP_HOST,
     },
   })
 
   // Send verification email (non-blocking, don't fail registration if email fails)
-  try {
-    const verificationToken = generateVerificationToken(user.id)
-    await sendVerificationEmail(user.email, verificationToken)
-  } catch (err) {
-    console.error('Failed to send verification email:', err.message)
+  if (!user.emailVerified) {
+    try {
+      const verificationToken = generateVerificationToken(user.id)
+      await sendVerificationEmail(user.email, verificationToken)
+    } catch (err) {
+      console.error('Failed to send verification email:', err.message)
+    }
   }
 
   // Generate tokens

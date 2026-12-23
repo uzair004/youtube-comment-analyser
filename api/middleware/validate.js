@@ -46,7 +46,8 @@ const analyzeVideoSchema = z.object({
   body: z.object({
     videoId: youtubeIdSchema.optional(),
     url: z.string().url().optional(),
-    maxComments: z.coerce.number().int().min(1).max(500).optional().default(100),
+    // Capped by COMMENTS_MAX on the server
+    maxComments: z.coerce.number().int().min(1).optional(),
   }).refine(
     (data) => data.videoId || data.url,
     { message: 'Either videoId or url is required' }
@@ -92,7 +93,8 @@ const emotionParamSchema = z.object({
  */
 const videoIdParamSchema = z.object({
   params: z.object({
-    id: z.coerce.number().int().positive('Video ID must be a positive integer'),
+    // Database ID or 11-character YouTube ID
+    id: z.string().regex(/^(\d{1,10}|[\w-]{11})$/, 'Invalid video ID'),
   }),
 })
 

@@ -123,7 +123,7 @@ const EmotionChart: React.FC<EmotionChartProps> = ({
 
       {/* Horizontal scroll container for mobile */}
       <div className="overflow-x-auto -mx-4 px-4 sm:mx-0 sm:px-0 scroll-container">
-        <div className="min-w-[320px] space-y-3">
+        <div className="min-w-[220px] space-y-3">
           {/* Render bars */}
           {bars.map((bar, index) => (
             <div key={'key' in bar ? bar.key : bar.emotion} className="group">

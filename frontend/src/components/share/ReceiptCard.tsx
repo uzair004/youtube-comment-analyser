@@ -132,11 +132,11 @@ const ReceiptCard = forwardRef<HTMLDivElement, ReceiptCardProps>(
               <span className="text-xs">📊</span>
             </div>
             <span className="text-white/80 text-sm font-medium">
-              YouTube Emotion Analyzer
+              Crowdtone
             </span>
           </div>
           <div className="text-white/50 text-xs">
-            youtubeanalyzer.app
+            12 emotions, one glance
           </div>
         </div>
       </div>

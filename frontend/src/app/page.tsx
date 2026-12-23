@@ -1,17 +1,14 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { useCountUp } from '@/hooks/use-count-up';
 import { HomeLeaderboardData } from '@/lib/api';
 import { getEmotionEmoji, getEmotionLabel } from '@/lib/emotions';
 import { formatNumber } from '@/components/home/VideoCard';
 import HeroSection from '@/components/home/HeroSection';
-import ProductShowcase from '@/components/home/ProductShowcase';
 import LeaderboardPreview from '@/components/home/LeaderboardPreview';
 import RecentAnalyses from '@/components/home/RecentAnalyses';
 import FeaturesSection from '@/components/home/FeaturesSection';
 import StatsSection from '@/components/home/StatsSection';
-import { EmailCapture } from '@/components/layout';
 
 // ── Page ────────────────────────────────────────────────────────────────────────
 
@@ -27,7 +24,7 @@ export default function Home() {
         if (!response.ok) throw new Error('Failed to fetch leaderboard');
         const apiData = await response.json();
 
-        const categories = apiData.categories || [];
+        const categories = apiData.data?.categories || [];
         const trendingCategory = categories.find(
           (c: { emotion: string }) => c.emotion === 'ANGER'
         );
@@ -56,16 +53,18 @@ export default function Home() {
             commentCount: v.totalComments,
           }));
 
-        const allVideos = categories.flatMap(
-          (c: { videos: Array<{ totalComments?: number }> }) => c.videos || []
-        );
-        const totalComments = allVideos.reduce(
-          (sum: number, v: { totalComments?: number }) => sum + (v.totalComments || 0),
-          0
-        );
+        // A video can rank in several categories; count it once
+        const allVideos = [
+          ...new Map<string, { youtubeId: string; totalComments?: number; dominantEmotion?: string }>(
+            categories
+              .flatMap((c: { videos: Array<{ youtubeId: string }> }) => c.videos || [])
+              .map((v: { youtubeId: string }) => [v.youtubeId, v])
+          ).values(),
+        ];
+        const totalComments = allVideos.reduce((sum, v) => sum + (v.totalComments || 0), 0);
 
         const emotionCounts: Record<string, number> = {};
-        allVideos.forEach((v: { dominantEmotion?: string }) => {
+        allVideos.forEach((v) => {
           if (v.dominantEmotion) {
             emotionCounts[v.dominantEmotion] = (emotionCounts[v.dominantEmotion] || 0) + 1;
           }
@@ -77,8 +76,8 @@ export default function Home() {
           trending: transformVideos(trendingCategory?.videos || []),
           favorites: transformVideos(favoritesCategory?.videos || []),
           stats: {
-            totalVideos: apiData.totalVideos || allVideos.length,
-            totalComments: totalComments || 1250000,
+            totalVideos: allVideos.length,
+            totalComments,
             dominantEmotionThisWeek: dominantEmotion,
           },
         });
@@ -88,8 +87,8 @@ export default function Home() {
           trending: [],
           favorites: [],
           stats: {
-            totalVideos: 42847,
-            totalComments: 1250000,
+            totalVideos: 0,
+            totalComments: 0,
             dominantEmotionThisWeek: 'JOY',
           },
         });
@@ -99,8 +98,6 @@ export default function Home() {
     }
     fetchLeaderboardData();
   }, []);
-
-  const commentsCounter = useCountUp(leaderboardData?.stats.totalComments || 1250000, 2500);
 
   const dominantEmoji = leaderboardData?.stats.dominantEmotionThisWeek
     ? getEmotionEmoji(leaderboardData.stats.dominantEmotionThisWeek)
@@ -112,7 +109,6 @@ export default function Home() {
   return (
     <>
       <HeroSection totalVideos={leaderboardData?.stats.totalVideos} />
-      <ProductShowcase />
       <LeaderboardPreview
         trending={leaderboardData?.trending || []}
         favorites={leaderboardData?.favorites || []}
@@ -120,14 +116,12 @@ export default function Home() {
       />
       <RecentAnalyses />
       <FeaturesSection />
-      <StatsSection
-        videosCount={formatNumber(leaderboardData?.stats.totalVideos || 42847)}
-        commentsCount={formatNumber(commentsCounter.count) + '+'}
+      {!!leaderboardData?.stats.totalVideos && <StatsSection
+        videosCount={formatNumber(leaderboardData?.stats.totalVideos || 0)}
+        commentsCount={formatNumber(leaderboardData?.stats.totalComments || 0)}
         dominantEmoji={dominantEmoji}
         dominantLabel={dominantLabel}
-        commentsCounterRef={commentsCounter.ref}
-      />
-      <EmailCapture variant="gradient" />
+      />}
     </>
   );
 }

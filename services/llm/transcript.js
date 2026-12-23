@@ -1,6 +1,4 @@
-const { generateText, Output } = require('ai')
-const { LLMError, ERROR_CODES } = require('../../constants/errors')
-const { getRouter } = require('./router')
+const { generateStructured } = require('./router')
 const { transcriptSchema } = require('./schemas/transcript')
 const { llmLogger } = require('../../api/lib/logger')
 
@@ -75,49 +73,7 @@ async function analyzeTranscript(transcriptData, videoDuration = 0) {
   const prompt = createTranscriptPrompt(truncatedContent, segments, videoDuration)
   llmLogger.info('Analyzing transcript...')
 
-  try {
-    const router = getRouter()
-    const { output } = await generateText({
-      model: router.chat(),
-      output: Output.object({ schema: transcriptSchema }),
-      prompt,
-    })
-
-    // output is already Zod-validated -- provide defaults for safety
-    return {
-      keyPoints: output.keyPoints || [],
-      creatorCTAs: output.creatorCTAs || [],
-      viewerTakeaways: output.viewerTakeaways || [],
-      references: output.references || [],
-      overallTone: output.overallTone || 'Unknown',
-      toneSegments: output.toneSegments || [],
-      topicSegments: output.topicSegments || [],
-    }
-  } catch (error) {
-    if (error.name === 'LLMError') throw error
-
-    if (error.message?.includes('All providers exhausted') || error.constructor?.name === 'AllProvidersExhaustedError') {
-      throw new LLMError(
-        'All LLM providers are temporarily unavailable. Please try again later.',
-        ERROR_CODES.LLM_ALL_PROVIDERS_EXHAUSTED,
-        true,
-      )
-    }
-
-    if (error.name === 'AI_NoObjectGeneratedError' || error.message?.includes('No object generated')) {
-      throw new LLMError(
-        'Failed to parse transcript analysis response.',
-        ERROR_CODES.LLM_PARSE_ERROR,
-        true,
-      )
-    }
-
-    throw new LLMError(
-      `Transcript analysis failed: ${error.message}`,
-      ERROR_CODES.LLM_API_ERROR,
-      true,
-    )
-  }
+  return generateStructured({ schema: transcriptSchema, prompt })
 }
 
 module.exports = { analyzeTranscript, createTranscriptPrompt }

@@ -18,7 +18,7 @@ module.exports = [
   // Node.js files (default)
   {
     languageOptions: {
-      ecmaVersion: 2020,
+      ecmaVersion: 'latest',
       sourceType: 'commonjs',
       globals: {
         ...globals.node,
@@ -34,6 +34,7 @@ module.exports = [
         {
           argsIgnorePattern: '^_',
           varsIgnorePattern: '^_',
+          ignoreRestSiblings: true,
           caughtErrorsIgnorePattern: '^_',
         },
       ],
@@ -46,7 +47,7 @@ module.exports = [
   {
     files: ['public/constants.js'],
     languageOptions: {
-      ecmaVersion: 2020,
+      ecmaVersion: 'latest',
       sourceType: 'script',
       globals: {
         ...globals.browser,
@@ -63,7 +64,7 @@ module.exports = [
     files: ['public/**/*.js'],
     ignores: ['public/constants.js'],
     languageOptions: {
-      ecmaVersion: 2020,
+      ecmaVersion: 'latest',
       sourceType: 'script',
       globals: {
         ...globals.browser,
@@ -85,6 +86,7 @@ module.exports = [
     },
   },
   {
-    ignores: ['node_modules/**', 'prisma/**', 'eslint_rules_test.js', '**/*.test.js'],
+    // The frontend is TypeScript and is checked with `tsc`
+    ignores: ['node_modules/**', 'prisma/**', 'frontend/**', '.planning/**'],
   },
 ]

@@ -11,7 +11,6 @@ import {
   KeyRound,
   Compass,
   Trophy,
-  BookOpen,
   User,
   LogOut,
   LogIn,
@@ -46,7 +45,6 @@ const creatorsItems = [
 const exploreItems = [
   { title: "Browse Emotions", href: "/explore", icon: Compass },
   { title: "Leaderboards", href: "/explore/funny", icon: Trophy },
-  { title: "Blog", href: "/blog", icon: BookOpen },
 ]
 
 export function TopNavbar() {
@@ -65,7 +63,7 @@ export function TopNavbar() {
         {/* Logo */}
         <Link href="/" className="flex items-center gap-2 shrink-0">
           <span className="text-lg font-bold bg-gradient-to-r from-purple-400 via-pink-400 to-orange-400 bg-clip-text text-transparent">
-            CommentPulse
+            Crowdtone
           </span>
         </Link>
 
@@ -129,16 +127,6 @@ export function TopNavbar() {
               ))}
             </DropdownMenuContent>
           </DropdownMenu>
-
-          {/* Blog link */}
-          <Link
-            href="/blog"
-            className={`inline-flex items-center justify-center rounded-md px-3 h-8 text-sm font-medium transition-colors hover:bg-accent hover:text-accent-foreground ${
-              isRouteActive(pathname, "/blog") ? "text-foreground" : "text-muted-foreground"
-            }`}
-          >
-            Blog
-          </Link>
         </nav>
 
         {/* Spacer */}
@@ -161,7 +149,7 @@ export function TopNavbar() {
             <SheetHeader className="border-b border-border px-4 py-3">
               <SheetTitle className="text-left">
                 <span className="text-lg font-bold bg-gradient-to-r from-purple-400 via-pink-400 to-orange-400 bg-clip-text text-transparent">
-                  CommentPulse
+                  Crowdtone
                 </span>
               </SheetTitle>
             </SheetHeader>

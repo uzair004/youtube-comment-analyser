@@ -2,8 +2,8 @@ import { Metadata } from 'next';
 
 export const metadata: Metadata = {
   title: {
-    template: '%s | CommentPulse Blog',
-    default: 'Blog - CommentPulse',
+    template: '%s | Crowdtone Blog',
+    default: 'Blog - Crowdtone',
   },
   description:
     'Discover the latest drama, funniest moments, and trending insights from YouTube comments. Our AI-powered analysis reveals what viewers really think.',
@@ -20,15 +20,15 @@ export const metadata: Metadata = {
     'comment analysis',
   ],
   openGraph: {
-    title: 'CommentPulse Blog',
+    title: 'Crowdtone Blog',
     description:
       'Discover the latest drama, funniest moments, and trending insights from YouTube comments.',
     type: 'website',
-    siteName: 'CommentPulse',
+    siteName: 'Crowdtone',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'CommentPulse Blog',
+    title: 'Crowdtone Blog',
     description:
       'Discover the latest drama, funniest moments, and trending insights from YouTube comments.',
   },

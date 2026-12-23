@@ -52,7 +52,8 @@ function generateRefreshToken(user) {
       type: 'refresh',
     },
     JWT_REFRESH_SECRET,
-    { expiresIn: JWT_REFRESH_EXPIRES_IN }
+    // The ID keeps two tokens issued in the same second from being identical
+    { expiresIn: JWT_REFRESH_EXPIRES_IN, jwtid: crypto.randomUUID() }
   )
 }
 
@@ -200,7 +201,7 @@ async function requireAuth(req, res, next) {
         if (err) return next(err)
         apiKeyRateLimiter(req, res, next)
       })
-    } catch (err) {
+    } catch (_err) {
       return response.error(res, 'AUTH_ERROR', 'Authentication failed', 500)
     }
   }
@@ -238,7 +239,7 @@ async function requireAuth(req, res, next) {
       req.user = user
       req.authMethod = 'jwt'
       return next()
-    } catch (err) {
+    } catch (_err) {
       return response.error(res, 'AUTH_ERROR', 'Authentication failed', 500)
     }
   }
@@ -321,6 +322,8 @@ function requirePermission(...permissions) {
  * @returns {boolean}
  */
 function isPremiumUser(req) {
+  // Everything is unlocked unless whoever hosts this opts in to paid tiers
+  if (process.env.PREMIUM_GATING !== 'true') return true
   return req.user && (req.user.plan === 'premium' || req.user.role === 'admin')
 }
 

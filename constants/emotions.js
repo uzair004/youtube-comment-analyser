@@ -1,5 +1,5 @@
 /**
- * YouTube Comment Analyser - Emotion Taxonomy
+ * Crowdtone - Emotion Taxonomy
  *
  * Hybrid approach combining:
  * - Psychological foundations (Ekman's 6 basic emotions, Plutchik's wheel)

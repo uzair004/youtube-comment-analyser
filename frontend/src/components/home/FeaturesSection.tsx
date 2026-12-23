@@ -1,13 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import {
-  GitCompare,
-  BarChart3,
-  Sparkles,
-  Clock,
-  Columns,
-} from 'lucide-react';
+import { GitCompare, BarChart3, FileText, Download } from 'lucide-react';
 import { buttonVariants } from '@/components/ui';
 import { Container } from '@/components/layout';
 import FeatureCard from '@/components/home/FeatureCard';
@@ -15,33 +9,23 @@ import FeatureCard from '@/components/home/FeatureCard';
 const FEATURES = [
   {
     icon: <GitCompare className="size-5" />,
-    title: 'Deep Comparison',
-    description:
-      'Compare audience reactions across multiple videos side by side. See which content resonates most.',
+    title: 'Compare two videos',
+    description: 'Put two comment sections side by side and see where the reactions split.',
   },
   {
     icon: <BarChart3 className="size-5" />,
-    title: 'Strength & Weakness Analysis',
-    description:
-      'Identify what audiences love and what triggers negative reactions in your content.',
+    title: 'Leaderboards by emotion',
+    description: 'Rank everything you have analysed: funniest, angriest, most loved, most confused.',
   },
   {
-    icon: <Sparkles className="size-5" />,
-    title: 'Niche Insights',
-    description:
-      'Discover emotion patterns specific to your content niche and audience demographics.',
+    icon: <FileText className="size-5" />,
+    title: 'Transcript insights',
+    description: 'Key points, tone shifts and topics from the video, next to how people reacted.',
   },
   {
-    icon: <Clock className="size-5" />,
-    title: 'Video Timeline',
-    description:
-      'See how emotions evolve throughout a video\'s comment history over time.',
-  },
-  {
-    icon: <Columns className="size-5" />,
-    title: 'Compare Tool',
-    description:
-      'Put two or more videos head-to-head with synchronized emotion breakdowns.',
+    icon: <Download className="size-5" />,
+    title: 'Take it with you',
+    description: 'Export a share card, PDF or CSV, or call the REST API with your own key.',
   },
 ];
 
@@ -54,7 +38,7 @@ export default function FeaturesSection() {
             Go Deeper Than Surface Metrics
           </h2>
           <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
-            Powerful tools for anyone who wants to understand what audiences actually think — not just what they click.
+            What you can do once the comments are sorted.
           </p>
         </div>
 
@@ -75,7 +59,7 @@ export default function FeaturesSection() {
             href="#hero"
             className={`${buttonVariants({ size: 'lg' })} bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700`}
           >
-            Start Analyzing Free
+            Analyse a video
           </Link>
         </div>
       </Container>

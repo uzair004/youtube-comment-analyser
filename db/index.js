@@ -1,4 +1,4 @@
-const { PrismaClient, Prisma } = require('@prisma/client')
+const { PrismaClient } = require('@prisma/client')
 
 const prisma = new PrismaClient()
 
@@ -22,6 +22,7 @@ async function createVideo(videoData) {
     viewCount,
     likeCount,
     totalComments,
+    commentLimit,
     category,
     tags,
     channelId,
@@ -40,6 +41,7 @@ async function createVideo(videoData) {
       viewCount,
       likeCount,
       totalComments,
+      commentLimit,
       category,
       tags: tags || [],
       channelId,
@@ -58,6 +60,7 @@ async function createVideo(videoData) {
       viewCount,
       likeCount,
       totalComments,
+      commentLimit,
       category,
       tags: tags || [],
       channelId,
@@ -245,6 +248,38 @@ async function getVideoById(id) {
   })
 }
 
+/**
+ * Look a video up by database ID or 11-character YouTube ID
+ */
+async function findVideo(id) {
+  return /^[\w-]{11}$/.test(id) ? getVideoByYoutubeId(id) : getVideoById(id)
+}
+
+/**
+ * Cosine similarity between two emotion score maps (1 = identical mix)
+ */
+function emotionSimilarity(a, b) {
+  const dot = VALID_EMOTIONS.reduce((sum, e) => sum + (a[e] || 0) * (b[e] || 0), 0)
+  const norm = (s) => Math.sqrt(VALID_EMOTIONS.reduce((sum, e) => sum + (s[e] || 0) ** 2, 0))
+  return dot / (norm(a) * norm(b) || 1)
+}
+
+/**
+ * Videos with the closest emotional fingerprint to the given one
+ */
+async function getSimilarVideos(video, limit = 4) {
+  if (!video.emotionScores) return []
+  const candidates = await prisma.video.findMany({
+    where: { id: { not: video.id }, dominantEmotion: { not: null } },
+    orderBy: { analyzedAt: 'desc' },
+    take: 200,
+  })
+  return candidates
+    .map((v) => ({ ...v, similarity: emotionSimilarity(video.emotionScores, v.emotionScores || {}) }))
+    .sort((a, b) => b.similarity - a.similarity)
+    .slice(0, limit)
+}
+
 async function getAllVideos() {
   return prisma.video.findMany({
     orderBy: { analyzedAt: 'desc' },
@@ -275,19 +310,16 @@ async function getTopVideosByEmotion(emotion, limit = 10, offset = 0) {
   const safeLimit = Math.min(Math.max(1, parseInt(limit, 10) || 10), 100)
   const safeOffset = Math.max(0, parseInt(offset, 10) || 0)
 
-  // Build query with validated emotion key using Prisma.sql for safe interpolation
-  // The emotion key is from a whitelist, so direct string interpolation is safe here
-  return prisma.$queryRawUnsafe(`
+  return prisma.$queryRaw`
     SELECT
       v.*,
-      (v.emotion_scores->>'${emotionKey}')::float as emotion_score
+      (v.emotion_scores->>${emotionKey}::text)::float as emotion_score
     FROM videos v
-    WHERE v.emotion_scores IS NOT NULL
-      AND v.emotion_scores->>'${emotionKey}' IS NOT NULL
+    WHERE v.emotion_scores->>${emotionKey}::text IS NOT NULL
     ORDER BY emotion_score DESC
-    LIMIT $1
-    OFFSET $2
-  `, safeLimit, safeOffset)
+    LIMIT ${safeLimit}
+    OFFSET ${safeOffset}
+  `
 }
 
 /**
@@ -397,6 +429,9 @@ module.exports = {
   saveComments,
   getVideoByYoutubeId,
   getVideoById,
+  findVideo,
+  getSimilarVideos,
+  emotionSimilarity,
   getAllVideos,
   getEmotionSummary,
   // Leaderboard queries

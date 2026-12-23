@@ -1,9 +1,10 @@
 /**
- * SEO helper utilities for YouTube Comment Analyzer
+ * SEO helper utilities for Crowdtone
  */
 
 import { Metadata } from 'next'
 import { Video } from './api'
+import { SITE_NAME, SITE_URL } from './site'
 
 // Types for blog posts (matching the definition in blog/[slug]/page.tsx)
 export interface BlogPost {
@@ -41,7 +42,6 @@ export interface OrganizationData {
 }
 
 // Site configuration
-const SITE_NAME = 'CommentPulse'
 const DEFAULT_DESCRIPTION = 'Instant emotion analysis for any YouTube video. Discover drama, find gems, understand your audience with AI-powered comment sentiment analysis.'
 
 /**
@@ -49,7 +49,7 @@ const DEFAULT_DESCRIPTION = 'Instant emotion analysis for any YouTube video. Dis
  * @returns The base URL string
  */
 export function getBaseUrl(): string {
-  return process.env.NEXT_PUBLIC_BASE_URL || 'https://commentpulse.com'
+  return SITE_URL
 }
 
 /**

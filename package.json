@@ -1,33 +1,36 @@
 {
-  "name": "youtube-comment-analyser",
+  "name": "crowdtone",
   "version": "1.0.0",
-  "description": "Analyze sentiment and emotions in YouTube comments using AI",
+  "private": true,
+  "description": "Paste a YouTube link, see the comment section sorted by feeling",
   "main": "index.js",
   "scripts": {
+    "demo": "node scripts/demo.js",
+    "setup": "node scripts/setup.js",
+    "eval": "node scripts/eval.js",
     "start": "node api/server.js",
     "dev": "node --watch api/server.js",
     "analyze": "node index.js",
-    "docker:up": "docker-compose up -d",
-    "docker:down": "docker-compose down",
-    "docker:build": "docker-compose build",
-    "docker:logs": "docker-compose logs -f",
-    "db:migrate": "prisma migrate dev",
-    "db:generate": "prisma generate",
+    "docker:up": "docker compose up -d --build",
+    "docker:down": "docker compose down",
+    "docker:logs": "docker compose logs -f",
     "db:push": "prisma db push",
     "db:studio": "prisma studio",
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "make-all-pretty": "prettier --write .",
-    "lint": "eslint --config eslint.config.js ."
+    "db:seed": "node demo/seed.js",
+    "test": "node --test test/*.test.js",
+    "lint": "eslint .",
+    "format": "prettier --write ."
   },
-  "author": "Uzair",
-  "license": "ISC",
+  "author": "Muhammad Uzair (https://github.com/uzair004)",
+  "license": "MIT",
   "dependencies": {
     "@ai-sdk/cerebras": "^2.0.41",
     "@ai-sdk/google": "^3.0.52",
     "@ai-sdk/groq": "^3.0.31",
+    "@electric-sql/pglite": "^0.6.4",
+    "@electric-sql/pglite-socket": "^0.3.5",
     "@prisma/client": "^5.10.0",
     "ai": "^6.0.134",
-    "axios": "^1.7.7",
     "bcryptjs": "^3.0.3",
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.5",
@@ -37,16 +40,10 @@
     "express": "^4.18.2",
     "express-rate-limit": "^8.2.1",
     "helmet": "^8.1.0",
-    "js-yaml": "^4.1.1",
     "jsonwebtoken": "^9.0.3",
-    "pennyllm": "github:uzair004/pennyllm",
     "pino": "^9.14.0",
     "sanitize-html": "^2.17.1",
-    "youtube-caption-extractor": "^1.9.1",
-    "youtube-captions-scraper": "^2.0.3",
-    "youtube-transcript": "^1.2.1",
-    "youtube-transcript-plus": "^1.1.2",
-    "youtubei.js": "^10.5.0",
+    "youtubei.js": "^18.3.0",
     "zod": "^4.3.6"
   },
   "devDependencies": {
@@ -56,5 +53,12 @@
     "pino-pretty": "^13.1.3",
     "prettier": "^3.3.3",
     "prisma": "^5.10.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/uzair004/youtube-comment-analyser.git"
+  },
+  "engines": {
+    "node": ">=20"
   }
 }

@@ -303,7 +303,7 @@ function VideoComparisonCard({
 
 // Difference bar component
 function DifferenceBar({ difference }: { difference: ComparisonDifference }) {
-  const maxBarWidth = 40;
+  const maxBarWidth = 100;
   const barWidthA = Math.min((difference.videoAPercentage / 50) * maxBarWidth, maxBarWidth);
   const barWidthB = Math.min((difference.videoBPercentage / 50) * maxBarWidth, maxBarWidth);
 
@@ -319,7 +319,7 @@ function DifferenceBar({ difference }: { difference: ComparisonDifference }) {
       </div>
       <div className="flex items-center h-6">
         {/* Video A bar (right-aligned) */}
-        <div className="flex-1 flex justify-end">
+        <div className="flex-1 h-full flex justify-end">
           <div
             className="h-full rounded-l-full transition-all duration-500"
             style={{
@@ -330,11 +330,11 @@ function DifferenceBar({ difference }: { difference: ComparisonDifference }) {
           />
         </div>
         {/* Center label */}
-        <div className="w-20 text-center flex-shrink-0 text-xs text-muted-foreground px-2">
+        <div className="w-28 text-center whitespace-nowrap flex-shrink-0 text-xs text-muted-foreground px-2">
           {difference.videoAPercentage.toFixed(1)}% | {difference.videoBPercentage.toFixed(1)}%
         </div>
         {/* Video B bar (left-aligned) */}
-        <div className="flex-1 flex justify-start">
+        <div className="flex-1 h-full flex justify-start">
           <div
             className="h-full rounded-r-full transition-all duration-500"
             style={{
@@ -361,7 +361,7 @@ function StrengthCard({ strength }: { strength: Strength }) {
         <CheckCircle className="w-5 h-5 mt-0.5 text-green-500 flex-shrink-0" />
         <div>
           <p className={`font-medium ${textColor}`}>
-            Video {strength.video}: {strength.title.slice(0, 40)}...
+            Video {strength.video}: {strength.title}
           </p>
           <p className="text-sm text-muted-foreground mt-1">
             {strength.description}
@@ -402,9 +402,9 @@ function ComparePageContent() {
   // Update document title
   useEffect(() => {
     if (videoA && videoB) {
-      document.title = `Compare: ${videoA.title.slice(0, 30)} vs ${videoB.title.slice(0, 30)} | YouTube Comment Analyzer`;
+      document.title = `Compare: ${videoA.title.slice(0, 30)} vs ${videoB.title.slice(0, 30)} | Crowdtone`;
     } else {
-      document.title = 'Compare Videos | YouTube Comment Analyzer';
+      document.title = 'Compare Videos | Crowdtone';
     }
   }, [videoA, videoB]);
 
@@ -568,8 +568,8 @@ function ComparePageContent() {
             Compare Videos
           </h1>
           <p className="text-muted-foreground max-w-2xl mx-auto">
-            See how audience emotions differ between two videos. Perfect for comparing your content
-            to competitors or tracking how your audience sentiment has changed over time.
+            See how audience emotions differ between two videos. Same scale on both sides, so the bars
+            can be compared directly.
           </p>
         </div>
 
@@ -778,7 +778,7 @@ function ComparePageContent() {
               <Card className="p-6">
                 <h2 className="text-xl font-bold text-foreground mb-4 flex items-center gap-2">
                   <CheckCircle className="w-6 h-6 text-green-500" />
-                  Your Strengths
+                  What each does better
                 </h2>
                 <p className="text-muted-foreground text-sm mb-4">
                   Positive audience reactions that stand out for each video

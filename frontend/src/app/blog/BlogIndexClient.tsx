@@ -128,7 +128,7 @@ export default function BlogIndexClient({ initialPosts }: BlogIndexClientProps) 
           <div className="text-center max-w-3xl mx-auto">
             <h1 className="text-4xl md:text-5xl font-bold text-foreground mb-4">
               <span className="bg-gradient-to-r from-purple-400 via-pink-400 to-orange-400 bg-clip-text text-transparent">
-                CommentPulse
+                Crowdtone
               </span>{' '}
               Blog
             </h1>

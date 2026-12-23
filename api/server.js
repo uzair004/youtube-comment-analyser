@@ -18,7 +18,6 @@ const creditsRoutes = require('./routes/credits')
 const usageRoutes = require('./routes/usage')
 const adminRoutes = require('./routes/admin')
 const paymentsRoutes = require('./routes/payments')
-const { usageLogger } = require('./middleware/usage')
 const videosRoutes = require('./routes/videos')
 const leaderboardRoutes = require('./routes/leaderboard')
 const transcriptInsightsRoutes = require('./routes/transcriptInsights')
@@ -29,13 +28,17 @@ const { securityLogger, creditLogger, authLogger } = require('./lib/logger')
 const { cleanupExpiredKeys } = require('../services/credits/idempotencyService')
 const { cleanupExpiredRefreshTokens } = require('../services/auth/authService')
 const { csrfProtection } = require('./middleware/csrf')
-const { initRouter, getRouter, closeRouter } = require('../services/llm/router')
+const llm = require('../services/llm/router')
+const { commentLimits } = require('../index')
+
+const isProduction = process.env.NODE_ENV === 'production'
 
 // Rate Limiting Configuration
 // General API limiter - generous for normal browsing
 const apiLimiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes
-  limit: 100,               // 100 requests per window
+  // Server-rendered pages all reach the API from one IP, so leave headroom
+  limit: isProduction ? 1000 : 10000,
   standardHeaders: 'draft-8', // RateLimit-* headers (RFC compliant)
   legacyHeaders: false,      // Disable X-RateLimit-* headers
   handler: (req, res) => {
@@ -117,7 +120,7 @@ const authLimiter = rateLimit({
 // Read-only endpoints can be more generous
 const readLimiter = rateLimit({
   windowMs: 1 * 60 * 1000, // 1 minute
-  limit: 60,               // 60 requests per minute
+  limit: isProduction ? 120 : 1000,
   standardHeaders: 'draft-8',
   legacyHeaders: false,
   message: {
@@ -235,7 +238,12 @@ app.use('/api/v1/payments', paymentsRoutes)
 
 // Health check - basic
 app.get('/api/health', (req, res) => {
-  res.json({ status: 'ok', timestamp: new Date().toISOString() })
+  res.json({
+    status: 'ok',
+    liveAnalysis: llm.isConfigured(),
+    comments: commentLimits(),
+    timestamp: new Date().toISOString(),
+  })
 })
 
 // Health check - detailed (for testing)
@@ -262,23 +270,10 @@ app.get('/api/health/detailed', async (req, res) => {
     status.status = 'degraded'
   }
 
-  // Check LLM router status (replaces geminiKeyManager.getStats())
-  try {
-    const router = getRouter()
-    const chainStatus = router.getStatus()
-    status.services.llm = {
-      status: chainStatus.availableModels > 0 ? 'ok' : 'degraded',
-      totalModels: chainStatus.totalModels,
-      availableModels: chainStatus.availableModels,
-      depletedProviders: chainStatus.depletedProviders,
-    }
-    // Expose detailed entries only in non-production
-    if (process.env.NODE_ENV !== 'production') {
-      status.services.llm.entries = chainStatus.entries
-    }
-  } catch (err) {
-    status.services.llm = { status: 'error', error: 'Router not initialized' }
-    status.status = 'degraded'
+  const providers = llm.getStatus()
+  status.services.llm = {
+    status: providers.length > 0 ? 'ok' : 'not configured',
+    providers,
   }
 
   // Check transcript insights feature
@@ -303,46 +298,25 @@ app.use('/api', notFoundHandler)
 // Centralized error handling (must be last)
 app.use(errorHandler)
 
-// Initialize LLM router before accepting requests
-initRouter()
-  .then(() => {
-    app.listen(PORT, () => {
-      console.log(`Server running on http://localhost:${PORT}`)
-      console.log(`API available at http://localhost:${PORT}/api`)
+app.listen(PORT, () => {
+  console.log(`API running on http://localhost:${PORT}/api`)
 
-      // Cleanup expired idempotency keys on startup and every hour
-      cleanupExpiredKeys().catch(err =>
-        creditLogger.error({ event: 'idempotency_cleanup_error', error: err.message }, 'Failed to cleanup expired idempotency keys')
-      )
+  const cleanup = () => {
+    cleanupExpiredKeys().catch((err) =>
+      creditLogger.error({ event: 'idempotency_cleanup_error', error: err.message }, 'Failed to cleanup expired idempotency keys')
+    )
+    cleanupExpiredRefreshTokens().catch((err) =>
+      authLogger.error({ event: 'refresh_token_cleanup_error', error: err.message }, 'Failed to cleanup expired refresh tokens')
+    )
+  }
 
-      // Cleanup expired refresh tokens on startup
-      cleanupExpiredRefreshTokens().catch(err =>
-        authLogger.error({ event: 'refresh_token_cleanup_error', error: err.message }, 'Failed to cleanup expired refresh tokens')
-      )
+  // On startup, then every hour
+  cleanup()
+  setInterval(cleanup, 60 * 60 * 1000)
+})
 
-      const CLEANUP_INTERVAL = 60 * 60 * 1000 // 1 hour
-      setInterval(() => {
-        cleanupExpiredKeys().catch(err =>
-          creditLogger.error({ event: 'idempotency_cleanup_error', error: err.message }, 'Failed to cleanup expired idempotency keys')
-        )
-        cleanupExpiredRefreshTokens().catch(err =>
-          authLogger.error({ event: 'refresh_token_cleanup_error', error: err.message }, 'Failed to cleanup expired refresh tokens')
-        )
-      }, CLEANUP_INTERVAL)
-    })
-  })
-  .catch((err) => {
-    console.error('Failed to initialize LLM router:', err)
-    process.exit(1)
-  })
-
-// Graceful shutdown -- close router on SIGTERM/SIGINT
-const shutdown = async (signal) => {
-  console.log(`${signal} received, shutting down gracefully...`)
-  await closeRouter()
-  process.exit(0)
+for (const signal of ['SIGTERM', 'SIGINT']) {
+  process.on(signal, () => process.exit(0))
 }
-process.on('SIGTERM', () => shutdown('SIGTERM'))
-process.on('SIGINT', () => shutdown('SIGINT'))
 
 module.exports = app

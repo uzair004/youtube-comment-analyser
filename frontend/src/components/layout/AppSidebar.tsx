@@ -46,7 +46,7 @@ export function AppSidebar() {
             </span>
           ) : (
             <span className="text-lg font-bold bg-gradient-to-r from-purple-400 via-pink-400 to-orange-400 bg-clip-text text-transparent">
-              CommentPulse
+              Crowdtone
             </span>
           )}
         </div>

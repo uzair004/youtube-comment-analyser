@@ -81,7 +81,7 @@ function renderVideoHeader(video) {
   }
 
   // Update page title
-  document.title = `Insights: ${video.title || 'Video'} - YouTube Comment Analyser`
+  document.title = `Insights: ${video.title || 'Video'} - Crowdtone`
 }
 
 // Analyze transcript

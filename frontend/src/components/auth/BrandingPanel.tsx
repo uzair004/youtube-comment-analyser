@@ -24,7 +24,7 @@ export function BrandingPanel() {
       {/* Brand */}
       <div className="text-center">
         <h1 className="text-3xl font-bold bg-gradient-to-r from-purple-400 via-pink-400 to-orange-400 bg-clip-text text-transparent">
-          CommentPulse
+          Crowdtone
         </h1>
         <p className="mt-3 text-lg text-muted-foreground">
           Understand what your audience really thinks

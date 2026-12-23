@@ -45,7 +45,7 @@ function renderVideo(data) {
   const emotionCounts = data.emotionCounts || {}
 
   // Update page title
-  document.title = `${video.title || 'Video'} - YouTube Comment Analyser`
+  document.title = `${video.title || 'Video'} - Crowdtone`
 
   // Video header
   const thumbnailEl = document.getElementById('videoThumbnail')

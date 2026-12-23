@@ -1,0 +1,985 @@
+{
+ "model": "gemini-flash-lite-latest",
+ "answers": {
+  "demo-aijob1": [
+   {
+    "emotion": "FEAR",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "FEAR",
+    "certainty": 0.9
+   },
+   {
+    "emotion": "FEAR",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "FEAR",
+    "certainty": 0.9
+   },
+   {
+    "emotion": "FEAR",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "FEAR",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "FEAR",
+    "certainty": 0.9
+   },
+   {
+    "emotion": "FEAR",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "ANGER",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "ANGER",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "ANGER",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "ANGER",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "ANGER",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "FUNNY",
+    "certainty": 0.85
+   },
+   {
+    "emotion": "FUNNY",
+    "certainty": 0.9
+   },
+   {
+    "emotion": "FUNNY",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "FUNNY",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "FUNNY",
+    "certainty": 0.9
+   },
+   {
+    "emotion": "INSPIRING",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "INSPIRING",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "QUESTIONS",
+    "certainty": 0.9
+   },
+   {
+    "emotion": "QUESTIONS",
+    "certainty": 0.9
+   },
+   {
+    "emotion": "EDUCATIONAL",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "SUGGESTIONS",
+    "certainty": 0.9
+   },
+   {
+    "emotion": "LOVE",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "SURPRISE",
+    "certainty": 0.9
+   }
+  ],
+  "demo-phone1": [
+   {
+    "emotion": "ANGER",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "ANGER",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "ANGER",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "ANGER",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "ANGER",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "ANGER",
+    "certainty": 0.9
+   },
+   {
+    "emotion": "ANGER",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "FUNNY",
+    "certainty": 0.9
+   },
+   {
+    "emotion": "FUNNY",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "FUNNY",
+    "certainty": 0.85
+   },
+   {
+    "emotion": "FUNNY",
+    "certainty": 0.9
+   },
+   {
+    "emotion": "LOVE",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "LOVE",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "QUESTIONS",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "QUESTIONS",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "QUESTIONS",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "SUGGESTIONS",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "SUGGESTIONS",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "EDUCATIONAL",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "SADNESS",
+    "certainty": 0.85
+   },
+   {
+    "emotion": "SURPRISE",
+    "certainty": 0.95
+   }
+  ],
+  "demo-games1": [
+   {
+    "emotion": "JOY",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "JOY",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "JOY",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "JOY",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "JOY",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "JOY",
+    "certainty": 0.9
+   },
+   {
+    "emotion": "JOY",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "SURPRISE",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "SURPRISE",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "SURPRISE",
+    "certainty": 0.9
+   },
+   {
+    "emotion": "LOVE",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "LOVE",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "FUNNY",
+    "certainty": 0.85
+   },
+   {
+    "emotion": "FUNNY",
+    "certainty": 0.9
+   },
+   {
+    "emotion": "FUNNY",
+    "certainty": 0.9
+   },
+   {
+    "emotion": "SADNESS",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "FEAR",
+    "certainty": 0.9
+   },
+   {
+    "emotion": "QUESTIONS",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "QUESTIONS",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "SUGGESTIONS",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "ANGER",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "EDUCATIONAL",
+    "certainty": 0.9
+   }
+  ],
+  "demo-bread1": [
+   {
+    "emotion": "LOVE",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "LOVE",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "LOVE",
+    "certainty": 0.9
+   },
+   {
+    "emotion": "LOVE",
+    "certainty": 0.9
+   },
+   {
+    "emotion": "LOVE",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "LOVE",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "LOVE",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "LOVE",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "LOVE",
+    "certainty": 0.9
+   },
+   {
+    "emotion": "FUNNY",
+    "certainty": 0.9
+   },
+   {
+    "emotion": "FUNNY",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "FUNNY",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "FUNNY",
+    "certainty": 0.9
+   },
+   {
+    "emotion": "EDUCATIONAL",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "EDUCATIONAL",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "EDUCATIONAL",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "QUESTIONS",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "QUESTIONS",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "QUESTIONS",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "SUGGESTIONS",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "SUGGESTIONS",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "INSPIRING",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "INSPIRING",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "JOY",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "JOY",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "SURPRISE",
+    "certainty": 0.9
+   }
+  ],
+  "demo-boxes1": [
+   {
+    "emotion": "FUNNY",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "FUNNY",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "FUNNY",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "FUNNY",
+    "certainty": 0.9
+   },
+   {
+    "emotion": "FUNNY",
+    "certainty": 0.9
+   },
+   {
+    "emotion": "FUNNY",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "FUNNY",
+    "certainty": 0.9
+   },
+   {
+    "emotion": "FUNNY",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "FUNNY",
+    "certainty": 0.9
+   },
+   {
+    "emotion": "FUNNY",
+    "certainty": 0.85
+   },
+   {
+    "emotion": "JOY",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "JOY",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "JOY",
+    "certainty": 0.9
+   },
+   {
+    "emotion": "JOY",
+    "certainty": 0.9
+   },
+   {
+    "emotion": "LOVE",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "LOVE",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "LOVE",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "QUESTIONS",
+    "certainty": 0.99
+   },
+   {
+    "emotion": "QUESTIONS",
+    "certainty": 0.99
+   },
+   {
+    "emotion": "SUGGESTIONS",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "SUGGESTIONS",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "SURPRISE",
+    "certainty": 0.9
+   },
+   {
+    "emotion": "SURPRISE",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "SADNESS",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "EDUCATIONAL",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "SPAM",
+    "certainty": 0.99
+   }
+  ],
+  "demo-subma1": [
+   {
+    "emotion": "EDUCATIONAL",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "EDUCATIONAL",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "EDUCATIONAL",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "EDUCATIONAL",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "EDUCATIONAL",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "EDUCATIONAL",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "EDUCATIONAL",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "QUESTIONS",
+    "certainty": 0.99
+   },
+   {
+    "emotion": "QUESTIONS",
+    "certainty": 0.99
+   },
+   {
+    "emotion": "QUESTIONS",
+    "certainty": 0.99
+   },
+   {
+    "emotion": "QUESTIONS",
+    "certainty": 0.99
+   },
+   {
+    "emotion": "QUESTIONS",
+    "certainty": 0.99
+   },
+   {
+    "emotion": "FEAR",
+    "certainty": 0.9
+   },
+   {
+    "emotion": "FEAR",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "LOVE",
+    "certainty": 0.9
+   },
+   {
+    "emotion": "LOVE",
+    "certainty": 0.9
+   },
+   {
+    "emotion": "LOVE",
+    "certainty": 0.9
+   },
+   {
+    "emotion": "SURPRISE",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "SURPRISE",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "FUNNY",
+    "certainty": 0.9
+   },
+   {
+    "emotion": "FUNNY",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "SUGGESTIONS",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "SUGGESTIONS",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "INSPIRING",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "JOY",
+    "certainty": 0.9
+   }
+  ],
+  "demo-light1": [
+   {
+    "emotion": "INSPIRING",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "INSPIRING",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "INSPIRING",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "INSPIRING",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "INSPIRING",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "INSPIRING",
+    "certainty": 0.9
+   },
+   {
+    "emotion": "INSPIRING",
+    "certainty": 0.85
+   },
+   {
+    "emotion": "LOVE",
+    "certainty": 0.9
+   },
+   {
+    "emotion": "LOVE",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "LOVE",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "JOY",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "JOY",
+    "certainty": 0.9
+   },
+   {
+    "emotion": "JOY",
+    "certainty": 0.9
+   },
+   {
+    "emotion": "SURPRISE",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "SURPRISE",
+    "certainty": 0.9
+   },
+   {
+    "emotion": "QUESTIONS",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "QUESTIONS",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "SUGGESTIONS",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "SUGGESTIONS",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "FUNNY",
+    "certainty": 0.9
+   },
+   {
+    "emotion": "FUNNY",
+    "certainty": 0.9
+   },
+   {
+    "emotion": "EDUCATIONAL",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "SADNESS",
+    "certainty": 0.9
+   },
+   {
+    "emotion": "FEAR",
+    "certainty": 0.9
+   }
+  ],
+  "demo-films1": [
+   {
+    "emotion": "SADNESS",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "SADNESS",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "SADNESS",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "SADNESS",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "SADNESS",
+    "certainty": 0.9
+   },
+   {
+    "emotion": "SADNESS",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "SADNESS",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "SADNESS",
+    "certainty": 0.9
+   },
+   {
+    "emotion": "LOVE",
+    "certainty": 0.9
+   },
+   {
+    "emotion": "LOVE",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "LOVE",
+    "certainty": 0.9
+   },
+   {
+    "emotion": "ANGER",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "ANGER",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "INSPIRING",
+    "certainty": 0.9
+   },
+   {
+    "emotion": "INSPIRING",
+    "certainty": 0.9
+   },
+   {
+    "emotion": "JOY",
+    "certainty": 0.85
+   },
+   {
+    "emotion": "QUESTIONS",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "QUESTIONS",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "SUGGESTIONS",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "EDUCATIONAL",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "FUNNY",
+    "certainty": 0.9
+   },
+   {
+    "emotion": "SURPRISE",
+    "certainty": 0.9
+   }
+  ],
+  "demo-vault1": [
+   {
+    "emotion": "SURPRISE",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "SURPRISE",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "SURPRISE",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "SURPRISE",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "SURPRISE",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "SURPRISE",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "SURPRISE",
+    "certainty": 0.9
+   },
+   {
+    "emotion": "SURPRISE",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "FUNNY",
+    "certainty": 0.9
+   },
+   {
+    "emotion": "FUNNY",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "FUNNY",
+    "certainty": 0.9
+   },
+   {
+    "emotion": "QUESTIONS",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "QUESTIONS",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "QUESTIONS",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "EDUCATIONAL",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "EDUCATIONAL",
+    "certainty": 0.9
+   },
+   {
+    "emotion": "SADNESS",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "LOVE",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "LOVE",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "SUGGESTIONS",
+    "certainty": 0.9
+   },
+   {
+    "emotion": "JOY",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "FEAR",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "ANGER",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "SPAM",
+    "certainty": 0.99
+   }
+  ],
+  "demo-bees-1": [
+   {
+    "emotion": "QUESTIONS",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "QUESTIONS",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "QUESTIONS",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "QUESTIONS",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "QUESTIONS",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "QUESTIONS",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "QUESTIONS",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "QUESTIONS",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "QUESTIONS",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "EDUCATIONAL",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "EDUCATIONAL",
+    "certainty": 0.9
+   },
+   {
+    "emotion": "EDUCATIONAL",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "EDUCATIONAL",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "SUGGESTIONS",
+    "certainty": 0.9
+   },
+   {
+    "emotion": "SUGGESTIONS",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "SUGGESTIONS",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "LOVE",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "LOVE",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "FUNNY",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "FUNNY",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "FEAR",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "JOY",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "INSPIRING",
+    "certainty": 0.95
+   },
+   {
+    "emotion": "SURPRISE",
+    "certainty": 0.9
+   }
+  ]
+ }
+}

@@ -22,15 +22,15 @@ const TranscriptInsights: React.FC<TranscriptInsightsProps> = ({ video }) => {
               Transcript Insights
             </h3>
             <p className="text-sm text-muted-foreground">
-              View detailed analysis of the video transcript
+              Key points, tone and topics from the video itself
             </p>
           </div>
         </div>
         <a
-          href={`/video/${video.id}/transcript`}
-          className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-medium transition-colors"
+          href="#transcript"
+          className="shrink-0 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-medium transition-colors"
         >
-          View Insights
+          Jump to it
         </a>
       </div>
     </Card>

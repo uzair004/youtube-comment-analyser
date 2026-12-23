@@ -7,8 +7,8 @@ export type { VideoCardProps, EmotionScores } from './VideoCard';
 export { default as VideoHero } from './VideoHero';
 export type { VideoHeroProps } from './VideoHero';
 
-export { default as AudienceVerdict } from './AudienceVerdict';
-export type { AudienceVerdictProps } from './AudienceVerdict';
+export { default as CommentField } from './CommentField';
+export type { CommentFieldProps } from './CommentField';
 
 export { default as EmotionBreakdownCard } from './EmotionBreakdownCard';
 export type { EmotionBreakdownCardProps } from './EmotionBreakdownCard';

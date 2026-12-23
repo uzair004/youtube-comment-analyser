@@ -115,7 +115,7 @@ const VideoCard: React.FC<VideoCardProps> = ({
       <Card
         hover
         className={`group overflow-hidden h-full ${
-          isLarge ? 'min-w-[320px] max-w-[400px]' : 'min-w-[280px] max-w-[320px]'
+          isLarge ? 'min-w-[320px]' : 'min-w-[260px]'
         } flex-shrink-0`}
       >
         {/* Thumbnail */}
@@ -126,7 +126,7 @@ const VideoCard: React.FC<VideoCardProps> = ({
             alt={title}
             fill
             className="object-cover group-hover:scale-105 transition-transform duration-300"
-            sizes={isLarge ? '400px' : '320px'}
+            sizes="(max-width: 640px) 100vw, 420px"
             loading="lazy"
           />
           {/* Dominant emotion badge overlay */}
@@ -214,7 +214,7 @@ export function VideoCardSkeleton({ size = 'default' }: { size?: 'default' | 'la
   return (
     <div
       className={`${
-        isLarge ? 'min-w-[320px] max-w-[400px]' : 'min-w-[280px] max-w-[320px]'
+        isLarge ? 'min-w-[320px]' : 'min-w-[260px]'
       } flex-shrink-0 bg-card rounded-xl shadow-md overflow-hidden`}
     >
       <div className="aspect-video w-full bg-muted animate-pulse" />

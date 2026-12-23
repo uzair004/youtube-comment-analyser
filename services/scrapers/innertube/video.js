@@ -1,13 +1,4 @@
-const { Innertube } = require('youtubei.js')
-
-let youtubeInstance = null
-
-async function createInstance({ cache = false }) {
-  if (cache && youtubeInstance) return youtubeInstance
-  const instance = await Innertube.create({ retrieve_player: false })
-  if (cache) youtubeInstance = instance
-  return instance
-}
+const { createClient } = require('./client')
 
 /**
  * Extract the best quality thumbnail URL from thumbnails array
@@ -39,13 +30,9 @@ function parseUploadDate(dateStr) {
  * Returns data matching the Prisma Video schema
  */
 async function getVideoInfo(videoUrl) {
-  if (!videoUrl) {
-    videoUrl = 'https://www.youtube.com/watch?v=PHPVYH5I3SM'
-  }
-
   const videoId = videoUrl.split('v=')[1]
 
-  const youtube = await createInstance({ cache: true })
+  const youtube = await createClient()
   const info = await youtube.getBasicInfo(videoId)
   const videoInfo = info.basic_info
 

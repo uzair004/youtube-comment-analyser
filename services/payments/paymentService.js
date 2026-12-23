@@ -5,7 +5,6 @@
  * Currently a placeholder - Stripe integration to be implemented.
  */
 
-const { prisma } = require('../../db')
 const creditService = require('../credits/creditService')
 
 // ============ Credit Packages ============
@@ -103,7 +102,7 @@ async function initiatePurchase(userId, packageId) {
  * NOTE: Stripe integration not yet implemented
  * @param {Object} event - Stripe webhook event
  */
-async function handleWebhook(event) {
+async function handleWebhook(_event) {
   // TODO: Implement webhook handling
   // switch (event.type) {
   //   case 'checkout.session.completed':

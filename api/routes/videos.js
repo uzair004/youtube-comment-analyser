@@ -117,12 +117,42 @@ router.get('/:id/emotions', validate(schemas.videoIdParam), async (req, res, nex
   try {
     const { id } = req.params
 
-    const summary = await db.getEmotionSummary(id)
+    const video = await db.findVideo(id)
+    if (!video) {
+      return res.status(404).json({ success: false, error: 'Video not found' })
+    }
+
+    const summary = await db.getEmotionSummary(video.id)
 
     res.json({
       success: true,
       data: summary,
     })
+  } catch (error) {
+    next(error)
+  }
+})
+
+// GET /api/videos/:id/related - Videos whose comment sections feel similar
+router.get('/:id/related', validate(schemas.videoIdParam), async (req, res, next) => {
+  try {
+    const video = await db.findVideo(req.params.id)
+    if (!video) {
+      return res.status(404).json({ success: false, error: 'Video not found' })
+    }
+
+    const related = await db.getSimilarVideos(video, 4)
+    res.json(
+      related.map((v) => ({
+        id: v.youtubeId,
+        title: v.title,
+        channelTitle: v.channelName,
+        thumbnailUrl: v.thumbnailUrl,
+        score: v.similarity,
+        dominantEmotion: v.dominantEmotion,
+        commentCount: v.totalComments,
+      }))
+    )
   } catch (error) {
     next(error)
   }

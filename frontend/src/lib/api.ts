@@ -1,5 +1,5 @@
 /**
- * API client helper functions for YouTube Comment Analyzer
+ * API client helper functions for Crowdtone
  */
 
 import { EmotionKey } from './emotions';

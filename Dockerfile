@@ -1,21 +1,17 @@
-FROM node:20-alpine
+FROM node:22-alpine
 
-# Install OpenSSL for Prisma
+# Prisma needs OpenSSL
 RUN apk add --no-cache openssl
 
 WORKDIR /app
 
-# Install dependencies first for better caching
 COPY package*.json ./
-RUN npm install
-
-# Copy prisma schema and generate client
 COPY prisma ./prisma/
-RUN npx prisma generate
+RUN npm ci && npx prisma generate
 
-# Copy the rest of the application
 COPY . .
 
 EXPOSE 3456
 
-CMD ["npm", "start"]
+# Create or update tables, then serve
+CMD ["sh", "-c", "npx prisma db push --skip-generate && node api/server.js"]

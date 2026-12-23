@@ -1,15 +1,17 @@
 import type { Metadata } from 'next'
 import './globals.css'
+import { SITE_URL } from '@/lib/site'
 import { AuthProvider } from '@/hooks/useAuth'
 import { TopNavbar } from '@/components/layout/TopNavbar'
 import { Toaster } from '@/components/ui/sonner'
 
 export const metadata: Metadata = {
-  title: 'YouTube Comment Analyzer - See What Viewers Really Think',
+  metadataBase: new URL(SITE_URL),
+  title: 'Crowdtone - see how people really reacted',
   description: 'Instant emotion analysis for any YouTube video. Discover drama, find gems, understand your audience with AI-powered comment sentiment analysis.',
   keywords: ['YouTube', 'comments', 'analysis', 'sentiment', 'emotion', 'drama', 'trending'],
   openGraph: {
-    title: 'YouTube Comment Analyzer',
+    title: 'Crowdtone',
     description: 'See what YouTube comments really think. Instant emotion analysis for any video.',
     type: 'website',
   },

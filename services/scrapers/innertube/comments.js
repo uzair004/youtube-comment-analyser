@@ -1,4 +1,4 @@
-const { Innertube } = require('youtubei.js')
+const { createClient } = require('./client')
 const { CommentService } = require('../../../interfaces/comment_service')
 const { ScrapingError, ERROR_CODES } = require('../../../constants/errors')
 
@@ -15,7 +15,7 @@ class InnerTubeCommentService extends CommentService {
   }
 
   async initialize() {
-    this.youtube = await Innertube.create({ retrieve_player: false })
+    this.youtube = await createClient()
   }
 
   async getComments(videoUrl, options = {}) {
@@ -89,27 +89,15 @@ class InnerTubeCommentService extends CommentService {
       : '0'
   }
 
-  convertToNumber(str) {
-    const units = {
-      K: 1000,
-      M: 1000000,
-      B: 1000000000,
-    }
-
-    // Use a regular expression to separate the number and the unit
-    const regex = /^([\d.]+)([KMB]?)$/i
-    const match = str.match(regex)
-
-    if (match) {
-      const number = parseFloat(match[1]) // Extract the numeric part
-      const unit = match[2] // Extract the unit part (if any)
-
-      // Multiply the numeric part by the corresponding unit (default is 1 if no unit)
-      return number * (units[unit] || 1)
-    }
-
-    // Return NaN if the input doesn't match the expected format
-    return NaN
+  // YouTube sends counts as display text: "1,204", "3.4K", or nothing at all
+  convertToNumber(value) {
+    const units = { K: 1e3, M: 1e6, B: 1e9 }
+    const match = String(value ?? '')
+      .replace(/,/g, '')
+      .trim()
+      .match(/^([\d.]+)\s*([KMB]?)$/i)
+    if (!match) return 0
+    return Math.round(parseFloat(match[1]) * (units[match[2].toUpperCase()] || 1))
   }
 
   parseThread(commentThread) {
@@ -145,8 +133,8 @@ class InnerTubeCommentService extends CommentService {
       has_replies,
       is_moderated_elq_comment,
       is_pinned,
-      like_count: +like_count,
-      reply_count: +reply_count,
+      like_count: this.convertToNumber(like_count),
+      reply_count: this.convertToNumber(reply_count),
       is_member,
       author_details,
       text,

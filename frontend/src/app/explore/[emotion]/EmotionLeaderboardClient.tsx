@@ -28,11 +28,37 @@ interface LeaderboardVideo {
   highlightComment?: string;
 }
 
+// Rows come straight from SQL, so columns are snake_case
+interface LeaderboardRow {
+  youtube_id: string;
+  title: string;
+  thumbnail_url: string;
+  channel_name: string;
+  dominant_emotion: string;
+  emotion_score: number;
+  emotion_scores: Record<string, number>;
+  view_count?: number;
+  total_comments?: number;
+}
+
 interface LeaderboardResponse {
-  emotion: string;
-  videos: LeaderboardVideo[];
-  hasMore: boolean;
-  nextCursor?: string;
+  data: { emotion: string; videos: LeaderboardRow[] };
+}
+
+const PAGE_SIZE = 12;
+
+function toLeaderboardVideo(row: LeaderboardRow): LeaderboardVideo {
+  return {
+    videoId: row.youtube_id,
+    title: row.title,
+    thumbnailUrl: row.thumbnail_url,
+    channelName: row.channel_name,
+    dominantEmotion: row.dominant_emotion,
+    emotionScore: row.emotion_score,
+    emotionScores: row.emotion_scores,
+    viewCount: row.view_count,
+    commentCount: row.total_comments,
+  };
 }
 
 // Props for the client component
@@ -232,7 +258,7 @@ export default function EmotionLeaderboardClient({
   const [videos, setVideos] = useState<LeaderboardVideo[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [hasMore, setHasMore] = useState(true);
-  const [cursor, setCursor] = useState<string | null>(null);
+  const [nextOffset, setNextOffset] = useState(0);
   const [error, setError] = useState<string | null>(null);
 
   // Fetch leaderboard data
@@ -245,12 +271,11 @@ export default function EmotionLeaderboardClient({
 
       try {
         const params = new URLSearchParams({
-          limit: '12',
+          limit: String(PAGE_SIZE),
         });
 
-        if (loadMore && cursor) {
-          params.append('cursor', cursor);
-        }
+        const offset = loadMore ? nextOffset : 0;
+        params.append('offset', String(offset));
 
         const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3456/api';
         const response = await fetch(`${apiUrl}/leaderboard/${emotionKey.toLowerCase()}?${params}`);
@@ -259,16 +284,12 @@ export default function EmotionLeaderboardClient({
           throw new Error('Failed to fetch leaderboard');
         }
 
-        const data: LeaderboardResponse = await response.json();
+        const { data }: LeaderboardResponse = await response.json();
+        const page = data.videos.map(toLeaderboardVideo);
 
-        if (loadMore) {
-          setVideos((prev) => [...prev, ...(data.videos || [])]);
-        } else {
-          setVideos(data.videos || []);
-        }
-
-        setHasMore(data.hasMore ?? false);
-        setCursor(data.nextCursor || null);
+        setVideos((prev) => (loadMore ? [...prev, ...page] : page));
+        setHasMore(page.length === PAGE_SIZE);
+        setNextOffset(offset + page.length);
       } catch (err) {
         console.error('Error fetching leaderboard:', err);
         setError('Failed to load videos. Please try again.');
@@ -276,13 +297,13 @@ export default function EmotionLeaderboardClient({
         setIsLoading(false);
       }
     },
-    [emotionKey, cursor, hasMore]
+    [emotionKey, nextOffset, hasMore]
   );
 
   // Initial fetch
   useEffect(() => {
     setVideos([]);
-    setCursor(null);
+    setNextOffset(0);
     setHasMore(true);
     fetchVideos(false);
   }, [emotionKey]); // Only re-fetch when emotion changes

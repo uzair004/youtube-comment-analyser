@@ -4,8 +4,10 @@ const { CommentServiceManager } = require('./service_managers/scraper_manager')
 const { SentimentServiceManager } = require('./service_managers/sentiment_manager')
 const { getVideoInfo } = require('./services/scrapers/innertube/video')
 const { getTranscript } = require('./services/scrapers/transcript')
+const { analyzeTranscript } = require('./services/llm/transcript')
+const { isConfigured } = require('./services/llm/router')
 const db = require('./db')
-const { ScrapingError, LLMError } = require('./constants/errors')
+const { ScrapingError, LLMError, ERROR_CODES } = require('./constants/errors')
 
 /**
  * Extract timestamp mentions from comment text (e.g., "2:34", "12:05", "1:23:45")
@@ -19,28 +21,51 @@ function extractTimestamp(text) {
   return match ? match[0] : null
 }
 
-// Configuration
-const CONFIG = {
-  MAX_COMMENTS_LIMIT: 200,      // Increased from 100
-  MAX_BATCHES_LIMIT: 20,        // Increased from 10
-  MAX_COMMENT_LENGTH: 1500,     // Increased from 1000
-  SENTIMENT_BATCH_SIZE: 25,     // Adjusted for better throughput
+const MAX_COMMENT_LENGTH = 1500
+const SENTIMENT_BATCH_SIZE = 50 // comments per LLM request
+
+const positiveInt = (value, fallback) => {
+  const n = Number.parseInt(value, 10)
+  return n > 0 ? n : fallback
+}
+
+/** How many comments to read when nobody says, and the most anyone may ask for */
+function commentLimits(env = process.env) {
+  const max = positiveInt(env.COMMENTS_MAX, 1000)
+  return { default: Math.min(positiveInt(env.COMMENTS_DEFAULT, 200), max), max }
+}
+
+function resolveCommentLimit(requested, env = process.env) {
+  const limits = commentLimits(env)
+  return Math.min(positiveInt(requested, limits.default), limits.max)
+}
+
+/**
+ * A stored result is good enough unless it stopped at a lower limit than the
+ * one asked for now, in which case there may be more comments to read.
+ */
+function isStoredResultEnough(video, requested) {
+  if (!video?.comments?.length) return false
+  if (!requested || !video.commentLimit) return true
+  const stoppedAtLimit = video.totalComments >= video.commentLimit
+  return !stoppedAtLimit || resolveCommentLimit(requested) <= video.commentLimit
 }
 
 class YouTubeCommentAnalyzer {
-  constructor() {
+  constructor({ maxComments } = {}) {
+    this.requestedComments = maxComments
+    this.commentLimit = resolveCommentLimit(maxComments)
     this.commentManager = new CommentServiceManager({
-      MAX_BATCHES_LIMIT: CONFIG.MAX_BATCHES_LIMIT,
-      MAX_COMMENTS_LIMIT: CONFIG.MAX_COMMENTS_LIMIT,
-      MAX_COMMENT_LENGTH: CONFIG.MAX_COMMENT_LENGTH,
+      MAX_BATCHES_LIMIT: Infinity,
+      MAX_COMMENTS_LIMIT: this.commentLimit,
+      MAX_COMMENT_LENGTH,
     })
-
     this.sentimentManager = new SentimentServiceManager()
   }
 
   extractVideoId(url) {
     const patterns = [
-      /(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([^&\n?#]+)/,
+      /(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/|youtube\.com\/shorts\/)([^&\n?#]+)/,
       /^([a-zA-Z0-9_-]{11})$/,
     ]
 
@@ -61,14 +86,21 @@ class YouTubeCommentAnalyzer {
 
     // Check if already analyzed
     const existingVideo = await db.getVideoByYoutubeId(videoId)
-    if (existingVideo && existingVideo.comments.length > 0) {
+    if (isStoredResultEnough(existingVideo, this.requestedComments)) {
       console.log(`Video already analyzed, returning cached results`)
       return this.formatResult(existingVideo)
     }
 
+    if (!isConfigured()) {
+      throw new LLMError(
+        'Analysing a new video needs an LLM key. Set GEMINI_API_KEY in .env (free tier works) and restart.',
+        ERROR_CODES.LLM_NOT_CONFIGURED
+      )
+    }
+
     // Fetch video metadata
     console.log(`Fetching video metadata...`)
-    const videoMetadata = await getVideoInfo(videoUrl)
+    const videoMetadata = await getVideoInfo(`https://www.youtube.com/watch?v=${videoId}`)
     console.log(`Video: "${videoMetadata.title}"`)
 
     // Fetch comments
@@ -106,6 +138,8 @@ class YouTubeCommentAnalyzer {
       }
     }
 
+    // Comments arrive a page at a time, so the last page can overshoot
+    allComments = allComments.slice(0, this.commentLimit)
     console.log(`Fetched ${allComments.length} comments`)
 
     // Filter comments by length
@@ -124,12 +158,12 @@ class YouTubeCommentAnalyzer {
     try {
       sentimentResults = await this.sentimentManager.analyzeComments(
         commentTexts,
-        { batchSize: CONFIG.SENTIMENT_BATCH_SIZE }
+        { batchSize: SENTIMENT_BATCH_SIZE }
       )
     } catch (error) {
       if (error instanceof LLMError) {
         console.error(`LLM error: ${error.message} (${error.code})`)
-        throw new Error(`Sentiment analysis failed: ${error.message}`)
+        throw error
       }
       throw error
     }
@@ -157,6 +191,7 @@ class YouTubeCommentAnalyzer {
       viewCount: videoMetadata.viewCount,
       likeCount: videoMetadata.likeCount,
       totalComments: allComments.length,
+      commentLimit: this.commentLimit,
       category: videoMetadata.category,
       tags: videoMetadata.tags,
       channelId: videoMetadata.channelId,
@@ -182,11 +217,15 @@ class YouTubeCommentAnalyzer {
           segments: transcriptData.segments,
         })
         console.log(`Transcript saved (${transcriptData.content.length} chars)`)
+
+        const insights = await analyzeTranscript(transcriptData, videoMetadata.duration || 0)
+        await db.saveTranscriptInsights(video.id, insights)
+        console.log(`Transcript insights saved`)
       } else {
         console.log(`Transcript not available: ${transcriptData.error}`)
       }
     } catch (error) {
-      console.error(`Transcript fetch failed:`, error.message)
+      console.error(`Transcript step failed:`, error.message)
     }
 
     // Fetch complete result
@@ -253,7 +292,7 @@ class YouTubeCommentAnalyzer {
         certainty: comment.certainty,
         isPinned: comment.isPinned,
         authorIsChannelOwner: comment.authorIsChannelOwner,
-        // Context preservation (BUG-02 fix)
+        // Where the comment sat in the original thread
         context: {
           originalIndex: index,  // Position in original comment order
           hasReplies: comment.hasReplies || false,
@@ -300,11 +339,16 @@ class YouTubeCommentAnalyzer {
 }
 
 // Export for use in API
-module.exports = { YouTubeCommentAnalyzer, CONFIG }
+module.exports = {
+  YouTubeCommentAnalyzer,
+  commentLimits,
+  resolveCommentLimit,
+  isStoredResultEnough,
+}
 
 // Run if executed directly
 if (require.main === module) {
-  const analyzer = new YouTubeCommentAnalyzer()
+  const analyzer = new YouTubeCommentAnalyzer({ maxComments: process.argv[3] })
   const testUrl =
     process.argv[2] || 'https://www.youtube.com/watch?v=dQw4w9WgXcQ'
 

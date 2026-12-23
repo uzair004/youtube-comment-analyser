@@ -1,33 +1,29 @@
 const { analyzeSentimentBatch } = require('../services/llm/sentiment')
 
+const PARALLEL_REQUESTS = 4
+
 class SentimentServiceManager {
-  constructor(_config) {
-    // Config param kept for backward compat but no longer used
-    // pennyllm router handles provider selection and key rotation
+  constructor({ analyzeBatch = analyzeSentimentBatch } = {}) {
+    this.analyzeBatch = analyzeBatch
   }
 
-  async analyzeComments(comments, options = {}) {
-    const batchSize = options.batchSize || 25
-    const results = {
-      batches: [],
-    }
-
-    let batchNo = 1
-
+  /** Classify comments in batches, a few at a time, keeping their order. */
+  async analyzeComments(comments, { batchSize = 50 } = {}) {
+    const inputs = []
     for (let i = 0; i < comments.length; i += batchSize) {
-      const batch = comments.slice(i, i + batchSize)
-      const batchResults = await analyzeSentimentBatch(batch)
-      results.batches.push({
-        service: 'pennyllm',
-        originalBatchLength: batch.length,
-        batchNo,
-        comments: batchResults,
-        processedBatchLength: batchResults.length,
-      })
-      batchNo++
+      inputs.push(comments.slice(i, i + batchSize))
     }
 
-    return results
+    const batches = new Array(inputs.length)
+    let next = 0
+    const worker = async () => {
+      while (next < inputs.length) {
+        const i = next++
+        batches[i] = { comments: await this.analyzeBatch(inputs[i]) }
+      }
+    }
+    await Promise.all(Array.from({ length: PARALLEL_REQUESTS }, worker))
+    return { batches }
   }
 }
 

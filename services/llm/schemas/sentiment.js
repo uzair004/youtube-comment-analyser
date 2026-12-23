@@ -1,11 +1,16 @@
 const { z } = require('zod')
 const { emotionsList } = require('../../../constants/emotions')
 
-const sentimentResultSchema = z.object({
-  emotion: z.enum(emotionsList),
-  certainty: z.number().min(0).max(1),
+// Each result carries the index of the comment it belongs to, so a skipped or
+// reordered answer can never attach an emotion to the wrong comment.
+const sentimentBatchSchema = z.object({
+  results: z.array(
+    z.object({
+      index: z.number().int(),
+      emotion: z.enum(emotionsList),
+      certainty: z.number(),
+    })
+  ),
 })
 
-const sentimentBatchSchema = z.array(sentimentResultSchema)
-
-module.exports = { sentimentResultSchema, sentimentBatchSchema }
+module.exports = { sentimentBatchSchema }

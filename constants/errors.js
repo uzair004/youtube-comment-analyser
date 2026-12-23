@@ -1,5 +1,5 @@
 /**
- * Custom error classes for YouTube Comment Analyser
+ * Custom error classes for Crowdtone
  * Provides structured errors with codes, messages, and retry hints
  */
 
@@ -10,7 +10,8 @@ const ERROR_CODES = Object.freeze({
   COMMENTS_DISABLED: 'COMMENTS_DISABLED',
   NETWORK_ERROR: 'NETWORK_ERROR',
 
-  // LLM errors (replaces GEMINI_* codes)
+  // LLM errors
+  LLM_NOT_CONFIGURED: 'LLM_NOT_CONFIGURED',
   LLM_RATE_LIMIT: 'LLM_RATE_LIMIT',
   LLM_PARSE_ERROR: 'LLM_PARSE_ERROR',
   LLM_SAFETY_BLOCK: 'LLM_SAFETY_BLOCK',

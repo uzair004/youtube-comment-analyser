@@ -6,7 +6,7 @@ export const metadata: Metadata = {
   description:
     'Discover the latest drama, funniest moments, and trending insights from YouTube comments. Our AI-powered analysis reveals what viewers really think.',
   openGraph: {
-    title: 'CommentPulse Blog',
+    title: 'Crowdtone Blog',
     description:
       'Discover the latest drama, funniest moments, and trending insights from YouTube comments.',
     type: 'website',
@@ -30,8 +30,8 @@ export interface BlogPost {
 // Fetch blog posts from API
 async function getBlogPosts(): Promise<BlogPost[]> {
   try {
-    const baseUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001';
-    const res = await fetch(`${baseUrl}/api/blog/posts`, {
+    const baseUrl = process.env.BACKEND_URL || 'http://localhost:3456/api';
+    const res = await fetch(`${baseUrl}/blog/posts`, {
       next: { revalidate: 60 }, // Revalidate every 60 seconds
     });
 
@@ -39,7 +39,7 @@ async function getBlogPosts(): Promise<BlogPost[]> {
       throw new Error('Failed to fetch blog posts');
     }
 
-    return res.json();
+    return (await res.json()).data.posts;
   } catch (error) {
     console.error('Error fetching blog posts:', error);
     // Return empty array if API is not available

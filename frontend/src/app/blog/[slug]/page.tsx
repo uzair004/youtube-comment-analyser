@@ -1,6 +1,7 @@
 import { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import BlogPostClient from './BlogPostClient';
+import { SITE_URL } from '@/lib/site';
 
 // Blog post type definition
 export interface BlogPost {
@@ -41,8 +42,8 @@ interface PageProps {
 // Fetch single blog post from API
 async function getBlogPost(slug: string): Promise<BlogPost | null> {
   try {
-    const baseUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001';
-    const res = await fetch(`${baseUrl}/api/blog/posts/${slug}`, {
+    const baseUrl = process.env.BACKEND_URL || 'http://localhost:3456/api';
+    const res = await fetch(`${baseUrl}/blog/posts/${slug}`, {
       next: { revalidate: 60 },
     });
 
@@ -53,7 +54,7 @@ async function getBlogPost(slug: string): Promise<BlogPost | null> {
       throw new Error('Failed to fetch blog post');
     }
 
-    return res.json();
+    return (await res.json()).data;
   } catch (error) {
     console.error('Error fetching blog post:', error);
     return null;
@@ -63,9 +64,9 @@ async function getBlogPost(slug: string): Promise<BlogPost | null> {
 // Fetch related posts from API
 async function getRelatedPosts(slug: string, category: string): Promise<RelatedPost[]> {
   try {
-    const baseUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001';
+    const baseUrl = process.env.BACKEND_URL || 'http://localhost:3456/api';
     const res = await fetch(
-      `${baseUrl}/api/blog/posts?category=${category}&exclude=${slug}&limit=3`,
+      `${baseUrl}/blog/posts?category=${category}&exclude=${slug}&limit=3`,
       {
         next: { revalidate: 60 },
       }
@@ -75,7 +76,7 @@ async function getRelatedPosts(slug: string, category: string): Promise<RelatedP
       return [];
     }
 
-    return res.json();
+    return (await res.json()).data.posts;
   } catch (error) {
     console.error('Error fetching related posts:', error);
     return [];
@@ -94,7 +95,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     };
   }
 
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://commentpulse.com';
+  const siteUrl = SITE_URL;
   const postUrl = `${siteUrl}/blog/${post.slug}`;
 
   return {
@@ -135,7 +136,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 // Generate Article structured data for SEO
 function generateArticleStructuredData(post: BlogPost): object {
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://commentpulse.com';
+  const siteUrl = SITE_URL;
 
   return {
     '@context': 'https://schema.org',
@@ -147,11 +148,11 @@ function generateArticleStructuredData(post: BlogPost): object {
     dateModified: post.updatedAt || post.publishedAt,
     author: {
       '@type': 'Person',
-      name: post.author?.name || 'CommentPulse Team',
+      name: post.author?.name || 'Crowdtone Team',
     },
     publisher: {
       '@type': 'Organization',
-      name: 'CommentPulse',
+      name: 'Crowdtone',
       logo: {
         '@type': 'ImageObject',
         url: `${siteUrl}/logo.png`,

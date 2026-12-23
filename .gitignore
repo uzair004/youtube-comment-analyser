@@ -132,3 +132,9 @@ dist
 # Internal planning and agent working files — local only, never published
 .planning/
 CLAUDE.md
+
+# Finder
+.DS_Store
+
+# Editor and agent settings
+.claude/

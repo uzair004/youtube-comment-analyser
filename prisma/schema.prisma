@@ -17,6 +17,7 @@ model Video {
   viewCount     Int?      @map("view_count")
   likeCount     Int?      @map("like_count")
   totalComments Int?      @map("total_comments")
+  commentLimit  Int?      @map("comment_limit") // most comments the analysis was allowed to read
   category      String?
   tags          String[]  @default([])
   channelId     String?   @map("channel_id")

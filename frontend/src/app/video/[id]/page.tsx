@@ -5,7 +5,7 @@ import { fetchVideo, formatCount, LeaderboardEntry, fetchRelatedVideos, fetchTra
 import { getEmotionLabel, EMOTION_KEYS } from '@/lib/emotions';
 import Container from '@/components/layout/Container';
 import Card from '@/components/ui/Card';
-import { VideoHero, AudienceVerdict, EmotionBreakdownCard, TranscriptInsights, RelatedVideos } from '@/components/video';
+import { VideoHero, CommentField, EmotionBreakdownCard, TranscriptInsights, RelatedVideos } from '@/components/video';
 import { TranscriptKeyPoints, ToneAnalysis, CreatorCTAs, TopicSegments } from '@/components/premium';
 import VideoPageClient from './VideoPageClient';
 
@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: VideoPageProps): Promise<Meta
     const dominantEmotionLabel = getEmotionLabel(video.dominantEmotion);
 
     return {
-      title: `${video.title} - Comment Analysis | YouTube Comment Analyzer`,
+      title: `${video.title} - Comment Analysis | Crowdtone`,
       description: `Emotion analysis of "${video.title}" by ${video.channelTitle}. Dominant emotion: ${dominantEmotionLabel}. ${formatCount(video.stats.commentCount)} comments analyzed.`,
       keywords: [
         'YouTube',
@@ -45,7 +45,7 @@ export async function generateMetadata({ params }: VideoPageProps): Promise<Meta
     };
   } catch {
     return {
-      title: 'Video Not Found | YouTube Comment Analyzer',
+      title: 'Video Not Found | Crowdtone',
       description: 'The requested video analysis could not be found.',
     };
   }
@@ -100,13 +100,14 @@ export default async function VideoPage({ params }: VideoPageProps) {
         {/* Combined hero -- full width, before sidebar+main split */}
         <VideoHero video={video} />
 
+        <CommentField comments={video.comments} />
+
         {/* Sidebar + Main grid */}
         <div className="grid lg:grid-cols-3 gap-6 mt-8">
-          {/* Left sidebar: Verdict, Chart, Transcript */}
+          {/* Left sidebar: Chart, Transcript */}
           <div className="lg:col-span-1 space-y-6">
-            <AudienceVerdict video={video} />
             <EmotionBreakdownCard emotionScores={video.emotionScores} />
-            <TranscriptInsights video={video} />
+            {transcriptInsights && <TranscriptInsights video={video} />}
           </div>
 
           {/* Right: Comments */}
@@ -127,7 +128,7 @@ export default async function VideoPage({ params }: VideoPageProps) {
 
         {/* Premium transcript insights sections -- full width below sidebar+comments grid */}
         {video.hasTranscript && transcriptInsights && (
-          <div className="grid md:grid-cols-2 gap-6 mt-8">
+          <div id="transcript" className="grid md:grid-cols-2 gap-6 mt-8 scroll-mt-20">
             <TranscriptKeyPoints data={transcriptInsights} isPremium={isPremium} />
             <ToneAnalysis data={transcriptInsights} isPremium={isPremium} />
             <CreatorCTAs data={transcriptInsights} isPremium={isPremium} />

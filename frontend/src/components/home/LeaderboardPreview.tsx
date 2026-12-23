@@ -35,19 +35,19 @@ export default function LeaderboardPreview({
       <Container>
         <div className="text-center mb-12">
           <h2 className="text-3xl sm:text-4xl font-bold mb-4 text-foreground">
-            Discover What&apos;s Trending
+            Loudest and warmest
           </h2>
           <p className="text-muted-foreground text-lg">
-            Browse the internet&apos;s most talked-about videos, ranked by emotion.
+            The angriest and the most loved comment sections in this library.
           </p>
         </div>
 
-        {/* Trending Drama */}
+        {/* Most heated */}
         <div className="mb-12">
           <div className="flex items-center justify-between mb-6">
             <div className="flex items-center gap-3">
               <span className="text-2xl">&#128293;</span>
-              <h3 className="text-2xl font-bold text-foreground">Trending Drama</h3>
+              <h3 className="text-2xl font-bold text-foreground">Most heated</h3>
             </div>
             <Link
               href="/explore"
@@ -83,7 +83,7 @@ export default function LeaderboardPreview({
           <div className="flex items-center justify-between mb-6">
             <div className="flex items-center gap-3">
               <span className="text-2xl">&#10084;&#65039;</span>
-              <h3 className="text-2xl font-bold text-foreground">Internet&apos;s Favorites</h3>
+              <h3 className="text-2xl font-bold text-foreground">Most loved</h3>
             </div>
             <Link
               href="/explore"

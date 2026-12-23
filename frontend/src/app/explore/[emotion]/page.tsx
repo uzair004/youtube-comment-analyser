@@ -29,7 +29,7 @@ export async function generateMetadata({
 
   if (!isValidEmotion(emotionKey)) {
     return {
-      title: 'Not Found - CommentPulse',
+      title: 'Not Found - Crowdtone',
     };
   }
 
@@ -37,16 +37,16 @@ export async function generateMetadata({
   const emoji = getEmotionEmoji(emotionKey);
 
   return {
-    title: `${label} Videos - CommentPulse`,
+    title: `${label} Videos - Crowdtone`,
     description: `Discover the ${label.toLowerCase()} YouTube videos based on comment sentiment analysis. See which videos have the most ${EMOTIONS[emotionKey].label.toLowerCase()} comments.`,
     openGraph: {
-      title: `${emoji} ${label} Videos - CommentPulse`,
+      title: `${emoji} ${label} Videos - Crowdtone`,
       description: `Discover the ${label.toLowerCase()} YouTube videos based on comment sentiment analysis.`,
       type: 'website',
     },
     twitter: {
       card: 'summary_large_image',
-      title: `${emoji} ${label} Videos - CommentPulse`,
+      title: `${emoji} ${label} Videos - Crowdtone`,
       description: `Discover the ${label.toLowerCase()} YouTube videos based on comment sentiment analysis.`,
     },
   };

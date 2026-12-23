@@ -43,7 +43,7 @@ const Badge: React.FC<BadgeProps> = ({
         ${className}
       `.trim()}
       style={{
-        backgroundColor: `color-mix(in srgb, ${color} 20%, transparent)`,
+        backgroundColor: `color-mix(in srgb, ${color} 22%, #121212)`,
         color: color,
         borderColor: color,
       }}

@@ -11,13 +11,22 @@ export function formatNumber(num: number): string {
   return num.toLocaleString();
 }
 
-export default function VideoCard({ video, rank }: { video: LeaderboardVideo; rank?: number }) {
+export default function VideoCard({
+  video,
+  rank,
+  fluid = false,
+}: {
+  video: LeaderboardVideo;
+  rank?: number;
+  /** Fill the grid cell instead of using the fixed carousel width */
+  fluid?: boolean;
+}) {
   const router = useRouter();
 
   return (
     <Card
       hover
-      className="group overflow-hidden min-w-[280px] max-w-[320px] flex-shrink-0"
+      className={`group overflow-hidden flex-shrink-0 ${fluid ? 'w-full' : 'w-[300px]'}`}
       onClick={() => router.push(`/video/${video.videoId}`)}
     >
       <div className="relative aspect-video bg-muted overflow-hidden">
@@ -31,7 +40,7 @@ export default function VideoCard({ video, rank }: { video: LeaderboardVideo; ra
           alt={video.title}
           fill
           className="object-cover group-hover:scale-105 transition-transform duration-300"
-          sizes="320px"
+          sizes="(max-width: 640px) 100vw, 420px"
         />
         <div className="absolute bottom-2 right-2">
           <Badge emotion={video.dominantEmotion} size="sm" />

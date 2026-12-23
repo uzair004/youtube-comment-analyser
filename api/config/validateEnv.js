@@ -1,8 +1,8 @@
 /**
  * Environment Variable Validation
  * Validates required environment variables at startup.
- * NOTE: LLM provider keys are NOT validated here -- pennyllm config
- * handles provider key validation when loading pennyllm.config.yaml.
+ * LLM keys are optional: without one, stored results still work and only new
+ * analyses are refused.
  */
 
 const requiredVars = {
@@ -27,7 +27,7 @@ function validateEnv() {
   const criticalErrors = []
   for (const varName of requiredVars.always) {
     if (!process.env[varName]) {
-      criticalErrors.push(`Missing required environment variable: ${varName}. Set it in your .env file.`)
+      criticalErrors.push(`Missing required environment variable: ${varName}. Run "npm run setup" to generate one.`)
     }
   }
 
@@ -41,11 +41,6 @@ function validateEnv() {
       errors.push(`Missing required environment variable: ${varName}`)
     }
   }
-
-  // NOTE: LLM provider keys (GOOGLE_GENERATIVE_AI_API_KEY_*, GROQ_API_KEY_*, CEREBRAS_API_KEY_*)
-  // are NOT validated here. pennyllm validates them when loading pennyllm.config.yaml.
-  // If keys are missing, pennyllm throws a ConfigError at router initialization time,
-  // which is caught in server.js initRouter().catch() and causes server to exit.
 
   // Validate DATABASE_URL format
   if (process.env.DATABASE_URL) {
@@ -100,19 +95,11 @@ function validateEnv() {
 
   // Print config summary in development (informational only)
   if (!isProduction) {
-    const countKeys = (prefix) => {
-      // Count env vars matching a prefix pattern (e.g., GOOGLE_GENERATIVE_AI_API_KEY_*)
-      return Object.keys(process.env).filter(k => k.startsWith(prefix)).length
-    }
-
     console.log('\n=== Environment Config ===')
     console.log(`NODE_ENV: ${process.env.NODE_ENV || 'development'}`)
     console.log(`PORT: ${process.env.PORT || 3456}`)
     console.log(`DATABASE_URL: ${process.env.DATABASE_URL ? '***configured***' : 'NOT SET'}`)
-    console.log(`Google API keys: ${countKeys('GOOGLE_GENERATIVE_AI_API_KEY_')} key(s)`)
-    console.log(`Groq API keys: ${countKeys('GROQ_API_KEY_')} key(s)`)
-    console.log(`Cerebras API keys: ${countKeys('CEREBRAS_API_KEY_')} key(s)`)
-    console.log(`YOUTUBE_API_KEY: ${process.env.YOUTUBE_API_KEY ? '***configured***' : 'NOT SET'}`)
+    console.log(`LLM keys: ${['GEMINI_API_KEY', 'GROQ_API_KEY', 'CEREBRAS_API_KEY'].filter((k) => process.env[k]).join(', ') || 'none (new analyses disabled)'}`)
     console.log(`ALLOWED_ORIGINS: ${process.env.ALLOWED_ORIGINS || '*'}`)
     console.log('==========================\n')
   }

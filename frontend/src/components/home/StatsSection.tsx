@@ -8,7 +8,6 @@ interface StatsSectionProps {
   commentsCount: string | number;
   dominantEmoji: string;
   dominantLabel: string;
-  commentsCounterRef: React.RefObject<HTMLDivElement | null>;
 }
 
 export default function StatsSection({
@@ -16,19 +15,18 @@ export default function StatsSection({
   commentsCount,
   dominantEmoji,
   dominantLabel,
-  commentsCounterRef,
 }: StatsSectionProps) {
   return (
     <section className="py-20 bg-gradient-to-r from-purple-500/5 via-background to-pink-500/5">
       <Container>
         <div className="text-center mb-12">
           <h2 className="text-3xl sm:text-4xl font-bold mb-4 text-foreground">
-            Trusted by Thousands
+            In this library so far
           </h2>
-          <p className="text-muted-foreground text-lg">Real-time insights from across YouTube</p>
+          <p className="text-muted-foreground text-lg">Counted from your own database</p>
         </div>
 
-        <div ref={commentsCounterRef} className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-4xl mx-auto">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-4xl mx-auto">
           <StatCard
             value={videosCount}
             label="Videos Analyzed"
@@ -40,7 +38,7 @@ export default function StatsSection({
           />
           <StatCard
             value={commentsCount}
-            label="Comments Processed"
+            label="Comments Read"
             icon={
               <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
@@ -49,7 +47,7 @@ export default function StatsSection({
           />
           <StatCard
             value={`${dominantEmoji} ${dominantLabel}`}
-            label="Dominant Emotion This Week"
+            label="Most Common Verdict"
             icon={
               <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />

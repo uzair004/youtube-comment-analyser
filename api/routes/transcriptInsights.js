@@ -54,7 +54,7 @@ router.get('/:id/transcript-insights', validate(schemas.videoIdParam), optionalA
     const { id } = req.params
 
     // Check if video exists
-    const video = await db.getVideoById(id)
+    const video = await db.findVideo(id)
     if (!video) {
       return res.status(404).json({
         success: false,
@@ -72,7 +72,7 @@ router.get('/:id/transcript-insights', validate(schemas.videoIdParam), optionalA
     }
 
     // Get cached insights
-    const insights = await db.getTranscriptInsights(parseInt(id))
+    const insights = await db.getTranscriptInsights(video.id)
 
     if (!insights) {
       return res.json({
@@ -122,7 +122,7 @@ router.post(
       const { id } = req.params
 
       // Check if video exists
-      const video = await db.getVideoById(id)
+      const video = await db.findVideo(id)
       if (!video) {
         return res.status(404).json({
           success: false,
@@ -146,7 +146,7 @@ router.post(
       const premium = isPremiumUser(req)
 
       // Check if already analyzed (cached)
-      const existingInsights = await db.getTranscriptInsights(parseInt(id))
+      const existingInsights = await db.getTranscriptInsights(video.id)
       if (existingInsights) {
         // Skip credit deduction for cached results
         skipCreditDeduction(req)
@@ -176,11 +176,11 @@ router.post(
       )
 
       // Save to database
-      await db.saveTranscriptInsights(parseInt(id), insights)
+      await db.saveTranscriptInsights(video.id, insights)
       console.log(`Transcript insights saved for video ${id}`)
 
       // Fetch the saved insights (to get analyzedAt timestamp)
-      const savedInsights = await db.getTranscriptInsights(parseInt(id))
+      const savedInsights = await db.getTranscriptInsights(video.id)
 
       res.json({
         success: true,

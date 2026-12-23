@@ -210,7 +210,7 @@ export default async function Image({
                 fontSize: 20,
               }}
             >
-              📊 YouTube Emotion Analyzer
+              Crowdtone
             </div>
             <div
               style={{
@@ -219,7 +219,7 @@ export default async function Image({
                 display: 'flex',
               }}
             >
-              youtubeanalyzer.app
+              12 emotions, one glance
             </div>
           </div>
         </div>
